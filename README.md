@@ -267,6 +267,7 @@ assets/        Logo and favicons
 - [docs/run-types.md](./docs/run-types.md) — run type flow reference
 - [CONTEXT.md](./CONTEXT.md) — domain glossary
 - [docs/architecture.md](./docs/architecture.md) — subsystems and data flow
+- [docs/financial-data.md](./docs/financial-data.md) — metric definitions and basis, period, currency, and scope rules
 - [`.env.example`](./.env.example) — environment variable template
 - [docs/configuration.md](./docs/configuration.md) — configuration reference and provider notes
 - [docs/testing.md](./docs/testing.md) — test commands and fixture replay workflows

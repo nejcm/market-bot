@@ -210,6 +210,13 @@ bun run scripts/replay-fixture-run.ts equity-aapl-brief # prints the retained te
 
 Retained directories are not removed automatically; delete them when finished.
 
+## Fixing a wrong value
+
+1. Reproduce from saved artifacts or a replay, never a live run. Read `codeVersion` (in `trace.json`, `analytics.json`, `failure.json`) first: the run may predate a fix. An issue that does not reproduce is closed with that evidence.
+2. Establish the expected value from primary evidence (the SEC filing or issuer IR, under a standard definition from [financial-data.md](./financial-data.md)) before deciding what is wrong.
+3. Fix at the first stage where the value diverges (raw → normalized → Metric Section → projection → renderer and Console), once, in shared code. If the provider itself is wrong or ambiguous, declare a gap instead of guessing.
+4. Pin the corrected number in a test with its issuer, period and filing, then verify against the reproducing run's replay and the sweep for the stage you changed (see [Choosing the iteration loop](#choosing-the-iteration-loop)), explaining every changed value.
+
 ## Reviewing a suspicious change
 
 When a change looks locally correct but you doubt the tests would catch it being wrong, break it on

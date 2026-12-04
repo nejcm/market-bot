@@ -15,5 +15,5 @@ app/dist/
 /research/
 reports/
 
-# Plan documents are working artifacts, never committed. See AGENTS.md non-negotiable 5.
+# Plan documents are working artifacts, never committed. See AGENTS.md.
 .plans/

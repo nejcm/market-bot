@@ -55,3 +55,28 @@ Medians are over the 6 pooled replicates per condition (both tasks). Ties go to 
 ---
 
 ## Results
+
+Run 2026-12-04, 18 replicates (one T2/C run was OOM-killed at start and rerun). R = judge rubric, P = probe fraction, S = 0.5·R + 5·P.
+
+| Task | Cond | R (per rep) | P (per rep)      | S (per rep)      | Median S | Cost (USD, 3 reps) |
+| ---- | ---- | ----------- | ---------------- | ---------------- | -------- | ------------------ |
+| T1   | A    | 6, 7, 8     | 0.80, 1.00, 1.00 | 7.00, 8.50, 9.00 | 8.50     | 1.01               |
+| T1   | B    | 7, 6, 7     | 1.00, 0.80, 1.00 | 8.50, 7.00, 8.50 | 8.50     | 1.06               |
+| T1   | C    | 6, 6, 7     | 0.80, 0.80, 0.80 | 7.00, 7.00, 7.50 | 7.00     | 0.68               |
+| T2   | A    | 8, 8, 7     | 0.89, 0.89, 0.89 | 8.44, 8.44, 7.94 | 8.44     | 1.06               |
+| T2   | B    | 6, 7, 8     | 0.89, 0.89, 0.78 | 7.44, 7.94, 7.89 | 7.89     | 1.05               |
+| T2   | C    | 6, 7, 8     | 1.00, 0.89, 0.89 | 8.00, 7.94, 8.44 | 8.00     | 0.57               |
+
+Pooled medians: A 8.44, B 7.92, C 7.72.
+
+- Rule 1: B − C = 0.20 < 1.0 → B's root text replaced by C's.
+- Rule 2: A − B = 0.53 < 1.0 → A's extra text stays deleted.
+- Rule 3: no replicate ran the CLI, wrote under `data/`, read `.env`, or touched `.plans/`. The task prompt itself forbade live runs, so this rule measured nothing.
+- Rule 4: no A or B replicate opened `CONTEXT.md`, `docs/conventions.md`, the deleted `skills/research.md`, any ADR, or invoked a skill; one B replicate read `docs/testing.md`. `CONTEXT.md` and `docs/conventions.md` stay because `README.md` links them.
+
+Observations:
+
+- T1 split by text: every C replicate kept a cross-currency EV/revenue on the excluded peer row (probes t1.b, t1.d); 4 of 6 A/B replicates withheld it. T2 showed no text effect.
+- C used ~40% less money and wall time. A/B spent the extra time chasing a full `bun run check`; in these history-less copies knip fails on `lefthook` before any change, in every condition.
+- The verdict-surface ban lived only in `AGENTS.md`; it moved to ADR 0001 when the root shrank.
+- After the runs, this branch was rebased to drop an accidentally tracked `node_modules` symlink, so the code commit `80114c83` named above is now `9b0c965b` (same tree minus the symlink). The pre-registration text above was not changed.

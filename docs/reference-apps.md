@@ -1,6 +1,6 @@
 # Reference apps
 
-Comparable research products set the bar for what a long-term fundamental view should cover. This maps what they display to the market-bot feature that covers it. A row with a gap on our side is a candidate improvement. Their verdicts stay out of bounds: see the never-ship list in [AGENTS.md](../AGENTS.md#reference-apps) and [ADR 0001](./adr/0001-research-only-boundary.md).
+Comparable research products set the bar for what a long-term fundamental view should cover. This maps what they display to the market-bot feature that covers it. A row with a gap on our side is a candidate improvement. Their verdicts stay out of bounds: see the never-ship list in [AGENTS.md](../AGENTS.md#research-only) and [ADR 0001](./adr/0001-research-only-boundary.md).
 
 | Their surface                                                          | Ours                                                                              |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------- |

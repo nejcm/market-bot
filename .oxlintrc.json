@@ -10,6 +10,7 @@
   },
   "rules": {
     "no-console": "error",
+    "typescript/no-explicit-any": "error",
     "import/no-cycle": "error",
     "import/no-named-export": "off",
     "import/prefer-default-export": "off",

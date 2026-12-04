@@ -1,6 +1,17 @@
 const config = {
   extends: ["@commitlint/config-conventional"],
+  plugins: [
+    {
+      rules: {
+        "no-co-authored-by": ({ raw }) => [
+          !/^co-authored-by:/imu.test(raw ?? ""),
+          "drop the Co-authored-by trailer",
+        ],
+      },
+    },
+  ],
   rules: {
+    "no-co-authored-by": [2, "always"],
     "type-enum": [2, "always", ["feat", "fix", "refactor", "docs", "test", "chore", "perf", "ci"]],
     "subject-case": [2, "always", "lower-case"],
     "subject-full-stop": [2, "never", "."],

@@ -1,6 +1,7 @@
 ---
 name: run-review
 description: Analyze market-bot runs, produce a ranked, evidence-backed list of fixes and improvements, and recommend the one to investigate next. Writes a report to `.reviews/`; no code changes.
+disable-model-invocation: true
 ---
 
 # Role

@@ -11,6 +11,11 @@ authority boundaries. Deep equity retains the measured stronger specialist/Cover
 
 ## Decision
 
+- Code owns what is stable and checkable (structured facts, formulas, units, periods, footing, reconciliation,
+  source matching); a model owns what varies by issuer or source (presentation, labels, scope, prose,
+  classification). A model value carries its quoted source, period, and unit, and code confirms it against the
+  source before publishing ([ADR 0006](./0006-non-sec-issuer-coverage.md) for web figures). What neither can
+  prove becomes a Source Gap; an upstream format change degrades to a gap, never to a wrong number.
 - Keep `symbol + assetClass` as compatibility identity for CLI, matching, forecast DSL, history, and scoring.
   Preserve provider exchange, quote currency, name, IDs, and aliases. Derive one run-scoped identity from the
   collected market snapshot; no second identity fetch or cross-provider reconciliation. Disclose conflicts and

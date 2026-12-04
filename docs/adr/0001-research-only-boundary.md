@@ -15,6 +15,7 @@ Ephemeral Run Chat has a deliberately different boundary.
   buy/sell/hold conclusions, sizing, execution instructions, allocation changes, or portfolio actions.
   Predictions describe public observable quantities under [ADR 0003](./0003-forecasts-scoring-and-calibration.md).
 - Providers must never use account, order, portfolio, or execution endpoints.
+- No verdict surfaces, whatever comparable products ship: no composite score, grade, snowflake, rank of quality or attractiveness, Pass/Watch/Buy decision, fair value or DCF target, or under/overvalued label. Ordering by an observed quantity (movers by move size, peers by fit) is allowed; show component checks, never one number that sums them up.
 - Run Chat is the sole current exception: it may discuss positioning and trade ideas, is not report-validated,
   and is not persisted server-side. Browser-local transcripts are not Run Artifacts. Documentation must
   distinguish this exception; extending trade-oriented behavior beyond chat requires a new ADR.

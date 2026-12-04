@@ -353,6 +353,29 @@ Default View; non-equity runs render the same structured counts in a dedicated S
 
 Client conventions: loose `Record<string, unknown>` payloads at the wire, validated by type guards in `app/client/api.ts`, parsed by pure functions in `app/client/view-model.ts` / `app/report-artifact-view.ts`; hand-rolled SVG charts, with `lightweight-charts` used only for the price snapshot chart. The console stays read-only over artifacts and adds no trade-action surface.
 
+## Producer-to-consumer contract
+
+The recurring defect is a change that lands only on the path that was tested (`684e454`). A new evidence field or report section walks the whole chain, and the change says for each surface whether it was updated or why it is unaffected:
+
+1. Collector: `src/sources/extended-evidence/<provider>.ts` and its contract.
+2. Projection: `src/research/extended-evidence-projections.ts`, the single producer of report extras.
+3. Reader types: `src/report/report-extras-contract.ts`. Producer types are strict, reader types structural.
+4. Artifact schema: `src/report/schema.ts`; deep-equity bundle types, shape validation and readers in `src/deep-equity/types.ts`, `src/deep-equity/artifact-schema.ts`, `src/run-artifacts.ts`.
+5. Markdown: the matching `src/report/markdown-*.ts` renderer.
+6. Source-id traversal: one `*SourceRows` walk per extra in `report-extras-contract.ts` feeds validation, research-only language scanning, and citations. Add the field there once, or its claims render uncited.
+7. Console: `app/client/view-model-*.ts` and `app/client/components/*.svelte`.
+8. Index: the `src/run-artifact-index-*` modules, if the field should be searchable.
+9. Tests: a unit test at the adapter seam and a fixture assertion in `tests/support/run-fixtures/assertions.ts` if the behavior should hold across runs ([ADR 0005](./adr/0005-testing-and-replay.md)); refresh the prompt baseline if prompt text changed.
+
+A new CLI command runs `src/cli/args.ts` → `src/cli/job-registry.ts` → `src/domain/run-types.ts` and `docs/run-types.md` if it is a research run type → `app/jobs.ts` if the console can queue it.
+
+Absence is a finding, not a no-op. Every producer can produce nothing (a `_DISABLE` flag, a missing key, a timed-out source):
+
+- Missing data becomes a declared Source Gap (`src/domain/source-gaps.ts`, `src/research/deterministic-gaps.ts`), never a silent omission.
+- An empty or malformed row is **kept** for the source-id traversal; only the renderer decides to skip it.
+- `undefined` and `[]` differ: an omitted section vs a bare header. Never default one to the other.
+- Every flag gets its off-path tested, not just its on-path.
+
 ## Evaluation
 
 A prompt or stage change is verified by a Frozen-Input Eval: `scripts/eval-deep.ts --fixtures a,b --label <name> --yes` runs each fixture N times (default 2) with Data Cassettes replayed and the model live (`--live-stages <stage>` selects one validated stage, including its phase-bounded repeats, and strictly replays all other model reasoning; missing, ambiguous, or exhausted recordings fail), through `src/replay/eval-run.ts`. Selected-stage estimates first replay the pipeline offline in temporary state to measure current prompt sizes, then reserve bounded attempts with headroom. The existing approval gate remains the only spending path; estimates are not provider-enforced cost caps. Adaptive requests remain cassette-only, and zero selected calls are `not-exercised`. Sample/summary/compare outputs label recorded downstream reasoning and separate live/replayed token estimates. Each sample gets its own state root, `data/evals/<label>/<fixture>/<sample>/`, holding the run dir under `runs/` and the cache, calibration, news-seen, and learned-peer files beside it; index access is disabled. HTTP and model replay misses invalidate samples even when production recovers and block later model calls. Metrics come only from artifacts (predictions, report-integrity findings, final-synthesis repairs, citation coverage, data and Source Gaps, cassette misses, tokens per stage plus measured-only `tokens.<stage>.<usage field>` from the run's call ledger (synthesis-only samples: every recorded attempt and regenerated analysis call) when every call reported it, duration) and land in `data/evals/<label>/summary.json` (read and compared by `src/replay/eval-summary.ts`); `--compare <base> <new>` prints a per-metric mean and range table for a PR body. A run review of a fresh real run is the final check after a batch of changes, not the check for each fix.

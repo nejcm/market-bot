@@ -102,7 +102,7 @@ function entryXml(atom: string): readonly string[] {
     .map((match) => match[0]);
 }
 
-function sourceIdFor(
+export function sourceIdFor(
   form: string,
   cik: string | undefined,
   accessionNumber: string | undefined,
@@ -244,7 +244,10 @@ function rankCandidates(
   });
 }
 
-function candidateFromEntry(entry: SecFeedEntry, mapping: SecTickerMapping): SecDiscoveryCandidate {
+export function candidateFromEntry(
+  entry: SecFeedEntry,
+  mapping: SecTickerMapping,
+): SecDiscoveryCandidate {
   const filing: AlphaSearchSecFiling = {
     form: entry.form,
     filingDate: entry.filingDate,
@@ -274,7 +277,7 @@ function missingMappingGap(entry: SecFeedEntry): SourceGap {
   });
 }
 
-function mergeSecCandidates(
+export function mergeSecCandidates(
   candidates: readonly SecDiscoveryCandidate[],
 ): readonly SecDiscoveryCandidate[] {
   const bySymbol = new Map<string, SecDiscoveryCandidate>();

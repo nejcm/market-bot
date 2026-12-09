@@ -20,6 +20,7 @@ import type { AlphaSearchFundamentals } from "./alpha-search/fundamentals";
 import type { ListedUniverseEntry } from "./alpha-search/listed-universe";
 import type { AlphaSearchLead, AlphaSearchRejectedCandidate } from "./alpha-search/report-extras";
 import type { SecDiscoveryCandidate } from "./alpha-search/sec-discovery";
+import type { AlphaSearchLeadExport } from "./alpha-search/universe";
 import type { SocialMomentumRankedCandidate } from "./alpha-search/social-momentum-ranking";
 import type { ForecastDisagreementArtifact } from "./research/forecast-disagreement";
 import type { StageOutput } from "./research/final-synthesis";
@@ -116,6 +117,7 @@ export interface AlphaSearchManifestInput {
   readonly report: ResearchReport;
   readonly markdown: string;
   readonly trace: RunTrace;
+  readonly leadExport?: AlphaSearchLeadExport;
 }
 
 interface CollectedSourceSidecar {
@@ -559,6 +561,9 @@ export function buildAlphaSearchManifest(
     { file: RUN_ARTIFACT_FILES.report, kind: "json", value: input.report },
     { file: RUN_ARTIFACT_FILES.reportMarkdown, kind: "text", value: input.markdown },
     { file: RUN_ARTIFACT_FILES.trace, kind: "json", value: input.trace },
+    ...(input.leadExport !== undefined
+      ? [{ file: RUN_ARTIFACT_FILES.leadExport, kind: "json" as const, value: input.leadExport }]
+      : []),
   ];
 }
 

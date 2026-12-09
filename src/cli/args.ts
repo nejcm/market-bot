@@ -260,16 +260,18 @@ export function parseArgs(args: readonly string[]): CliCommand {
   }
 
   if (command === "alpha-search") {
-    rejectUnknownArgs(args, 1, new Set(["--asset", "--deep"]));
+    rejectUnknownArgs(args, 1, new Set(["--asset", "--deep", "--universe"]));
     const assetClass = parseFixedAsset(command, readFlagValue(args, "--asset"));
     if (assetClass !== "equity") {
       throw new Error("alpha-search supports only --asset equity in V1");
     }
+    const universeFile = readFlagValue(args, "--universe");
 
     return {
       jobType: "alpha-search",
       assetClass,
       depth: readDepth(args),
+      ...(universeFile !== undefined ? { universeFile } : {}),
     };
   }
 

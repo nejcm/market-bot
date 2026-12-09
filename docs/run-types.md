@@ -459,10 +459,11 @@ Standard research artifacts plus `webSubjectProfile`.
 ### CLI
 
 ```sh
-market-bot alpha-search --asset equity [--deep]
+market-bot alpha-search --asset equity [--deep] [--universe <file>]
 ```
 
 - Only `--asset equity` is supported in V1.
+- `--universe <file>` switches to universe mode (below); without it the run is unchanged.
 
 ### Config
 
@@ -511,6 +512,33 @@ Hard-coded trace stages (no LLM pipeline):
 - Artifacts: social candidates, SEC discovery candidates, alpha-search
   candidates, listed universe, research leads, SEC fundamentals, rejected
   candidates, candidate profiles, analytics.
+
+### Universe mode
+
+`--universe <file>` (symbols separated by whitespace, commas or newlines; `#` starts a comment;
+1-5000 listed symbols) scopes discovery to that list, with a 90 s collection deadline across all
+sources (`src/alpha-search/universe.ts`):
+
+1. **SEC form-index scan** — `company_tickers.json` maps universe symbols to CIKs; EDGAR daily
+   form indexes (`Archives/edgar/daily-index/<yyyy>/QTR<n>/form.<yyyymmdd>.idx`) for the weekdays
+   from yesterday (New York) back 3 calendar days (7 with `--deep`) are intersected with those
+   CIKs. Event forms: 8-K, 10-Q, 10-K, 6-K, 20-F, 40-F, S-1, S-3, 424B1-424B8. A 404 day is a
+   holiday; any other failure, a 403/429 or the deadline stops SEC requests and sets `secIncomplete`.
+2. **ApeWisdom rows** for universe symbols only.
+3. **Shortlist** of 16: SEC candidates by form order then newest filing, then social-only symbols
+   by ApeWisdom rank. Others are rejected as `not-shortlisted`.
+4. **Lead details**, one lead at a time: SEC submissions (items, primary document) and up to
+   8000 characters of primary-document text for the top event; one Yahoo quote batch; Yahoo
+   news per lead through the adapter (no news-seen state).
+5. The report is built from the shortlist with the usual Yahoo listed-stock and market-cap rules;
+   the listed-universe download and SEC fundamentals are skipped.
+
+`lead-export.json` (`kind: "alpha-search-leads"`, version 1, fixture
+`tests/fixtures/export-contract/alpha-search-leads.v1.json`) lists every shortlisted symbol with
+a positive Yahoo price as a lead, with no ETF or market-cap filter, and the rest under `rejected`
+(`no-price`, `not-shortlisted`). Event IDs are scoped per symbol (`<SYM>:sec:<accession>`,
+`<SYM>:social:apewisdom`, `<SYM>:news:<n>`). `coverage.secScanned` equals `secEligible` only when
+every index day was read; `thesisStatus` is always `skipped`.
 
 ### Post-Run
 

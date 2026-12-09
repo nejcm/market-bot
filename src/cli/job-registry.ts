@@ -36,6 +36,7 @@ export interface AlphaSearchCommand {
   readonly jobType: "alpha-search";
   readonly assetClass: "equity";
   readonly depth: Depth;
+  readonly universeFile?: string;
 }
 
 export interface ResearchSubjectCommand {
@@ -168,7 +169,7 @@ export const SEARCH_JOB_TYPE_OPTIONS = [
 ] as const;
 
 export const USAGE =
-  "Usage: market-bot market-overview --asset equity|crypto [--horizon trading-days] [--deep] [prompt] | market-bot daily --asset equity|crypto [--deep] | market-bot weekly --asset equity|crypto [--deep] | market-bot equity <symbol> [--deep] | market-bot crypto <symbol> [--deep] | market-bot research <subject> | market-bot alpha-search --asset equity [--deep] | market-bot forecast-grid --watchlist <name> [--yes] | market-bot score [--force] | market-bot score repair --run <run-id> --prediction <id> [--apply] | market-bot calibration | market-bot cache prune | market-bot provider-health | market-bot index rebuild | market-bot history rebuild | market-bot history search --query <text> | market-bot history thesis-delta <symbol> [--asset equity|crypto] [--since <date|run-id>] [--to <date|run-id>] [--narrative] | market-bot ticker-check --symbols <A,B,...> [--days 1-30]";
+  "Usage: market-bot market-overview --asset equity|crypto [--horizon trading-days] [--deep] [prompt] | market-bot daily --asset equity|crypto [--deep] | market-bot weekly --asset equity|crypto [--deep] | market-bot equity <symbol> [--deep] | market-bot crypto <symbol> [--deep] | market-bot research <subject> | market-bot alpha-search --asset equity [--deep] [--universe <file>] | market-bot forecast-grid --watchlist <name> [--yes] | market-bot score [--force] | market-bot score repair --run <run-id> --prediction <id> [--apply] | market-bot calibration | market-bot cache prune | market-bot provider-health | market-bot index rebuild | market-bot history rebuild | market-bot history search --query <text> | market-bot history thesis-delta <symbol> [--asset equity|crypto] [--since <date|run-id>] [--to <date|run-id>] [--narrative] | market-bot ticker-check --symbols <A,B,...> [--days 1-30]";
 
 function readPositiveIntegerString(
   record: Record<string, unknown>,

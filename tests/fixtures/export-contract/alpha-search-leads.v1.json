@@ -1,0 +1,101 @@
+{
+  "kind": "alpha-search-leads",
+  "version": 1,
+  "generatedAt": "2026-12-09T22:00:00.000Z",
+  "producer": {
+    "gitSha": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "runId": "2026-12-09T22-00-00-000Z-00000000",
+  "invocation": {
+    "universeSize": 5,
+    "lookbackDays": 3,
+    "theses": 0
+  },
+  "coverage": {
+    "secScanned": 3,
+    "secEligible": 3,
+    "secIncomplete": false,
+    "apeWisdomPagesOk": 1,
+    "apeWisdomPagesRequested": 1
+  },
+  "thesisStatus": "skipped",
+  "leads": [
+    {
+      "symbol": "AAPL",
+      "price": 195.5,
+      "priceAsOf": "2026-12-09T21:00:00.000Z",
+      "discoverySources": ["sec-filings", "apewisdom"],
+      "events": [
+        {
+          "id": "AAPL:sec:0000320193-26-000101",
+          "kind": "sec-filing",
+          "form": "8-K",
+          "filingDate": "2026-12-08",
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/aapl-20261208.htm",
+          "items": ["2.02", "9.01"],
+          "excerpt": "Item 2.02 Results of Operations and Financial Condition."
+        },
+        {
+          "id": "AAPL:social:apewisdom",
+          "kind": "social",
+          "asOf": "2026-12-09T22:00:00.000Z",
+          "rank": 7,
+          "mentions": 30
+        },
+        {
+          "id": "AAPL:news:1",
+          "kind": "news",
+          "title": "Apple posts quarterly results",
+          "publishedAt": "2026-12-09T14:00:00.000Z",
+          "url": "https://finance.example.com/apple-results",
+          "publisher": "Example Wire"
+        }
+      ]
+    },
+    {
+      "symbol": "MSFT",
+      "price": 410,
+      "priceAsOf": "2026-12-09T21:00:00.000Z",
+      "discoverySources": ["sec-filings"],
+      "events": [
+        {
+          "id": "MSFT:sec:0000789019-26-000050",
+          "kind": "sec-filing",
+          "form": "10-Q",
+          "filingDate": "2026-12-08",
+          "url": "https://www.sec.gov/Archives/edgar/data/789019/000078901926000050/msft-20261130.htm",
+          "excerpt": "Quarterly report for the period ended."
+        },
+        {
+          "id": "MSFT:sec:0000789019-26-000049",
+          "kind": "sec-filing",
+          "form": "424B2",
+          "filingDate": "2026-12-07",
+          "url": "https://www.sec.gov/Archives/edgar/data/789019/0000789019-26-000049.txt"
+        }
+      ]
+    },
+    {
+      "symbol": "SPY",
+      "price": 600,
+      "priceAsOf": "2026-12-09T21:00:00.000Z",
+      "discoverySources": ["apewisdom"],
+      "events": [
+        {
+          "id": "SPY:social:apewisdom",
+          "kind": "social",
+          "asOf": "2026-12-09T22:00:00.000Z",
+          "rank": 4,
+          "mentions": 50
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "symbol": "GME",
+      "reason": "no-price"
+    }
+  ]
+}

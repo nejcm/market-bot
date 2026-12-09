@@ -519,11 +519,14 @@ Hard-coded trace stages (no LLM pipeline):
 1-5000 listed symbols) scopes discovery to that list, with a 90 s collection deadline across all
 sources (`src/alpha-search/universe.ts`):
 
-1. **SEC form-index scan** — `company_tickers.json` maps universe symbols to CIKs; EDGAR daily
-   form indexes (`Archives/edgar/daily-index/<yyyy>/QTR<n>/form.<yyyymmdd>.idx`) for the weekdays
-   from yesterday (New York) back 3 calendar days (7 with `--deep`) are intersected with those
-   CIKs. Event forms: 8-K, 10-Q, 10-K, 6-K, 20-F, 40-F, S-1, S-3, 424B1-424B8. A 404 day is a
-   holiday; any other failure, a 403/429 or the deadline stops SEC requests and sets `secIncomplete`.
+1. **SEC form-index scan** — `company_tickers.json` maps universe symbols to CIKs. The quarter's
+   `Archives/edgar/daily-index/<yyyy>/QTR<n>/index.json` (and the previous quarter's when it lists
+   too few) names the published `form.<yyyymmdd>.idx` files; the newest N are fetched, where N is
+   the number of weekdays from yesterday (New York) back `lookbackDays` = 3 calendar days (7 with
+   `--deep`). SEC publishes days late and answers 403 for an unpublished file, so the scanned days
+   can be older than that window. Their filings are intersected with those CIKs. Event forms:
+   8-K, 10-Q, 10-K, 6-K, 20-F, 40-F, S-1, S-3, 424B1-424B8. A missing quarter listing (404, or 403
+   for the current quarter, which SEC gives before the directory exists) is skipped; any other failure, a 403/429 or the deadline stops SEC requests and sets `secIncomplete`.
 2. **ApeWisdom rows** for universe symbols only.
 3. **Shortlist** of `min(2 × theses, 16)` (16 with `--theses 0`): SEC candidates by form order then newest filing, then social-only symbols
    by ApeWisdom rank. Others are rejected as `not-shortlisted`.

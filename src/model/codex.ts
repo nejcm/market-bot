@@ -256,7 +256,7 @@ async function withAbort<T>(promise: Promise<T>, signal: AbortSignal | undefined
 
 function authStatusUnsupported(result: SpawnResult): boolean {
   const output = `${result.stdout}\n${result.stderr}`.toLowerCase();
-  return output.includes("unrecognized subcommand") && output.includes("status");
+  return /unrecognized subcommand|unexpected argument/u.test(output) && output.includes("status");
 }
 
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
@@ -321,7 +321,7 @@ async function preflight(spawnImpl: SpawnImpl): Promise<void> {
     );
   }
 
-  const authResult = await spawnImpl(["codex", "auth", "status"], "").catch(() => null);
+  const authResult = await spawnImpl(["codex", "login", "status"], "").catch(() => null);
   if (authResult === null || authResult.exitCode !== 0) {
     if (authResult !== null && authStatusUnsupported(authResult)) {
       return;

@@ -5,6 +5,8 @@ import { join } from "node:path";
 import {
   lookbackDates,
   parseDailyFormIndex,
+  publishedFormIndexDates,
+  quarterIndexUrls,
   readUniverseFile,
   UNIVERSE_COLLECTION_DEADLINE_MS,
 } from "../src/alpha-search/universe";
@@ -85,6 +87,34 @@ function indexFile(rows: readonly string[]): string {
   ].join("\n");
 }
 
+// Same shape as EDGAR's daily-index/<yyyy>/QTR<n>/index.json listing.
+function quarterListing(stamps: readonly string[]): Response {
+  return Response.json({
+    directory: {
+      item: stamps.flatMap((stamp) =>
+        ["company", "form", "master"].map((kind) => ({
+          "last-modified": "12/08/2026 10:02:32 PM",
+          name: `${kind}.${stamp}.idx`,
+          type: "file",
+          href: `${kind}.${stamp}.idx`,
+          size: "708 KB",
+        })),
+      ),
+      name: "daily-index/2026/QTR4/",
+      "parent-dir": "../",
+    },
+  });
+}
+
+async function realQtr4Listing(): Promise<unknown> {
+  return JSON.parse(
+    await readFile(
+      join(import.meta.dir, "fixtures", "sec-daily-index", "qtr4-2026-index.json"),
+      "utf8",
+    ),
+  );
+}
+
 function indexRow(form: string, company: string, cik: number, date: string, seq: string): string {
   const accession = `${String(cik).padStart(10, "0")}-26-${seq}`;
   return `${form.padEnd(12)}${company.padEnd(62)}${String(cik).padEnd(12)}${date.padEnd(12)}edgar/data/${String(cik)}/${accession}.txt`;
@@ -128,6 +158,10 @@ function fakeFetch(routes: readonly Route[], requestedUrls: string[]): FetchLike
 }
 
 const canonicalRoutes: readonly Route[] = [
+  (url) =>
+    url.endsWith("/daily-index/2026/QTR4/index.json")
+      ? quarterListing(["20261204", "20261207", "20261208"])
+      : undefined,
   (url) =>
     url.endsWith("company_tickers.json")
       ? Response.json({
@@ -325,7 +359,11 @@ describe("alpha-search universe mode", () => {
     expect(requestedUrls.some((url) => url.includes("browse-edgar"))).toBe(false);
     expect(requestedUrls.some((url) => url.includes("nasdaqlisted"))).toBe(false);
     expect(requestedUrls.some((url) => url.includes("companyfacts"))).toBe(false);
-    expect(requestedUrls.filter((url) => url.includes("/daily-index/"))).toHaveLength(2);
+    expect(requestedUrls.filter((url) => url.includes("/daily-index/"))).toEqual([
+      "https://www.sec.gov/Archives/edgar/daily-index/2026/QTR4/index.json",
+      "https://www.sec.gov/Archives/edgar/daily-index/2026/QTR4/form.20261208.idx",
+      "https://www.sec.gov/Archives/edgar/daily-index/2026/QTR4/form.20261207.idx",
+    ]);
     const written = await readdir(dir, { recursive: true });
     expect(written.filter((path) => path.includes("news-seen"))).toEqual([]);
   });
@@ -359,6 +397,7 @@ describe("alpha-search universe mode", () => {
     const requestedUrls: string[] = [];
     const routes: Route[] = [
       (url) => (url.endsWith("company_tickers.json") ? Response.json(tickers) : undefined),
+      (url) => (url.endsWith("QTR4/index.json") ? quarterListing(["20261208"]) : undefined),
       (url) => (url.includes("form.20261208.idx") ? new Response(indexFile(rows)) : undefined),
       (url) =>
         url.includes("data.sec.gov/submissions")
@@ -438,8 +477,123 @@ describe("alpha-search universe mode", () => {
     const exported = await readLeadExport(result.artifacts.runDir);
     expect(exported.coverage).toMatchObject({ secScanned: 0, secEligible: 2, secIncomplete: true });
     expect(exported.invocation).toEqual({ universeSize: 2, lookbackDays: 7, theses: 0 });
-    expect(requestedUrls.filter((url) => url.includes("daily-index"))).toHaveLength(1);
+    expect(requestedUrls.filter((url) => url.includes("daily-index"))).toHaveLength(2);
     expect(requestedUrls.some((url) => url.includes("data.sec.gov"))).toBe(false);
+  });
+
+  test("scans only the form indexes SEC has published, newest first", async () => {
+    const dir = await tempDir();
+    const requestedUrls: string[] = [];
+    const listing = await realQtr4Listing();
+    const result = await runAlphaSearchWorkflow({
+      command: universeCommand(await universeFile(dir, ["AAPL", "MSFT"]), "deep"),
+      config: config(join(dir, "runs")),
+      now: NOW,
+      fetchImpl: fakeFetch(
+        [
+          (url) => (url.endsWith("QTR4/index.json") ? Response.json(listing) : undefined),
+          (url) =>
+            /form\.2026120[78]\.idx$/u.test(url) ? new Response("no", { status: 403 }) : undefined,
+          (url) =>
+            url.endsWith("form.20261204.idx")
+              ? new Response(
+                  indexFile([indexRow("8-K", "APPLE INC.", 320_193, "20261204", "000101")]),
+                )
+              : undefined,
+          (url) => (url.endsWith(".idx") ? new Response(indexFile([])) : undefined),
+          ...canonicalRoutes,
+        ],
+        requestedUrls,
+      ),
+      retryDelaysMs: [],
+    });
+    const exported = await readLeadExport(result.artifacts.runDir);
+    expect(exported.coverage).toMatchObject({
+      secScanned: 2,
+      secEligible: 2,
+      secIncomplete: false,
+    });
+    expect(exported.invocation).toEqual({ universeSize: 2, lookbackDays: 7, theses: 0 });
+    expect(
+      requestedUrls
+        .filter((url) => url.includes("/daily-index/"))
+        .map((url) => url.split("daily-index/")[1]),
+    ).toEqual([
+      "2026/QTR4/index.json",
+      "2026/QTR4/form.20261204.idx",
+      "2026/QTR4/form.20261203.idx",
+      "2026/QTR4/form.20261202.idx",
+      "2026/QTR4/form.20261201.idx",
+      "2026/QTR4/form.20261130.idx",
+    ]);
+    expect(result.report.extras?.secCandidateCount).toBe(1);
+  });
+
+  test("reads the previous quarter's listing when the current one is short", async () => {
+    const dir = await tempDir();
+    const requestedUrls: string[] = [];
+    await runAlphaSearchWorkflow({
+      command: universeCommand(await universeFile(dir, ["AAPL"]), "deep"),
+      config: config(join(dir, "runs")),
+      now: new Date("2027-01-06T15:00:00.000Z"),
+      fetchImpl: fakeFetch(
+        [
+          (url) =>
+            url.endsWith("2027/QTR1/index.json") ? quarterListing(["20270104"]) : undefined,
+          (url) =>
+            url.endsWith("2026/QTR4/index.json")
+              ? quarterListing(["20261229", "20261230", "20261231"])
+              : undefined,
+          (url) => (url.endsWith(".idx") ? new Response(indexFile([])) : undefined),
+          ...canonicalRoutes,
+        ],
+        requestedUrls,
+      ),
+      retryDelaysMs: [],
+    });
+    expect(
+      requestedUrls
+        .filter((url) => url.includes("/daily-index/"))
+        .map((url) => url.split("daily-index/")[1]),
+    ).toEqual([
+      "2027/QTR1/index.json",
+      "2026/QTR4/index.json",
+      "2027/QTR1/form.20270104.idx",
+      "2026/QTR4/form.20261231.idx",
+      "2026/QTR4/form.20261230.idx",
+      "2026/QTR4/form.20261229.idx",
+    ]);
+  });
+
+  test("a 403 on a not-yet-created quarter falls back to the previous quarter", async () => {
+    const dir = await tempDir();
+    const requestedUrls: string[] = [];
+    const result = await runAlphaSearchWorkflow({
+      command: universeCommand(await universeFile(dir, ["AAPL"])),
+      config: config(join(dir, "runs")),
+      now: new Date("2027-01-05T15:00:00.000Z"),
+      fetchImpl: fakeFetch(
+        [
+          (url) =>
+            url.endsWith("2027/QTR1/index.json") ? new Response("no", { status: 403 }) : undefined,
+          (url) =>
+            url.endsWith("2026/QTR4/index.json")
+              ? quarterListing(["20261230", "20261231"])
+              : undefined,
+          (url) => (url.endsWith(".idx") ? new Response(indexFile([])) : undefined),
+          ...canonicalRoutes,
+        ],
+        requestedUrls,
+      ),
+      retryDelaysMs: [],
+    });
+    const exported = await readLeadExport(result.artifacts.runDir);
+    expect(exported.coverage).toMatchObject({ secScanned: 1, secIncomplete: false });
+    expect(
+      requestedUrls
+        .filter((url) => url.includes("/daily-index/"))
+        .map((url) => url.split("daily-index/")[1]),
+    ).toEqual(["2027/QTR1/index.json", "2026/QTR4/index.json", "2026/QTR4/form.20261231.idx"]);
   });
 
   test("the collection deadline cuts slow SEC detail requests short", async () => {
@@ -515,6 +669,22 @@ describe("alpha-search universe mode", () => {
       ["424B2", "0000001111"],
       ["S-3", "0000004444"],
     ]);
+  });
+
+  test("lists published form indexes from the real EDGAR quarter listing", async () => {
+    expect(publishedFormIndexDates(await realQtr4Listing())).toEqual([
+      "2026-12-04",
+      "2026-12-03",
+      "2026-12-02",
+      "2026-12-01",
+      "2026-11-30",
+    ]);
+    expect(publishedFormIndexDates({ directory: { item: "nope" } })).toEqual([]);
+    expect(quarterIndexUrls(new Date("2026-10-01T15:00:00.000Z"))).toEqual([
+      "https://www.sec.gov/Archives/edgar/daily-index/2026/QTR4/index.json",
+      "https://www.sec.gov/Archives/edgar/daily-index/2026/QTR3/index.json",
+    ]);
+    expect(quarterIndexUrls(new Date("2027-01-01T03:00:00.000Z"))[0]).toContain("2026/QTR4/");
   });
 
   test("the lookback window starts yesterday in New York and skips weekends", () => {

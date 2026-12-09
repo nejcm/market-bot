@@ -104,7 +104,7 @@ function failingExec(exec: { exitCode: number; stderr: string }): SpawnImpl {
     if (args[1] === "--version") {
       return { stdout: "0.125.0", stderr: "", exitCode: 0 };
     }
-    return args[1] === "auth" ? { stdout: "", stderr: "", exitCode: 0 } : { stdout: "", ...exec };
+    return args[1] === "login" ? { stdout: "", stderr: "", exitCode: 0 } : { stdout: "", ...exec };
   };
 }
 
@@ -113,7 +113,7 @@ function answeringExec(answer: unknown): SpawnImpl {
     if (args[1] === "--version") {
       return { stdout: "codex-cli 0.125.0", stderr: "", exitCode: 0 };
     }
-    return args[1] === "auth"
+    return args[1] === "login"
       ? { stdout: "", stderr: "", exitCode: 0 }
       : { stdout: agentMessageStream(JSON.stringify(answer)), stderr: "", exitCode: 0 };
   };
@@ -408,6 +408,8 @@ const ROUTES: Readonly<Record<string, () => Response>> = {
       "1": { cik_str: 789_019, ticker: "MSFT", title: "Microsoft Corp" },
       "2": { cik_str: 1_326_380, ticker: "GME", title: "GameStop Corp." },
     }),
+  "QTR4/index.json": () =>
+    Response.json({ directory: { item: [{ name: "form.20261208.idx", type: "file" }] } }),
   "form.20261208.idx": () =>
     new Response(
       indexFile([
@@ -522,7 +524,7 @@ describe("lead theses through the CLI", () => {
       if (args[1] === "--version") {
         return { stdout: "codex-cli 0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       execs.push({

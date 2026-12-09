@@ -55,6 +55,7 @@ const DAILY_INDEX_MAX_RESPONSE_BYTES = 20_000_000;
 const LOOKBACK_DAYS: Readonly<Record<AlphaSearchCommand["depth"], number>> = { brief: 3, deep: 7 };
 // Shortlist order: 8-K first, then periodic reports, then offerings; "424B" covers 424B1-424B8.
 const EVENT_FORMS = ["8-K", "10-Q", "10-K", "6-K", "20-F", "40-F", "S-1", "S-3", "424B"];
+const FORM_INDEX_NAME_RE = /^form\.(\d{4})(\d{2})(\d{2})\.idx$/u;
 const INDEX_LINE_RE =
   /^(?<form>\S+(?: \S+)*)\s{2,}.+?\s+(?<cik>\d{1,10})\s+(?<date>\d{8})\s+(?<file>edgar\/data\/\d+\/(?<accession>\d{10}-\d{2}-\d{6})\.txt)\s*$/u;
 
@@ -227,10 +228,39 @@ export function lookbackDates(now: Date, lookbackDays: number): readonly string[
     .map((date) => date.toISOString().slice(0, 10));
 }
 
+function quarterDir(year: number, quarter: number): string {
+  return `https://www.sec.gov/Archives/edgar/daily-index/${String(year)}/QTR${String(quarter)}`;
+}
+
 function dailyIndexUrl(date: string): string {
   const [year = "", month = "", day = ""] = date.split("-");
-  const quarter = Math.ceil(Number(month) / 3);
-  return `https://www.sec.gov/Archives/edgar/daily-index/${year}/QTR${String(quarter)}/form.${year}${month}${day}.idx`;
+  return `${quarterDir(Number(year), Math.ceil(Number(month) / 3))}/form.${year}${month}${day}.idx`;
+}
+
+// Newest first; the current quarter's directory then the previous one near a boundary.
+// SEC answers 403 (not 404) for a quarter directory it has not created yet.
+export function quarterIndexUrls(now: Date): readonly string[] {
+  const [year = 0, month = 0] = exchangeDate(now).split("-").map(Number);
+  const quarter = Math.ceil(month / 3);
+  return [
+    `${quarterDir(year, quarter)}/index.json`,
+    `${quarterDir(quarter === 1 ? year - 1 : year, quarter === 1 ? 4 : quarter - 1)}/index.json`,
+  ];
+}
+
+export function publishedFormIndexDates(payload: unknown): readonly string[] {
+  const directory = isRecord(payload) ? payload["directory"] : undefined;
+  const items = isRecord(directory) ? directory["item"] : undefined;
+  if (!Array.isArray(items)) {
+    return [];
+  }
+  return items
+    .flatMap((item: unknown) => {
+      const name = isRecord(item) ? item["name"] : undefined;
+      const match = typeof name === "string" ? FORM_INDEX_NAME_RE.exec(name) : null;
+      return match === null ? [] : [`${match[1]}-${match[2]}-${match[3]}`];
+    })
+    .toSorted((left, right) => right.localeCompare(left));
 }
 
 function formPriority(form: string): number {
@@ -277,6 +307,7 @@ interface SecScan {
   readonly filingsBySymbol: ReadonlyMap<string, readonly IndexFiling[]>;
   readonly eligible: number;
   readonly complete: boolean;
+  readonly oldestDate: string | undefined;
 }
 
 interface SecGate {
@@ -290,7 +321,8 @@ function noteSecFailure(gate: SecGate, gap: SourceGap): SourceGap {
 
 async function scanUniverseSec(input: {
   readonly symbols: readonly string[];
-  readonly dates: readonly string[];
+  readonly now: Date;
+  readonly dayCount: number;
   readonly request: SourceRequestExecutor;
   readonly secUserAgent: string | undefined;
   readonly gate: SecGate;
@@ -309,6 +341,7 @@ async function scanUniverseSec(input: {
       filingsBySymbol: new Map(),
       eligible: 0,
       complete: false,
+      oldestDate: undefined,
     };
   }
   const universe = new Set(input.symbols);
@@ -323,7 +356,37 @@ async function scanUniverseSec(input: {
   const sourceGaps: SourceGap[] = [];
   const filings: IndexFiling[] = [];
   let complete = true;
-  for (const date of input.dates) {
+  const published: string[] = [];
+  for (const [quarterIndex, url] of quarterIndexUrls(input.now).entries()) {
+    if (
+      published.length >= input.dayCount ||
+      input.gate.refused ||
+      Date.now() >= input.deadlineAt
+    ) {
+      break;
+    }
+    // oxlint-disable-next-line no-await-in-loop -- The previous quarter is read only when this one is short.
+    const listing = await input.request.json({
+      url,
+      adapter: "sec-daily-index-listing",
+      init: secRequestInit(input.secUserAgent, "application/json"),
+    });
+    if (isFetchJsonResult(listing)) {
+      rawSnapshots.push(listing.rawSnapshot);
+      published.push(...publishedFormIndexDates(listing.payload));
+    } else if (
+      !(quarterIndex === 0 ? /\bstatus 40[34]\b/u : /\bstatus 404\b/u).test(listing.message)
+    ) {
+      complete = false;
+      sourceGaps.push(noteSecFailure(input.gate, listing));
+    }
+  }
+  if (published.length === 0) {
+    complete = false;
+  }
+  // SEC answers 403 for an index it has not published yet, so only listed files are requested.
+  const dates = published.slice(0, input.dayCount);
+  for (const date of dates) {
     if (input.gate.refused || Date.now() >= input.deadlineAt) {
       complete = false;
       break;
@@ -338,8 +401,7 @@ async function scanUniverseSec(input: {
     if (isFetchTextResult(index)) {
       rawSnapshots.push(index.rawSnapshot);
       filings.push(...parseDailyFormIndex(index.payload).filter((f) => mappingsByCik.has(f.cik)));
-    } else if (!/\bstatus 404\b/u.test(index.message)) {
-      // A 404 is a market holiday with no index; anything else leaves the window unscanned.
+    } else {
       complete = false;
       sourceGaps.push(noteSecFailure(input.gate, index));
     }
@@ -378,6 +440,7 @@ async function scanUniverseSec(input: {
     filingsBySymbol,
     eligible: new Set(mappings.map((mapping) => mapping.ticker)).size,
     complete,
+    oldestDate: dates.at(-1),
   };
 }
 
@@ -616,7 +679,6 @@ export async function collectUniverseAlphaSearch(input: {
     input.retryDelaysMs ?? UNIVERSE_RETRY_DELAYS_MS,
   );
   const lookbackDays = LOOKBACK_DAYS[input.command.depth];
-  const dates = lookbackDates(input.now, lookbackDays);
   const gate: SecGate = { refused: false };
   const universe = new Set(symbols);
 
@@ -630,7 +692,15 @@ export async function collectUniverseAlphaSearch(input: {
           : alphaSearchOptions.apeWisdomBriefPageLimit,
       request,
     }),
-    scanUniverseSec({ symbols, dates, request, secUserAgent, gate, deadlineAt }),
+    scanUniverseSec({
+      symbols,
+      now: input.now,
+      dayCount: lookbackDates(input.now, lookbackDays).length,
+      request,
+      secUserAgent,
+      gate,
+      deadlineAt,
+    }),
   ]);
   const socialRows = bestApeWisdomRows(apeWisdom.candidates, universe);
   const rankedCandidates = rankSocialMomentumCandidates({
@@ -660,7 +730,7 @@ export async function collectUniverseAlphaSearch(input: {
     collectSecLeadDetails({
       shortlist,
       filingsBySymbol: scan.filingsBySymbol,
-      sinceDate: dates.at(-1) ?? generatedAt.slice(0, 10),
+      sinceDate: scan.oldestDate ?? generatedAt.slice(0, 10),
       request,
       secUserAgent,
       gate,

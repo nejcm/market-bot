@@ -34,6 +34,8 @@ export const ADAPTER_FRESHNESS = {
   "sec-alpha-search-tickers": "reference",
   "sec-calculation-linkbase": "reference",
   "sec-companyfacts": "reference",
+  "sec-daily-form-index": "reference",
+  "sec-daily-index-listing": "reference",
   "sec-earnings-release-exhibit": "reference",
   "sec-filing-index": "reference",
   "sec-filing-text": "reference",

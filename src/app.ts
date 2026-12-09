@@ -8,6 +8,7 @@ import {
   type SourceOptions,
 } from "./config";
 import { runAlphaSearchWorkflow } from "./alpha-search/workflow";
+import { LEAD_THESES_DEADLINE_MS } from "./alpha-search/lead-theses";
 import { renderAlphaSearchAnalyticsConsole } from "./alpha-search/run-analytics-console";
 import { createProvider } from "./model/factory";
 import type { ModelProvider } from "./model/types";
@@ -56,6 +57,8 @@ import {
 } from "./forecast/grid-job";
 import type { FetchLike } from "./sources/types";
 import { peerUniverseSeam } from "./research/peer-universe-seam";
+import { readExportProducer } from "./export-envelope";
+import { runTickerCheck } from "./ticker-check/ticker-check";
 
 export interface RunCliDependencies {
   readonly createProvider?: (config: AppConfig) => ModelProvider;
@@ -163,16 +166,35 @@ export async function runCli(
 ): Promise<string> {
   const command = parseArgs(argv);
   // Banner is unconditional, and precedes config resolution so a misconfigured run
-  // Still says what it was trying to do. Stdout stays reserved for the run-dir path.
+  // Still says what it was trying to do. Stdout stays reserved for the command result.
   process.stderr.write(`${commandBanner(command)}\n`);
   const config = resolveConfig(process.env, {
-    validateAlphaSearchOptions: command.jobType === "alpha-search",
+    validateAlphaSearchOptions:
+      command.jobType === "alpha-search" || command.jobType === "ticker-check",
   });
   const now = dependencies.now ?? (() => new Date());
   const runScore = dependencies.runScorePass ?? runScorePass;
   const writeCalibration = dependencies.buildAndWriteCalibration ?? buildAndWriteCalibration;
 
   const locked = <T>(run: () => Promise<T>): Promise<T> => withSharedStateLock(config.dataDir, run);
+
+  // Read-only facts export: no lock, run artifact, model provider or news-seen state.
+  if (command.jobType === "ticker-check") {
+    const result = await runTickerCheck({
+      symbols: command.symbols,
+      days: command.days,
+      sourceOptions: config.sourceOptions,
+      apeWisdomFilter: config.alphaSearchOptions.apeWisdomFilter,
+      apeWisdomPageLimit: config.alphaSearchOptions.apeWisdomBriefPageLimit,
+      now: now(),
+      fetchImpl: dependencies.fetchImpl ?? fetch,
+      producer: readExportProducer(),
+      // One ApeWisdom retry only: a dead host still fails inside the caller's 60 s deadline.
+      retryDelaysMs: [],
+      apeWisdomRetryDelaysMs: [1000],
+    });
+    return JSON.stringify(result);
+  }
 
   if (command.jobType === "score") {
     const result = await locked(async () => {
@@ -345,11 +367,19 @@ export async function runCli(
   if (command.jobType === "alpha-search") {
     await assertRunStagingUsable(config.dataDir);
     const invokedAt = now();
+    // Only a Codex thesis step constructs a provider; its timeout kills the child at the step deadline.
+    const thesisProvider =
+      (command.theses ?? 0) > 0 && config.provider === "codex"
+        ? (dependencies.createProvider ?? createProvider)({
+            ...config,
+            modelTimeoutMs: Math.min(config.modelTimeoutMs, LEAD_THESES_DEADLINE_MS),
+          })
+        : undefined;
     const result = await withRunCapture(
       {
         command,
         config,
-        provider: {
+        provider: thesisProvider ?? {
           name: "alpha-search",
           generate: () => Promise.reject(new Error("alpha-search makes no model calls")),
         },
@@ -362,6 +392,7 @@ export async function runCli(
           config,
           now: invokedAt,
           fetchImpl: runtime.fetchImpl,
+          provider: runtime.provider,
         }),
     );
     progress("updating run artifact index");

@@ -25,7 +25,7 @@ CLI parser normalizes new `daily` / `weekly` invocations into canonical
 | `forecast-grid`   | none (watchlist)       | no         | no         | no         | no           | no               |
 
 Operational commands (`score`, `score-repair`, `calibration`, `cache-prune`, `provider-health`,
-`history-*`, `index-rebuild`) are not research run types.
+`history-*`, `index-rebuild`, `ticker-check`) are not research run types.
 
 ### Config Resolution
 
@@ -459,10 +459,11 @@ Standard research artifacts plus `webSubjectProfile`.
 ### CLI
 
 ```sh
-market-bot alpha-search --asset equity [--deep]
+market-bot alpha-search --asset equity [--deep] [--universe <file> [--theses 0-8]]
 ```
 
 - Only `--asset equity` is supported in V1.
+- `--universe <file>` switches to universe mode (below); without it the run is unchanged.
 
 ### Config
 
@@ -511,6 +512,49 @@ Hard-coded trace stages (no LLM pipeline):
 - Artifacts: social candidates, SEC discovery candidates, alpha-search
   candidates, listed universe, research leads, SEC fundamentals, rejected
   candidates, candidate profiles, analytics.
+
+### Universe mode
+
+`--universe <file>` (symbols separated by whitespace, commas or newlines; `#` starts a comment;
+1-5000 listed symbols) scopes discovery to that list, with a 90 s collection deadline across all
+sources (`src/alpha-search/universe.ts`):
+
+1. **SEC form-index scan** — `company_tickers.json` maps universe symbols to CIKs. The quarter's
+   `Archives/edgar/daily-index/<yyyy>/QTR<n>/index.json` (and the previous quarter's when it lists
+   too few) names the published `form.<yyyymmdd>.idx` files; the newest N are fetched, where N is
+   the number of weekdays from yesterday (New York) back `lookbackDays` = 3 calendar days (7 with
+   `--deep`). SEC publishes days late and answers 403 for an unpublished file, so the scanned days
+   can be older than that window. Their filings are intersected with those CIKs. Event forms:
+   8-K, 10-Q, 10-K, 6-K, 20-F, 40-F, S-1, S-3, 424B1-424B8. A missing quarter listing (404, or 403
+   for the current quarter, which SEC gives before the directory exists) is skipped; any other failure, a 403/429 or the deadline stops SEC requests and sets `secIncomplete`.
+   `secIncomplete` is also set when the listings name no form index, or a listed form index
+   fails, including a 404.
+2. **ApeWisdom rows** for universe symbols only.
+3. **Shortlist** of `min(2 × theses, 16)` (16 with `--theses 0`): SEC candidates by form order then newest filing, then social-only symbols
+   by ApeWisdom rank. Others are rejected as `not-shortlisted`.
+4. **Lead details**, one lead at a time: SEC submissions (items, primary document) and up to
+   8000 characters of sanitized primary-document text for the top event; one Yahoo quote batch;
+   Yahoo news per lead through the adapter (no news-seen state; only `https://` links are kept).
+5. The report is built from the shortlist with the usual Yahoo listed-stock rules and minimum
+   market cap, but no maximum market cap; the listed-universe download and SEC fundamentals are skipped.
+
+`lead-export.json` (`kind: "alpha-search-leads"`, version 1, fixture
+`tests/fixtures/export-contract/alpha-search-leads.v1.json`) lists every shortlisted symbol with
+a positive Yahoo price as a lead, with no ETF or market-cap filter, and the rest under `rejected`
+(`no-price`, `not-shortlisted`). Event IDs are scoped per symbol (`<SYM>:sec:<accession>`,
+`<SYM>:social:apewisdom`, `<SYM>:news:<n>`). `coverage.secScanned` equals `secEligible` only when
+every index day was read.
+
+**Lead Theses** (`--theses <n>`, default 0; [ADR 0007](./adr/0007-lead-thesis-export.md),
+`src/alpha-search/lead-theses.ts`): after collection, the first `n` leads with a citable SEC filing
+or press-wire release go to one batched Codex JSON call (read-only sandbox, no tools, 150 s deadline)
+with their sanitized evidence fenced as untrusted. Each returned thesis is checked: the three authored
+fields pass the research-only matcher one by one, `falsifiedBelow` is below the quoted price,
+`watchUntil` is at most 42 days out, cited IDs belong to that symbol and include a `sec-filing` or
+`press-release`. Code builds `thesis.sources` from the cited events. A failing lead keeps its facts,
+gets no thesis, and is listed in `rejected` with a `thesis-*` code. `thesisStatus`: `skipped`
+(`n = 0`), `provider-unsupported` (provider is not `codex`; no call), `no-candidates`, `produced`
+(every candidate), `partial`, or `failed` with `thesisFailure` `timeout`/`auth`/`error`.
 
 ### Post-Run
 
@@ -683,6 +727,25 @@ market-bot history thesis-delta <symbol> [--asset equity|crypto] [--since] [--to
 - Calls `buildThesisDelta` and renders it.
 
 ---
+
+### `ticker-check`
+
+```sh
+market-bot ticker-check --symbols AAPL,MSFT [--days 7]
+```
+
+- Up to 50 symbols (normalized upper-case, deduped), `--days` 1-30 (default 7).
+- Calls `runTickerCheck` (`src/ticker-check/ticker-check.ts`): SEC ticker map + submissions,
+  one Yahoo quote request for earnings dates, ApeWisdom pages (`MARKET_BOT_APEWISDOM_FILTER`,
+  brief page limit) with page coverage.
+- SEC counts only 10-K, 10-Q, 8-K, 6-K, 20-F and 40-F (10-K/A, 10-Q/A, 8-K/A, S-1/S-3/424B,
+  Form 4 and 13D/G are not listed; 20-F/A and 40-F/A are); `empty` means none of these forms in the window.
+- ApeWisdom requests get one retry after 1 s on a timeout, 5xx or network error; SEC and Yahoo
+  get none. A dead source reads `unavailable`. With the 15 s source timeout a dead ApeWisdom host
+  ends by about 47 s: page 1 twice (15 + 1 + 15), page 2 once (15), after which the per-host
+  circuit (3 consecutive failures) refuses the rest, plus about 1 s of retry delay.
+- Prints the `ticker-check` v1 export to stdout. No lock, model provider, run artifact,
+  or news-seen write; only the source cache is written.
 
 ## 10. Model Calls and Prompts
 

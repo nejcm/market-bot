@@ -32,6 +32,7 @@ export const RUN_ARTIFACT_FILES = {
   score: "score.json",
   missAutopsy: "miss-autopsy.json",
   alphaValidation: "alpha-validation.json",
+  leadExport: "lead-export.json",
   rawSnapshots: `${RAW_DIR}/snapshots.json`,
   // Normalized/ sidecars carry their prefix in the value
   evidenceBundle: `${NORMALIZED_DIR}/evidence-bundle.json`,

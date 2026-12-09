@@ -1,0 +1,100 @@
+{
+  "kind": "ticker-check",
+  "version": 1,
+  "generatedAt": "2026-12-09T15:00:00.000Z",
+  "producer": {
+    "gitSha": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "days": 7,
+  "symbols": {
+    "AAPL": {
+      "sec": {
+        "status": "ok",
+        "asOf": "2026-12-09T15:00:00.000Z",
+        "filings": [
+          {
+            "form": "8-K",
+            "filingDate": "2026-12-05",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/aapl-20261205.htm",
+            "items": ["2.02", "9.01"]
+          }
+        ]
+      },
+      "earnings": {
+        "status": "provider-estimated",
+        "asOf": "2026-12-09T15:00:00.000Z",
+        "date": "2027-01-28"
+      },
+      "attention": {
+        "status": "ranked",
+        "asOf": "2026-12-09T15:00:00.000Z",
+        "coverage": {
+          "pagesRequested": 1,
+          "pagesOk": 1
+        },
+        "rank": 3,
+        "mentions": 120,
+        "rank24hAgo": 60,
+        "mentions24hAgo": 30
+      }
+    },
+    "MSFT": {
+      "sec": {
+        "status": "empty",
+        "asOf": "2026-12-09T15:00:00.000Z",
+        "filings": []
+      },
+      "earnings": {
+        "status": "none-scheduled",
+        "asOf": "2026-12-09T15:00:00.000Z"
+      },
+      "attention": {
+        "status": "unranked",
+        "asOf": "2026-12-09T15:00:00.000Z",
+        "coverage": {
+          "pagesRequested": 2,
+          "pagesOk": 1
+        }
+      }
+    },
+    "SPY": {
+      "sec": {
+        "status": "not-applicable",
+        "asOf": "2026-12-09T15:00:00.000Z",
+        "filings": []
+      },
+      "earnings": {
+        "status": "none-scheduled",
+        "asOf": "2026-12-09T15:00:00.000Z"
+      },
+      "attention": {
+        "status": "unranked",
+        "asOf": "2026-12-09T15:00:00.000Z",
+        "coverage": {
+          "pagesRequested": 1,
+          "pagesOk": 1
+        }
+      }
+    },
+    "XYZ": {
+      "sec": {
+        "status": "unavailable",
+        "asOf": "2026-12-09T15:00:00.000Z",
+        "filings": []
+      },
+      "earnings": {
+        "status": "unavailable",
+        "asOf": "2026-12-09T15:00:00.000Z"
+      },
+      "attention": {
+        "status": "unranked",
+        "asOf": "2026-12-09T15:00:00.000Z",
+        "coverage": {
+          "pagesRequested": 1,
+          "pagesOk": 1
+        }
+      }
+    }
+  }
+}

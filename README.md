@@ -92,19 +92,20 @@ bun link          # optional — adds `market-bot` to PATH from this clone
 market-bot market-overview --asset equity
 ```
 
-| Command                                                            | Purpose                                                                                                                                                       |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `market-overview --asset equity\|crypto [--horizon days] [prompt]` | Market overview with predictions; optional `--deep`; `daily` / `weekly` remain deprecated aliases; prompt text steers spotlight selection and final synthesis |
-| `equity <SYMBOL>`                                                  | Single-instrument equity brief; `--deep` adds deterministic SEC/Tradier/peer packets + Coverage Panel                                                         |
-| `crypto <SYMBOL>`                                                  | Single-instrument crypto brief; `--deep` adds Coverage Panel                                                                                                  |
-| `research <subject>`                                               | Equity thematic research, always deep; registry hits with a listed proxy emit proxy-only predictions, unresolved subjects emit no predictions                 |
-| `alpha-search --asset equity [--deep]`                             | Research Leads only — no predictions or calibration side effects; later `score` runs update alpha validation artifacts                                        |
-| `score`                                                            | Resolve due predictions across prior runs                                                                                                                     |
-| `calibration`                                                      | Rebuild calibration summary + print reliability dashboard                                                                                                     |
-| `index rebuild`                                                    | Bootstrap / rebuild SQLite Run Artifact Index                                                                                                                 |
-| `history rebuild` / `search` / `thesis-delta`                      | Artifact-only cross-run search and thesis comparison                                                                                                          |
-| `provider-health`                                                  | Validation report over persisted runs and provider coverage                                                                                                   |
-| `cache prune`                                                      | Drop stale source and close-cache entries                                                                                                                     |
+| Command                                                                   | Purpose                                                                                                                                                       |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `market-overview --asset equity\|crypto [--horizon days] [prompt]`        | Market overview with predictions; optional `--deep`; `daily` / `weekly` remain deprecated aliases; prompt text steers spotlight selection and final synthesis |
+| `equity <SYMBOL>`                                                         | Single-instrument equity brief; `--deep` adds deterministic SEC/Tradier/peer packets + Coverage Panel                                                         |
+| `crypto <SYMBOL>`                                                         | Single-instrument crypto brief; `--deep` adds Coverage Panel                                                                                                  |
+| `research <subject>`                                                      | Equity thematic research, always deep; registry hits with a listed proxy emit proxy-only predictions, unresolved subjects emit no predictions                 |
+| `alpha-search --asset equity [--deep] [--universe <file> [--theses 0-8]]` | Research Leads only — no predictions or calibration side effects; later `score` runs update alpha validation artifacts                                        |
+| `ticker-check --symbols A,B [--days 1-30]`                                | Deterministic per-symbol facts (SEC filings, next earnings date, ApeWisdom attention) as versioned JSON on stdout; no model, no run artifact                  |
+| `score`                                                                   | Resolve due predictions across prior runs                                                                                                                     |
+| `calibration`                                                             | Rebuild calibration summary + print reliability dashboard                                                                                                     |
+| `index rebuild`                                                           | Bootstrap / rebuild SQLite Run Artifact Index                                                                                                                 |
+| `history rebuild` / `search` / `thesis-delta`                             | Artifact-only cross-run search and thesis comparison                                                                                                          |
+| `provider-health`                                                         | Validation report over persisted runs and provider coverage                                                                                                   |
+| `cache prune`                                                             | Drop stale source and close-cache entries                                                                                                                     |
 
 Full command reference: [docs/how-it-works.md](./docs/how-it-works.md).
 

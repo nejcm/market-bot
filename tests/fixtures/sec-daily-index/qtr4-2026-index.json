@@ -1,0 +1,211 @@
+{
+  "directory": {
+    "item": [
+      {
+        "last-modified": "11/30/2026 10:03:18 PM",
+        "name": "company.20261130.idx",
+        "type": "file",
+        "href": "company.20261130.idx",
+        "size": "706 KB"
+      },
+      {
+        "last-modified": "12/01/2026 10:01:50 PM",
+        "name": "company.20261201.idx",
+        "type": "file",
+        "href": "company.20261201.idx",
+        "size": "686 KB"
+      },
+      {
+        "last-modified": "12/02/2026 10:05:27 PM",
+        "name": "company.20261202.idx",
+        "type": "file",
+        "href": "company.20261202.idx",
+        "size": "761 KB"
+      },
+      {
+        "last-modified": "12/03/2026 10:02:02 PM",
+        "name": "company.20261203.idx",
+        "type": "file",
+        "href": "company.20261203.idx",
+        "size": "719 KB"
+      },
+      {
+        "last-modified": "12/04/2026 10:02:32 PM",
+        "name": "company.20261204.idx",
+        "type": "file",
+        "href": "company.20261204.idx",
+        "size": "522 KB"
+      },
+      {
+        "last-modified": "12/07/2026 10:07:21 PM",
+        "name": "company.20261207.idx",
+        "type": "file",
+        "href": "company.20261207.idx",
+        "size": "598 KB"
+      },
+      {
+        "last-modified": "12/08/2026 10:07:13 PM",
+        "name": "company.20261208.idx",
+        "type": "file",
+        "href": "company.20261208.idx",
+        "size": "539 KB"
+      },
+      {
+        "last-modified": "11/30/2026 10:03:18 PM",
+        "name": "crawler.20261130.idx",
+        "type": "file",
+        "href": "crawler.20261130.idx",
+        "size": "869 KB"
+      },
+      {
+        "last-modified": "12/01/2026 10:01:51 PM",
+        "name": "crawler.20261201.idx",
+        "type": "file",
+        "href": "crawler.20261201.idx",
+        "size": "845 KB"
+      },
+      {
+        "last-modified": "12/02/2026 10:05:27 PM",
+        "name": "crawler.20261202.idx",
+        "type": "file",
+        "href": "crawler.20261202.idx",
+        "size": "937 KB"
+      },
+      {
+        "last-modified": "12/03/2026 10:02:02 PM",
+        "name": "crawler.20261203.idx",
+        "type": "file",
+        "href": "crawler.20261203.idx",
+        "size": "885 KB"
+      },
+      {
+        "last-modified": "12/04/2026 10:02:33 PM",
+        "name": "crawler.20261204.idx",
+        "type": "file",
+        "href": "crawler.20261204.idx",
+        "size": "643 KB"
+      },
+      {
+        "last-modified": "11/30/2026 10:03:18 PM",
+        "name": "form.20261130.idx",
+        "type": "file",
+        "href": "form.20261130.idx",
+        "size": "937 KB"
+      },
+      {
+        "last-modified": "12/01/2026 10:01:50 PM",
+        "name": "form.20261201.idx",
+        "type": "file",
+        "href": "form.20261201.idx",
+        "size": "911 KB"
+      },
+      {
+        "last-modified": "12/02/2026 10:05:26 PM",
+        "name": "form.20261202.idx",
+        "type": "file",
+        "href": "form.20261202.idx",
+        "size": "1009 KB"
+      },
+      {
+        "last-modified": "12/03/2026 10:02:01 PM",
+        "name": "form.20261203.idx",
+        "type": "file",
+        "href": "form.20261203.idx",
+        "size": "954 KB"
+      },
+      {
+        "last-modified": "12/04/2026 10:02:32 PM",
+        "name": "form.20261204.idx",
+        "type": "file",
+        "href": "form.20261204.idx",
+        "size": "693 KB"
+      },
+      {
+        "last-modified": "12/07/2026 10:07:21 PM",
+        "name": "index.20261207.json",
+        "type": "file",
+        "href": "index.20261207.json",
+        "size": "984 KB"
+      },
+      {
+        "last-modified": "12/08/2026 10:07:13 PM",
+        "name": "index.20261208.json",
+        "type": "file",
+        "href": "index.20261208.json",
+        "size": "881 KB"
+      },
+      {
+        "last-modified": "11/30/2026 10:03:18 PM",
+        "name": "master.20261130.idx",
+        "type": "file",
+        "href": "master.20261130.idx",
+        "size": "423 KB"
+      },
+      {
+        "last-modified": "12/01/2026 10:01:50 PM",
+        "name": "master.20261201.idx",
+        "type": "file",
+        "href": "master.20261201.idx",
+        "size": "416 KB"
+      },
+      {
+        "last-modified": "12/02/2026 10:05:26 PM",
+        "name": "master.20261202.idx",
+        "type": "file",
+        "href": "master.20261202.idx",
+        "size": "449 KB"
+      },
+      {
+        "last-modified": "12/03/2026 10:02:01 PM",
+        "name": "master.20261203.idx",
+        "type": "file",
+        "href": "master.20261203.idx",
+        "size": "420 KB"
+      },
+      {
+        "last-modified": "12/04/2026 10:02:32 PM",
+        "name": "master.20261204.idx",
+        "type": "file",
+        "href": "master.20261204.idx",
+        "size": "314 KB"
+      },
+      {
+        "last-modified": "11/30/2026 10:03:18 PM",
+        "name": "sitemap.20261130.xml",
+        "type": "file",
+        "href": "sitemap.20261130.xml",
+        "size": "1047 KB"
+      },
+      {
+        "last-modified": "12/01/2026 10:01:51 PM",
+        "name": "sitemap.20261201.xml",
+        "type": "file",
+        "href": "sitemap.20261201.xml",
+        "size": "1018 KB"
+      },
+      {
+        "last-modified": "12/02/2026 10:05:27 PM",
+        "name": "sitemap.20261202.xml",
+        "type": "file",
+        "href": "sitemap.20261202.xml",
+        "size": "1128 KB"
+      },
+      {
+        "last-modified": "12/03/2026 10:02:02 PM",
+        "name": "sitemap.20261203.xml",
+        "type": "file",
+        "href": "sitemap.20261203.xml",
+        "size": "1066 KB"
+      },
+      {
+        "last-modified": "12/04/2026 10:02:33 PM",
+        "name": "sitemap.20261204.xml",
+        "type": "file",
+        "href": "sitemap.20261204.xml",
+        "size": "774 KB"
+      }
+    ],
+    "name": "daily-index/2026/QTR4/",
+    "parent-dir": "../"
+  }
+}

@@ -1,6 +1,7 @@
 import { createRunId, publishRunArtifacts, type RunArtifactPaths } from "../artifacts";
 import type { AlphaSearchCommand } from "../cli/args";
 import type { AppConfig } from "../config";
+import type { ModelProvider } from "../model/types";
 import { progress } from "../progress";
 import { readCodeVersion, type CodeVersion } from "../code-version";
 import { dirtySourceHash, effectiveConfigHash } from "../reproducibility";
@@ -16,11 +17,12 @@ import {
 import { renderMarkdownReport } from "../report/markdown";
 import { validateResearchReport } from "../report/schema";
 import { auditSourceTextResearchOnly } from "../research/source-text-audit";
+import { readExportProducer } from "../export-envelope";
 import { buildAlphaSearchManifest, persistRunArtifactWrites } from "../run-artifact-writer";
 import { DEFAULT_RETRY_DELAYS_MS } from "../sources/retry-utils";
 import { createSourceRequestContext } from "../sources/source-request";
 import { collectApeWisdomCandidates } from "../sources/apewisdom";
-import type { FetchLike, RawSourceSnapshot } from "../sources/types";
+import type { FetchLike, RawSourceSnapshot, SourceRequestExecutor } from "../sources/types";
 import {
   buildAlphaCandidateProfiles,
   type AlphaCandidateFundamentals,
@@ -35,6 +37,7 @@ import { collectAlphaSearchFundamentals } from "./fundamentals";
 import {
   collectListedUniverse,
   filterListedUniverseCandidates,
+  type ListedUniverseCollectionResult,
   type ListedUniverseRejectedCandidate,
 } from "./listed-universe";
 import {
@@ -46,14 +49,21 @@ import {
   type AlphaSearchReportExtras,
   type AlphaSearchProfileCoverage,
 } from "./report-extras";
-import { discoverSecAlphaSearchCandidates, type SecDiscoveryCandidate } from "./sec-discovery";
+import {
+  discoverSecAlphaSearchCandidates,
+  type SecDiscoveryCandidate,
+  type SecDiscoveryResult,
+} from "./sec-discovery";
 import {
   rankSocialMomentumCandidates,
   type SocialMomentumRankedCandidate,
 } from "./social-momentum-ranking";
 import { socialMomentumReportSourceId } from "./source-ids";
+import { addLeadTheses } from "./lead-theses";
+import { collectUniverseAlphaSearch, type AlphaSearchLeadExport } from "./universe";
 import {
   crossCheckAlphaSearchCandidatesWithYahoo,
+  type YahooCandidateValidationResult,
   type YahooRejectedCandidate,
   type YahooValidatedLead,
 } from "./yahoo-validation";
@@ -376,15 +386,25 @@ function buildTrace(input: {
     startedAt: input.startedAt,
     completedAt: input.completedAt,
     sourceGaps: alphaSearchSourceGapReportTexts(input.sourceGaps),
-    stages: [
-      "apewisdom-discovery",
-      "social-momentum-ranking",
-      "sec-filing-discovery",
-      "official-listed-universe-filter",
-      "yahoo-validation",
-      "sec-fundamentals-collection",
-      "alpha-search-report",
-    ],
+    stages:
+      input.command.universeFile === undefined
+        ? [
+            "apewisdom-discovery",
+            "social-momentum-ranking",
+            "sec-filing-discovery",
+            "official-listed-universe-filter",
+            "yahoo-validation",
+            "sec-fundamentals-collection",
+            "alpha-search-report",
+          ]
+        : [
+            "apewisdom-discovery",
+            "sec-form-index-scan",
+            "universe-shortlist",
+            "yahoo-validation",
+            "universe-lead-details",
+            "alpha-search-report",
+          ],
     tokenEstimate: 0,
     costEstimateUsd: 0,
     sourceTextResearchOnly: auditSourceTextResearchOnly(input.report.sources),
@@ -461,18 +481,28 @@ function buildAlphaSearchAnalytics(input: {
   };
 }
 
-export async function runAlphaSearchWorkflow(input: {
+interface AlphaSearchCollection {
+  readonly socialRawSnapshots: readonly RawSourceSnapshot[];
+  readonly socialSourceGaps: readonly SourceGap[];
+  readonly rankedCandidates: readonly SocialMomentumRankedCandidate[];
+  readonly secDiscovery: SecDiscoveryResult;
+  readonly validationCandidates: readonly AlphaSearchCandidate[];
+  readonly listedUniverse: ListedUniverseCollectionResult;
+  readonly listedRejectedCandidates: readonly ListedUniverseRejectedCandidate<AlphaSearchCandidate>[];
+  readonly yahoo: YahooCandidateValidationResult;
+  readonly request: SourceRequestExecutor;
+  readonly staleFallbackGaps: readonly SourceGap[];
+  readonly leadExport?: AlphaSearchLeadExport;
+}
+
+async function collectDefaultAlphaSearch(input: {
   readonly command: AlphaSearchCommand;
   readonly config: AppConfig;
-  readonly now?: Date;
-  readonly fetchImpl?: FetchLike;
-  readonly retryDelaysMs?: readonly number[];
-}): Promise<AlphaSearchWorkflowResult> {
-  const now = input.now ?? new Date();
-  const startedAt = now.toISOString();
-  const runId = createRunId(now);
-  const codeVersion = readCodeVersion();
-  const sourceStateHash = codeVersion.dirty ? dirtySourceHash() : undefined;
+  readonly now: Date;
+  readonly fetchImpl: FetchLike;
+  readonly retryDelaysMs: readonly number[];
+}): Promise<AlphaSearchCollection> {
+  const startedAt = input.now.toISOString();
   const { alphaSearchOptions } = input.config;
   const rankedCandidateLimit = Math.max(
     alphaSearchOptions.topCandidateLimit,
@@ -480,9 +510,9 @@ export async function runAlphaSearchWorkflow(input: {
   );
   const { request, staleFallbackGaps } = createSourceRequestContext(
     input.config.sourceOptions,
-    now,
-    input.fetchImpl ?? fetch,
-    input.retryDelaysMs ?? DEFAULT_RETRY_DELAYS_MS,
+    input.now,
+    input.fetchImpl,
+    input.retryDelaysMs,
   );
   progress("alpha-search: social candidates");
   const apeWisdom = await collectApeWisdomCandidates({
@@ -527,8 +557,101 @@ export async function runAlphaSearchWorkflow(input: {
       ? { massiveApiKey: input.config.sourceOptions.massiveApiKey }
       : {}),
   });
+  return {
+    socialRawSnapshots: apeWisdom.rawSnapshots,
+    socialSourceGaps: apeWisdom.sourceGaps,
+    rankedCandidates,
+    secDiscovery,
+    validationCandidates,
+    listedUniverse,
+    listedRejectedCandidates: listed.rejectedCandidates,
+    yahoo,
+    request,
+    staleFallbackGaps,
+  };
+}
+
+// Universe mode skips the listed-universe download and SEC fundamentals to stay inside its deadline.
+async function collectUniverseMode(input: {
+  readonly command: AlphaSearchCommand;
+  readonly universeFile: string;
+  readonly config: AppConfig;
+  readonly now: Date;
+  readonly runId: string;
+  readonly fetchImpl: FetchLike;
+  readonly retryDelaysMs?: readonly number[];
+  readonly collectionDeadlineMs?: number;
+}): Promise<AlphaSearchCollection> {
+  const universe = await collectUniverseAlphaSearch({ ...input, producer: readExportProducer() });
+  return {
+    socialRawSnapshots: universe.socialRawSnapshots,
+    socialSourceGaps: universe.socialSourceGaps,
+    rankedCandidates: universe.rankedCandidates,
+    secDiscovery: universe.secDiscovery,
+    validationCandidates: universe.shortlist,
+    listedUniverse: { rawSnapshots: [], entries: [], sourceGaps: [] },
+    listedRejectedCandidates: [],
+    yahoo: universe.yahoo,
+    request: universe.request,
+    staleFallbackGaps: universe.staleFallbackGaps,
+    leadExport: universe.leadExport,
+  };
+}
+
+const NO_MODEL_PROVIDER: ModelProvider = {
+  name: "alpha-search",
+  generate: () => Promise.reject(new Error("alpha-search was given no model provider")),
+};
+
+export async function runAlphaSearchWorkflow(input: {
+  readonly command: AlphaSearchCommand;
+  readonly config: AppConfig;
+  readonly now?: Date;
+  readonly fetchImpl?: FetchLike;
+  readonly retryDelaysMs?: readonly number[];
+  readonly collectionDeadlineMs?: number;
+  readonly provider?: ModelProvider;
+}): Promise<AlphaSearchWorkflowResult> {
+  const now = input.now ?? new Date();
+  const startedAt = now.toISOString();
+  const runId = createRunId(now);
+  const codeVersion = readCodeVersion();
+  const sourceStateHash = codeVersion.dirty ? dirtySourceHash() : undefined;
+  const { alphaSearchOptions } = input.config;
+  const fetchImpl = input.fetchImpl ?? fetch;
+  const { universeFile } = input.command;
+  const collection =
+    universeFile === undefined
+      ? await collectDefaultAlphaSearch({
+          command: input.command,
+          config: input.config,
+          now,
+          fetchImpl,
+          retryDelaysMs: input.retryDelaysMs ?? DEFAULT_RETRY_DELAYS_MS,
+        })
+      : await collectUniverseMode({
+          command: input.command,
+          universeFile,
+          config: input.config,
+          now,
+          runId,
+          fetchImpl,
+          ...(input.retryDelaysMs !== undefined ? { retryDelaysMs: input.retryDelaysMs } : {}),
+          ...(input.collectionDeadlineMs !== undefined
+            ? { collectionDeadlineMs: input.collectionDeadlineMs }
+            : {}),
+        });
+  const {
+    rankedCandidates,
+    secDiscovery,
+    validationCandidates,
+    listedUniverse,
+    yahoo,
+    request,
+    staleFallbackGaps,
+  } = collection;
   const sourceGaps = [
-    ...apeWisdom.sourceGaps,
+    ...collection.socialSourceGaps,
     ...secDiscovery.sourceGaps,
     ...listedUniverse.sourceGaps,
     ...yahoo.sourceGaps,
@@ -541,7 +664,7 @@ export async function runAlphaSearchWorkflow(input: {
     yahooRawSnapshots: yahoo.rawSnapshots,
     fetchedAt: startedAt,
   });
-  const rejectedCandidates = [...listed.rejectedCandidates, ...yahoo.rejectedCandidates];
+  const rejectedCandidates = [...collection.listedRejectedCandidates, ...yahoo.rejectedCandidates];
   const initialReport = buildAlphaSearchReport({
     runId,
     command: input.command,
@@ -558,7 +681,7 @@ export async function runAlphaSearchWorkflow(input: {
   const reportRejectedCandidates = readAlphaSearchRejectedCandidates(initialReport.extras);
   progress("alpha-search: lead fundamentals");
   const fundamentals = await collectAlphaSearchFundamentals({
-    leads: researchLeads,
+    leads: collection.leadExport === undefined ? researchLeads : [],
     request,
     analysisAsOf: startedAt,
     ...(input.config.sourceOptions.secUserAgent !== undefined
@@ -610,13 +733,30 @@ export async function runAlphaSearchWorkflow(input: {
     sourceGaps,
     fundamentalSourceGaps: fundamentals.sourceGaps,
   });
+  if (collection.leadExport !== undefined && (input.command.theses ?? 0) > 0) {
+    progress("alpha-search: lead theses");
+  }
+  const leadExport =
+    collection.leadExport === undefined
+      ? undefined
+      : {
+          ...collection.leadExport,
+          ...(await addLeadTheses({
+            leadExport: collection.leadExport,
+            theses: input.command.theses ?? 0,
+            providerName: input.config.provider,
+            provider: input.provider ?? NO_MODEL_PROVIDER,
+            model: input.config.synthesisModel,
+            now,
+          })),
+        };
   progress("alpha-search: writing run artifacts");
   const artifacts = await publishRunArtifacts(input.config.dataDir, runId, (staged) =>
     persistRunArtifactWrites(
       staged,
       buildAlphaSearchManifest({
         rawSnapshots: [
-          ...apeWisdom.rawSnapshots,
+          ...collection.socialRawSnapshots,
           ...secDiscovery.rawSnapshots,
           ...fundamentals.rawSnapshots,
           ...listedUniverse.rawSnapshots,
@@ -636,6 +776,7 @@ export async function runAlphaSearchWorkflow(input: {
         report,
         markdown,
         trace,
+        ...(leadExport !== undefined ? { leadExport } : {}),
       }),
     ),
   );

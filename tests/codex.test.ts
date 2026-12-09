@@ -59,7 +59,7 @@ function makeSpawn(overrides: {
       const v = overrides.version ?? { exitCode: 0, stdout: "0.125.0" };
       return { stdout: v.stdout, stderr: "", exitCode: v.exitCode };
     }
-    if (args[1] === "auth") {
+    if (args[1] === "login") {
       const a = overrides.auth ?? { exitCode: 0 };
       return { stdout: "", stderr: a.stderr ?? "", exitCode: a.exitCode };
     }
@@ -240,6 +240,33 @@ describe("createCodexProvider — preflight", () => {
     expect(result.content).toBe("ok");
   });
 
+  test("checks auth with codex login status", async () => {
+    const calls: string[][] = [];
+    const inner = makeSpawn({ exec: { exitCode: 0, stdout: agentMessageStream("ok") } });
+    const spawn: SpawnImpl = async (args, stdin, options) => {
+      calls.push(args);
+      return inner(args, stdin, options);
+    };
+    const provider = createCodexProvider(baseConfig, spawn);
+    await provider.generate({ model: "gpt-5.4-mini", messages: [{ role: "user", content: "hi" }] });
+
+    expect(calls).toContainEqual(["codex", "login", "status"]);
+  });
+
+  test("continues when codex rejects the status argument with the clap wording", async () => {
+    const spawn = makeSpawn({
+      auth: { exitCode: 2, stderr: "error: unexpected argument 'status' found" },
+      exec: { exitCode: 0, stdout: agentMessageStream("ok") },
+    });
+    const provider = createCodexProvider(baseConfig, spawn);
+    const result = await provider.generate({
+      model: "gpt-5.4-mini",
+      messages: [{ role: "user", content: "hi" }],
+    });
+
+    expect(result.content).toBe("ok");
+  });
+
   test("runs preflight only once across multiple generate calls", async () => {
     let versionCalls = 0;
     const spawn: SpawnImpl = async (args) => {
@@ -247,7 +274,7 @@ describe("createCodexProvider — preflight", () => {
         versionCalls++;
         return { stdout: "0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       return { stdout: agentMessageStream("ok"), stderr: "", exitCode: 0 };
@@ -550,7 +577,7 @@ describe("createCodexProvider — generate", () => {
       if (args[1] === "--version") {
         return { stdout: "0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       capturedArgs.push(args);
@@ -586,7 +613,7 @@ describe("createCodexProvider — generate", () => {
       if (args[1] === "--version") {
         return { stdout: "0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       capturedArgs.push(args);
@@ -611,7 +638,7 @@ describe("createCodexProvider — generate", () => {
       if (args[1] === "--version") {
         return { stdout: "0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       capturedArgs.push(args);
@@ -632,7 +659,7 @@ describe("createCodexProvider — generate", () => {
       if (args[1] === "--version") {
         return { stdout: "0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       capturedArgs.push(args);
@@ -663,7 +690,7 @@ describe("createCodexProvider — generate", () => {
       if (args[1] === "--version") {
         return { stdout: "0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       capturedArgs.push(args);
@@ -703,7 +730,7 @@ describe("createCodexProvider — generate", () => {
       if (args[1] === "--version") {
         return { stdout: "0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       capturedArgs.push(args);
@@ -726,7 +753,7 @@ describe("createCodexProvider — generate", () => {
       if (args[1] === "--version") {
         return { stdout: "0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       await new Promise<void>((resolve) => {
@@ -946,7 +973,7 @@ describe("createCodexProvider — generateStream", () => {
       if (args[1] === "--version") {
         return { stdout: "0.125.0", stderr: "", exitCode: 0 };
       }
-      if (args[1] === "auth") {
+      if (args[1] === "login") {
         return { stdout: "", stderr: "", exitCode: 0 };
       }
       if (args[1] === "app-server") {

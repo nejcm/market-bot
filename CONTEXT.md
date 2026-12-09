@@ -20,6 +20,8 @@ Domain glossary. Definitions state what a term means and the invariants that mat
 
 **Subsystem Outcome** — Coded record of what one run subsystem was expected to do and whether it acquired output (`produced`), stayed `empty`, `declined`, `failed`, or was `blocked`. The statuses are not a clean taxonomy: each records how that subsystem's own producer classified its situation, so the same condition can map differently across subsystems (a missing Exa credential `declined`s Web Gather; a lane-local missing credential is `blocked`). The code beside the status is the specific part. `empty` means no output was accepted; accepted output with a usability posture stays `produced`. Run telemetry, not a Diagnostic Gap.
 
+**Ticker Check** — `ticker-check --symbols A,B [--days N]`: deterministic, model-free facts export per symbol (SEC filings in the window, next earnings date, ApeWisdom attention) printed as versioned JSON (`kind: "ticker-check"`) on stdout. Each source carries a typed status and as-of; an outage, stale cache fallback, or incomplete scan is `unavailable`, never `ok` or `unranked`. Writes only the source cache: no Run Artifact, lock, news-seen state, or model call. Facts, not signals.
+
 ## Research Console
 
 **Research Console App** — Local UI for run history, Research Views, Sources, gaps, evidence quality, analytics, and provider health.
@@ -223,7 +225,7 @@ Console-only user state lives in the Console DB (`data/console/console.sqlite`) 
 
 ## Alpha search
 
-**Research Lead** — Equity candidate surfaced for further research. **Alpha Search Report** — research-only artifact listing valid Leads and rejected candidates with source IDs and reasons.
+**Lead Export** — `lead-export.json` written by `alpha-search --universe <file>`: versioned (`kind: "alpha-search-leads"`) shortlist of universe symbols with price, SEC/social/news events under per-symbol source IDs, coverage counts, and rejected symbols. Collected facts, not signals; Lead Theses are added only with `--theses <n>`. **Lead Thesis** — opt-in, Codex-written public hypothesis on a Lead Export lead (`thesis`, `confirmingEvent`, `falsifiedBelow`, `watchUntil`, `caseAgainst`, cited `sources`), built from that lead's collected evidence only and screened field by field ([ADR 0007](./docs/adr/0007-lead-thesis-export.md)). **Research Lead** — Equity candidate surfaced for further research. **Alpha Search Report** — research-only artifact listing valid Leads and rejected candidates with source IDs and reasons.
 
 **Social Momentum Score** — Alpha-search rank from ApeWisdom aggregate social features before market validation.
 

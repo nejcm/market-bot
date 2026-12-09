@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.20.3](https://github.com/nejcm/market-bot/compare/v1.20.2...v1.20.3) (2026-12-09)
+
+### Bug Fixes
+
+- bump dompurify to 3.5.0 for high-severity sanitizer bypass (#298) ([b937aeb](https://github.com/nejcm/market-bot/commit/b937aeba8904d936c82c7d8f59b6dde383640310))
+
 ## [1.20.2](https://github.com/nejcm/market-bot/compare/v1.20.1...v1.20.2) (2026-11-23)
 
 ### Bug Fixes

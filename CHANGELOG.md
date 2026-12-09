@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.21.0](https://github.com/nejcm/market-bot/compare/v1.20.3...v1.21.0) (2026-12-09)
+
+### Features
+
+- export ticker facts and universe leads for investing-bot (#297) ([64605fb](https://github.com/nejcm/market-bot/commit/64605fba2c0777a8152de2015295bed6450f4ad3))
+
 ## [1.20.3](https://github.com/nejcm/market-bot/compare/v1.20.2...v1.20.3) (2026-12-09)
 
 ### Bug Fixes

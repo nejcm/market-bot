@@ -363,19 +363,40 @@ describe("ticker-check CLI", () => {
     }
   });
 
-  test("a failing source is tried once, so a dead host cannot outlast the caller's deadline", async () => {
+  test("SEC and Yahoo are tried once and ApeWisdom twice, so a dead host cannot outlast the caller's deadline", async () => {
     await useScratchDataRoot();
     process.env.MARKET_BOT_CACHE_DISABLE = "1";
     const { fetchImpl, requests } = fakeFetch({
       "/files/company_tickers.json": serviceUnavailable,
       "/v7/finance/quote": serviceUnavailable,
+      "/api/v1.0/filter/all-stocks/page/1": serviceUnavailable,
     });
     const parsed = JSON.parse(await cli(["ticker-check", "--symbols", "AAPL"], fetchImpl));
 
     expect(parsed.symbols.AAPL.sec.status).toBe("unavailable");
     expect(parsed.symbols.AAPL.earnings.status).toBe("unavailable");
+    expect(parsed.symbols.AAPL.attention.status).toBe("unavailable");
     expect(requests.filter((request) => request.url.includes("company_tickers"))).toHaveLength(1);
     expect(requests.filter((request) => request.url.includes("/v7/finance/quote"))).toHaveLength(1);
+    expect(requests.filter((request) => request.url.endsWith("/page/1"))).toHaveLength(2);
+  });
+
+  test("one transient ApeWisdom failure is retried, so attention stays available", async () => {
+    await useScratchDataRoot();
+    process.env.MARKET_BOT_CACHE_DISABLE = "1";
+    let failed = false;
+    const { fetchImpl } = fakeFetch({
+      "/api/v1.0/filter/all-stocks/page/1": () => {
+        if (failed) {
+          return Response.json(RESPONSES["/api/v1.0/filter/all-stocks/page/1"]);
+        }
+        failed = true;
+        return serviceUnavailable();
+      },
+    });
+    const parsed = JSON.parse(await cli(["ticker-check", "--symbols", "AAPL"], fetchImpl));
+
+    expect(parsed.symbols.AAPL.attention.status).toBe("ranked");
   });
 
   test.each([

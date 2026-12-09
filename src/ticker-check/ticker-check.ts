@@ -76,6 +76,7 @@ export interface TickerCheckInput {
   readonly fetchImpl: FetchLike;
   readonly producer: ExportProducer;
   readonly retryDelaysMs?: readonly number[];
+  readonly apeWisdomRetryDelaysMs?: readonly number[];
 }
 
 // Stale cache fallbacks carry no payload and are never fresh enough to report as current.
@@ -227,8 +228,16 @@ async function collectAttentionFacts(
   filter: string,
   pageLimit: number,
   generatedAt: string,
+  retryDelaysMs: readonly number[] | undefined,
 ): Promise<ReadonlyMap<string, AttentionFacts>> {
-  const result = await collectApeWisdomCandidates({ filter, pageLimit, request });
+  const result = await collectApeWisdomCandidates({
+    filter,
+    pageLimit,
+    request:
+      retryDelaysMs === undefined
+        ? request
+        : { ...request, json: (source) => request.json({ ...source, retryDelaysMs }) },
+  });
   const coverage = result.pageCoverage ?? { pagesRequested: 0, pagesOk: 0 };
   const complete = coverage.pagesRequested > 0 && coverage.pagesOk === coverage.pagesRequested;
   const asOf = result.rawSnapshots[0]?.fetchedAt ?? generatedAt;
@@ -293,6 +302,7 @@ export async function runTickerCheck(input: TickerCheckInput): Promise<TickerChe
       input.apeWisdomFilter,
       input.apeWisdomPageLimit,
       generatedAt,
+      input.apeWisdomRetryDelaysMs,
     ),
   ]);
   return {

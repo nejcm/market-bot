@@ -189,8 +189,9 @@ export async function runCli(
       now: now(),
       fetchImpl: dependencies.fetchImpl ?? fetch,
       producer: readExportProducer(),
-      // No retries: a dead host must fail inside the caller's 60 s deadline.
+      // One ApeWisdom retry only: a dead host still fails inside the caller's 60 s deadline.
       retryDelaysMs: [],
+      apeWisdomRetryDelaysMs: [1000],
     });
     return JSON.stringify(result);
   }

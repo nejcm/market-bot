@@ -527,14 +527,16 @@ sources (`src/alpha-search/universe.ts`):
    can be older than that window. Their filings are intersected with those CIKs. Event forms:
    8-K, 10-Q, 10-K, 6-K, 20-F, 40-F, S-1, S-3, 424B1-424B8. A missing quarter listing (404, or 403
    for the current quarter, which SEC gives before the directory exists) is skipped; any other failure, a 403/429 or the deadline stops SEC requests and sets `secIncomplete`.
+   `secIncomplete` is also set when the listings name no form index, or a listed form index
+   fails, including a 404.
 2. **ApeWisdom rows** for universe symbols only.
 3. **Shortlist** of `min(2 × theses, 16)` (16 with `--theses 0`): SEC candidates by form order then newest filing, then social-only symbols
    by ApeWisdom rank. Others are rejected as `not-shortlisted`.
 4. **Lead details**, one lead at a time: SEC submissions (items, primary document) and up to
    8000 characters of sanitized primary-document text for the top event; one Yahoo quote batch;
    Yahoo news per lead through the adapter (no news-seen state; only `https://` links are kept).
-5. The report is built from the shortlist with the usual Yahoo listed-stock and market-cap rules;
-   the listed-universe download and SEC fundamentals are skipped.
+5. The report is built from the shortlist with the usual Yahoo listed-stock rules and minimum
+   market cap, but no maximum market cap; the listed-universe download and SEC fundamentals are skipped.
 
 `lead-export.json` (`kind: "alpha-search-leads"`, version 1, fixture
 `tests/fixtures/export-contract/alpha-search-leads.v1.json`) lists every shortlisted symbol with
@@ -738,7 +740,10 @@ market-bot ticker-check --symbols AAPL,MSFT [--days 7]
   brief page limit) with page coverage.
 - SEC counts only 10-K, 10-Q, 8-K, 6-K, 20-F and 40-F (10-K/A, 10-Q/A, 8-K/A, S-1/S-3/424B,
   Form 4 and 13D/G are not listed; 20-F/A and 40-F/A are); `empty` means none of these forms in the window.
-- No retries, so a dead source fails within one timeout per request; it reads `unavailable`.
+- ApeWisdom requests get one retry after 1 s on a timeout, 5xx or network error; SEC and Yahoo
+  get none. A dead source reads `unavailable`. With the 15 s source timeout a dead ApeWisdom host
+  ends by about 47 s: page 1 twice (15 + 1 + 15), page 2 once (15), after which the per-host
+  circuit (3 consecutive failures) refuses the rest, plus about 1 s of retry delay.
 - Prints the `ticker-check` v1 export to stdout. No lock, model provider, run artifact,
   or news-seen write; only the source cache is written.
 

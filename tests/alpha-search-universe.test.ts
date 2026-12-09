@@ -356,6 +356,10 @@ describe("alpha-search universe mode", () => {
     }
     expect(result.trace.stages).toContain("sec-form-index-scan");
     expect(result.report.extras?.secCandidateCount).toBe(2);
+    expect(result.analytics.alphaSearch.validLeadCount).toBe(2);
+    expect(result.report.dataGaps).not.toContain(
+      "No ApeWisdom-ranked candidates passed Yahoo validation",
+    );
     expect(requestedUrls.some((url) => url.includes("browse-edgar"))).toBe(false);
     expect(requestedUrls.some((url) => url.includes("nasdaqlisted"))).toBe(false);
     expect(requestedUrls.some((url) => url.includes("companyfacts"))).toBe(false);
@@ -478,6 +482,42 @@ describe("alpha-search universe mode", () => {
     expect(exported.coverage).toMatchObject({ secScanned: 0, secEligible: 2, secIncomplete: true });
     expect(exported.invocation).toEqual({ universeSize: 2, lookbackDays: 7, theses: 0 });
     expect(requestedUrls.filter((url) => url.includes("daily-index"))).toHaveLength(2);
+    expect(requestedUrls.some((url) => url.includes("data.sec.gov"))).toBe(false);
+  });
+
+  test("a SEC 403 on a listed form index stops the scan", async () => {
+    const dir = await tempDir();
+    const requestedUrls: string[] = [];
+    const result = await runAlphaSearchWorkflow({
+      command: universeCommand(await universeFile(dir, ["AAPL", "MSFT"]), "deep"),
+      config: config(join(dir, "runs")),
+      now: NOW,
+      fetchImpl: fakeFetch(
+        [
+          (url) =>
+            url.endsWith("QTR4/index.json")
+              ? quarterListing(["20261208", "20261207", "20261204", "20261203", "20261202"])
+              : undefined,
+          (url) =>
+            url.endsWith("form.20261207.idx") ? new Response("no", { status: 403 }) : undefined,
+          (url) => (url.endsWith(".idx") ? new Response(indexFile([])) : undefined),
+          ...canonicalRoutes,
+        ],
+        requestedUrls,
+      ),
+      retryDelaysMs: [],
+    });
+    const exported = await readLeadExport(result.artifacts.runDir);
+    expect(exported.coverage).toMatchObject({ secScanned: 0, secEligible: 2, secIncomplete: true });
+    expect(
+      requestedUrls
+        .filter((url) => url.includes("/daily-index/"))
+        .map((url) => url.split("daily-index/")[1]),
+    ).toEqual([
+      "2026/QTR4/index.json",
+      "2026/QTR4/form.20261208.idx",
+      "2026/QTR4/form.20261207.idx",
+    ]);
     expect(requestedUrls.some((url) => url.includes("data.sec.gov"))).toBe(false);
   });
 

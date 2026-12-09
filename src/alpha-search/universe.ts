@@ -741,7 +741,8 @@ export async function collectUniverseAlphaSearch(input: {
         candidates: shortlist,
         candidateLimit: shortlist.length,
         request,
-        eligibility: alphaSearchOptions,
+        // The universe is the caller's own list, so the large-cap ceiling would hide most of it.
+        eligibility: { ...alphaSearchOptions, maxMarketCap: Number.POSITIVE_INFINITY },
         fetchedAt: generatedAt,
         ...(sourceOptions.massiveApiKey !== undefined
           ? { massiveApiKey: sourceOptions.massiveApiKey }

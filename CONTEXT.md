@@ -225,7 +225,7 @@ Console-only user state lives in the Console DB (`data/console/console.sqlite`) 
 
 ## Alpha search
 
-**Lead Export** — `lead-export.json` written by `alpha-search --universe <file>`: versioned (`kind: "alpha-search-leads"`) shortlist of universe symbols with price, SEC/social/news events under per-symbol source IDs, coverage counts, and rejected symbols. Deterministic in this version (`thesisStatus: "skipped"`); collected facts, not signals. **Research Lead** — Equity candidate surfaced for further research. **Alpha Search Report** — research-only artifact listing valid Leads and rejected candidates with source IDs and reasons.
+**Lead Export** — `lead-export.json` written by `alpha-search --universe <file>`: versioned (`kind: "alpha-search-leads"`) shortlist of universe symbols with price, SEC/social/news events under per-symbol source IDs, coverage counts, and rejected symbols. Collected facts, not signals; Lead Theses are added only with `--theses <n>`. **Lead Thesis** — opt-in, Codex-written public hypothesis on a Lead Export lead (`thesis`, `confirmingEvent`, `falsifiedBelow`, `watchUntil`, `caseAgainst`, cited `sources`), built from that lead's collected evidence only and screened field by field ([ADR 0007](./docs/adr/0007-lead-thesis-export.md)). **Research Lead** — Equity candidate surfaced for further research. **Alpha Search Report** — research-only artifact listing valid Leads and rejected candidates with source IDs and reasons.
 
 **Social Momentum Score** — Alpha-search rank from ApeWisdom aggregate social features before market validation.
 

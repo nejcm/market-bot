@@ -1,0 +1,116 @@
+{
+  "kind": "alpha-search-leads",
+  "version": 1,
+  "generatedAt": "2026-12-09T22:00:00.000Z",
+  "producer": {
+    "gitSha": "0000000000000000000000000000000000000000",
+    "dirty": false
+  },
+  "runId": "2026-12-09T22-00-00-000Z-00000000",
+  "invocation": {
+    "universeSize": 3,
+    "lookbackDays": 3,
+    "theses": 2
+  },
+  "coverage": {
+    "secScanned": 3,
+    "secEligible": 3,
+    "secIncomplete": false,
+    "apeWisdomPagesOk": 1,
+    "apeWisdomPagesRequested": 1
+  },
+  "thesisStatus": "partial",
+  "leads": [
+    {
+      "symbol": "AAPL",
+      "price": 200,
+      "priceAsOf": "2026-12-09T21:00:00.000Z",
+      "discoverySources": ["sec-filings"],
+      "events": [
+        {
+          "id": "AAPL:sec:0000320193-26-000101",
+          "kind": "sec-filing",
+          "form": "8-K",
+          "filingDate": "2026-12-08",
+          "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/aapl-20261208.htm",
+          "excerpt": "Item 2.02 Results of Operations."
+        },
+        {
+          "id": "AAPL:news:1",
+          "kind": "news",
+          "title": "AAPL update",
+          "publishedAt": "2026-12-09T14:00:00.000Z",
+          "url": "https://example.com/aapl-wire",
+          "publisher": "Example"
+        }
+      ],
+      "thesis": {
+        "thesis": "The results filing may be followed by higher reported services revenue next quarter.",
+        "confirmingEvent": "The next quarterly report shows services revenue above the prior quarter.",
+        "falsifiedBelow": 150,
+        "watchUntil": "2026-12-30",
+        "caseAgainst": "The filing gives no forward guidance and the news item repeats the same figures.",
+        "sources": [
+          {
+            "id": "AAPL:sec:0000320193-26-000101",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/aapl-20261208.htm",
+            "kind": "sec-filing",
+            "title": "8-K filed 2026-12-08",
+            "publishedAt": "2026-12-08"
+          },
+          {
+            "id": "AAPL:news:1",
+            "url": "https://example.com/aapl-wire",
+            "kind": "news",
+            "title": "AAPL update",
+            "publishedAt": "2026-12-09T14:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "MSFT",
+      "price": 200,
+      "priceAsOf": "2026-12-09T21:00:00.000Z",
+      "discoverySources": ["sec-filings"],
+      "events": [
+        {
+          "id": "MSFT:sec:0000789019-26-000050",
+          "kind": "sec-filing",
+          "form": "10-Q",
+          "filingDate": "2026-12-08",
+          "url": "https://www.sec.gov/Archives/edgar/data/789019/000078901926000050/msft-20261130.htm",
+          "excerpt": "Quarterly report."
+        },
+        {
+          "id": "MSFT:news:1",
+          "kind": "news",
+          "title": "MSFT update",
+          "publishedAt": "2026-12-09T14:00:00.000Z",
+          "publisher": "Example"
+        }
+      ]
+    },
+    {
+      "symbol": "GME",
+      "price": 200,
+      "priceAsOf": "2026-12-09T21:00:00.000Z",
+      "discoverySources": ["apewisdom"],
+      "events": [
+        {
+          "id": "GME:social:apewisdom",
+          "kind": "social",
+          "asOf": "2026-12-09T22:00:00.000Z",
+          "rank": 1,
+          "mentions": 300
+        }
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "symbol": "MSFT",
+      "reason": "thesis-cross-symbol-source"
+    }
+  ]
+}

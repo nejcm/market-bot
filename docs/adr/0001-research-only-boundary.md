@@ -52,6 +52,8 @@ Ephemeral Run Chat has a deliberately different boundary.
     Profile rows: verbatim source spans and unit header cells that code checks against stored source text
     ([ADR 0006](./0006-non-sec-issuer-coverage.md)). They persist for
     re-verification and never render as report prose in Markdown or the Console.
+- Lead Theses in the opt-in `lead-export.json` sidecar follow [ADR 0007](./0007-lead-thesis-export.md)
+  (amended 2026-12-09); no other surface carries them.
 - `report.dataGaps` remains an existing unscanned mixed-authorship surface, not an added exemption.
   Relocation of uncited findings/Business Framework text into it can bypass the screen; closing that gap is
   separate work, not a change authorized by consolidation.

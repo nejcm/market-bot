@@ -1,6 +1,7 @@
 import { createRunId, publishRunArtifacts, type RunArtifactPaths } from "../artifacts";
 import type { AlphaSearchCommand } from "../cli/args";
 import type { AppConfig } from "../config";
+import type { ModelProvider } from "../model/types";
 import { progress } from "../progress";
 import { readCodeVersion, type CodeVersion } from "../code-version";
 import { dirtySourceHash, effectiveConfigHash } from "../reproducibility";
@@ -58,6 +59,7 @@ import {
   type SocialMomentumRankedCandidate,
 } from "./social-momentum-ranking";
 import { socialMomentumReportSourceId } from "./source-ids";
+import { addLeadTheses } from "./lead-theses";
 import { collectUniverseAlphaSearch, type AlphaSearchLeadExport } from "./universe";
 import {
   crossCheckAlphaSearchCandidatesWithYahoo,
@@ -596,6 +598,11 @@ async function collectUniverseMode(input: {
   };
 }
 
+const NO_MODEL_PROVIDER: ModelProvider = {
+  name: "alpha-search",
+  generate: () => Promise.reject(new Error("alpha-search was given no model provider")),
+};
+
 export async function runAlphaSearchWorkflow(input: {
   readonly command: AlphaSearchCommand;
   readonly config: AppConfig;
@@ -603,6 +610,7 @@ export async function runAlphaSearchWorkflow(input: {
   readonly fetchImpl?: FetchLike;
   readonly retryDelaysMs?: readonly number[];
   readonly collectionDeadlineMs?: number;
+  readonly provider?: ModelProvider;
 }): Promise<AlphaSearchWorkflowResult> {
   const now = input.now ?? new Date();
   const startedAt = now.toISOString();
@@ -725,6 +733,23 @@ export async function runAlphaSearchWorkflow(input: {
     sourceGaps,
     fundamentalSourceGaps: fundamentals.sourceGaps,
   });
+  if (collection.leadExport !== undefined && (input.command.theses ?? 0) > 0) {
+    progress("alpha-search: lead theses");
+  }
+  const leadExport =
+    collection.leadExport === undefined
+      ? undefined
+      : {
+          ...collection.leadExport,
+          ...(await addLeadTheses({
+            leadExport: collection.leadExport,
+            theses: input.command.theses ?? 0,
+            providerName: input.config.provider,
+            provider: input.provider ?? NO_MODEL_PROVIDER,
+            model: input.config.synthesisModel,
+            now,
+          })),
+        };
   progress("alpha-search: writing run artifacts");
   const artifacts = await publishRunArtifacts(input.config.dataDir, runId, (staged) =>
     persistRunArtifactWrites(
@@ -751,7 +776,7 @@ export async function runAlphaSearchWorkflow(input: {
         report,
         markdown,
         trace,
-        ...(collection.leadExport !== undefined ? { leadExport: collection.leadExport } : {}),
+        ...(leadExport !== undefined ? { leadExport } : {}),
       }),
     ),
   );

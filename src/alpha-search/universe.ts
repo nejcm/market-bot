@@ -11,6 +11,7 @@ import { sanitizeNewsSource } from "../sources/multi-news";
 import { secTextRequestInit } from "../sources/sec-filing-proof-fetch";
 import { filingUrl, selectFilingsSince, type SecFiling } from "../sources/sec-filing-selection";
 import { normalizeFilingText } from "../sources/sec-filing-text";
+import { sanitizeModelInputText } from "../sources/model-input-sanitizer";
 import {
   createSourceRequestContext,
   SEC_FILING_TEXT_MAX_RESPONSE_BYTES,
@@ -49,7 +50,7 @@ export const UNIVERSE_COLLECTION_DEADLINE_MS = 90_000;
 const UNIVERSE_RETRY_DELAYS_MS = [1000];
 const UNIVERSE_MAX_SYMBOLS = 5000;
 const SHORTLIST_LIMIT = 16;
-const FILING_EXCERPT_CHARS = 8000;
+export const FILING_EXCERPT_CHARS = 8000;
 const DAILY_INDEX_MAX_RESPONSE_BYTES = 20_000_000;
 const LOOKBACK_DAYS: Readonly<Record<AlphaSearchCommand["depth"], number>> = { brief: 3, deep: 7 };
 // Shortlist order: 8-K first, then periodic reports, then offerings; "424B" covers 424B1-424B8.
@@ -96,13 +97,41 @@ interface NewsLeadEvent {
 
 type LeadEvent = SecLeadEvent | SocialLeadEvent | NewsLeadEvent;
 
-interface ExportLead {
+export interface ThesisSource {
+  readonly id: string;
+  readonly url: string;
+  readonly kind: "sec-filing" | "press-release" | "news" | "social";
+  readonly title: string;
+  readonly publishedAt: string;
+}
+
+export interface LeadThesis {
+  readonly thesis: string;
+  readonly confirmingEvent: string;
+  readonly falsifiedBelow: number;
+  readonly watchUntil: string;
+  readonly caseAgainst: string;
+  readonly sources: readonly ThesisSource[];
+}
+
+export interface ExportLead {
   readonly symbol: string;
   readonly price: number;
   readonly priceAsOf: string;
   readonly discoverySources: readonly AlphaSearchDiscoverySource[];
   readonly events: readonly LeadEvent[];
+  readonly thesis?: LeadThesis;
 }
+
+type ThesisStatus =
+  | "produced"
+  | "partial"
+  | "no-candidates"
+  | "skipped"
+  | "provider-unsupported"
+  | "failed";
+
+export type ThesisFailure = "timeout" | "auth" | "error";
 
 export interface AlphaSearchLeadExport extends ExportEnvelope<"alpha-search-leads"> {
   readonly runId: string;
@@ -118,7 +147,8 @@ export interface AlphaSearchLeadExport extends ExportEnvelope<"alpha-search-lead
     readonly apeWisdomPagesOk: number;
     readonly apeWisdomPagesRequested: number;
   };
-  readonly thesisStatus: "skipped";
+  readonly thesisStatus: ThesisStatus;
+  readonly thesisFailure?: ThesisFailure;
   readonly leads: readonly ExportLead[];
   readonly rejected: readonly { readonly symbol: string; readonly reason: string }[];
 }
@@ -440,7 +470,12 @@ async function collectSecLeadDetails(input: {
       filings,
       excerpt: {
         accessionNumber: textFiling.accessionNumber,
-        text: normalizeFilingText(text.payload).slice(0, FILING_EXCERPT_CHARS),
+        text:
+          sanitizeModelInputText(normalizeFilingText(text.payload), {
+            profile: "sec-filing",
+            fieldRole: "prose",
+            maxChars: FILING_EXCERPT_CHARS,
+          }).text ?? "",
       },
     });
   }
@@ -484,7 +519,7 @@ async function collectLeadNews(input: {
           kind: "news",
           title: source.title,
           publishedAt: source.fetchedAt,
-          ...(source.url !== undefined ? { url: source.url } : {}),
+          ...(source.url?.startsWith("https://") === true ? { url: source.url } : {}),
           ...(source.publisher !== undefined ? { publisher: source.publisher } : {}),
         })),
     );
@@ -521,7 +556,9 @@ function secEvents(
   return indexFilings.map((filing) => {
     const known = detail?.filings.get(filing.accessionNumber);
     const excerpt =
-      detail?.excerpt?.accessionNumber === filing.accessionNumber ? detail.excerpt.text : undefined;
+      detail?.excerpt?.accessionNumber === filing.accessionNumber && detail.excerpt.text !== ""
+        ? detail.excerpt.text
+        : undefined;
     return {
       id: `${symbol}:sec:${filing.accessionNumber}`,
       kind: "sec-filing",
@@ -566,6 +603,8 @@ export async function collectUniverseAlphaSearch(input: {
   readonly collectionDeadlineMs?: number;
 }): Promise<UniverseCollection> {
   const symbols = await readUniverseFile(input.universeFile);
+  const theses = input.command.theses ?? 0;
+  const shortlistLimit = theses > 0 ? Math.min(2 * theses, SHORTLIST_LIMIT) : SHORTLIST_LIMIT;
   const deadlineAt = Date.now() + (input.collectionDeadlineMs ?? UNIVERSE_COLLECTION_DEADLINE_MS);
   const { sourceOptions, alphaSearchOptions } = input.config;
   const { secUserAgent } = sourceOptions;
@@ -613,7 +652,7 @@ export async function collectUniverseAlphaSearch(input: {
     ]).map((candidate) => [candidate.symbol, candidate]),
   );
   const shortlist = rankedSymbols
-    .slice(0, SHORTLIST_LIMIT)
+    .slice(0, shortlistLimit)
     .flatMap((symbol) => candidatesBySymbol.get(symbol) ?? []);
 
   progress("alpha-search: universe lead details");
@@ -704,7 +743,7 @@ export async function collectUniverseAlphaSearch(input: {
       generatedAt,
       producer: input.producer,
       runId: input.runId,
-      invocation: { universeSize: symbols.length, lookbackDays, theses: 0 },
+      invocation: { universeSize: symbols.length, lookbackDays, theses },
       coverage: {
         secScanned: scan.complete ? scan.eligible : 0,
         secEligible: scan.eligible,

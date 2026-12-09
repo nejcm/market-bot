@@ -459,7 +459,7 @@ Standard research artifacts plus `webSubjectProfile`.
 ### CLI
 
 ```sh
-market-bot alpha-search --asset equity [--deep] [--universe <file>]
+market-bot alpha-search --asset equity [--deep] [--universe <file> [--theses 0-8]]
 ```
 
 - Only `--asset equity` is supported in V1.
@@ -525,11 +525,11 @@ sources (`src/alpha-search/universe.ts`):
    CIKs. Event forms: 8-K, 10-Q, 10-K, 6-K, 20-F, 40-F, S-1, S-3, 424B1-424B8. A 404 day is a
    holiday; any other failure, a 403/429 or the deadline stops SEC requests and sets `secIncomplete`.
 2. **ApeWisdom rows** for universe symbols only.
-3. **Shortlist** of 16: SEC candidates by form order then newest filing, then social-only symbols
+3. **Shortlist** of `min(2 × theses, 16)` (16 with `--theses 0`): SEC candidates by form order then newest filing, then social-only symbols
    by ApeWisdom rank. Others are rejected as `not-shortlisted`.
 4. **Lead details**, one lead at a time: SEC submissions (items, primary document) and up to
-   8000 characters of primary-document text for the top event; one Yahoo quote batch; Yahoo
-   news per lead through the adapter (no news-seen state).
+   8000 characters of sanitized primary-document text for the top event; one Yahoo quote batch;
+   Yahoo news per lead through the adapter (no news-seen state; only `https://` links are kept).
 5. The report is built from the shortlist with the usual Yahoo listed-stock and market-cap rules;
    the listed-universe download and SEC fundamentals are skipped.
 
@@ -538,7 +538,18 @@ sources (`src/alpha-search/universe.ts`):
 a positive Yahoo price as a lead, with no ETF or market-cap filter, and the rest under `rejected`
 (`no-price`, `not-shortlisted`). Event IDs are scoped per symbol (`<SYM>:sec:<accession>`,
 `<SYM>:social:apewisdom`, `<SYM>:news:<n>`). `coverage.secScanned` equals `secEligible` only when
-every index day was read; `thesisStatus` is always `skipped`.
+every index day was read.
+
+**Lead Theses** (`--theses <n>`, default 0; [ADR 0007](./adr/0007-lead-thesis-export.md),
+`src/alpha-search/lead-theses.ts`): after collection, the first `n` leads with a citable SEC filing
+or press-wire release go to one batched Codex JSON call (read-only sandbox, no tools, 150 s deadline)
+with their sanitized evidence fenced as untrusted. Each returned thesis is checked: the three authored
+fields pass the research-only matcher one by one, `falsifiedBelow` is below the quoted price,
+`watchUntil` is at most 42 days out, cited IDs belong to that symbol and include a `sec-filing` or
+`press-release`. Code builds `thesis.sources` from the cited events. A failing lead keeps its facts,
+gets no thesis, and is listed in `rejected` with a `thesis-*` code. `thesisStatus`: `skipped`
+(`n = 0`), `provider-unsupported` (provider is not `codex`; no call), `no-candidates`, `produced`
+(every candidate), `partial`, or `failed` with `thesisFailure` `timeout`/`auth`/`error`.
 
 ### Post-Run
 

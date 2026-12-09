@@ -211,6 +211,7 @@ function rejectUnknownArgs(
 }
 
 const TICKER_CHECK_MAX_SYMBOLS = 50;
+const ALPHA_SEARCH_MAX_THESES = 8;
 const TICKER_CHECK_MAX_DAYS = 30;
 const TICKER_CHECK_DEFAULT_DAYS = 7;
 
@@ -260,18 +261,30 @@ export function parseArgs(args: readonly string[]): CliCommand {
   }
 
   if (command === "alpha-search") {
-    rejectUnknownArgs(args, 1, new Set(["--asset", "--deep", "--universe"]));
+    rejectUnknownArgs(args, 1, new Set(["--asset", "--deep", "--universe", "--theses"]));
     const assetClass = parseFixedAsset(command, readFlagValue(args, "--asset"));
     if (assetClass !== "equity") {
       throw new Error("alpha-search supports only --asset equity in V1");
     }
     const universeFile = readFlagValue(args, "--universe");
+    const rawTheses = readFlagValue(args, "--theses");
+    const theses = rawTheses === undefined ? undefined : Number(rawTheses);
+    if (
+      theses !== undefined &&
+      (!/^\d+$/u.test(rawTheses ?? "") || theses > ALPHA_SEARCH_MAX_THESES)
+    ) {
+      throw new Error(`Expected --theses integer 0-${String(ALPHA_SEARCH_MAX_THESES)}`);
+    }
+    if (theses !== undefined && universeFile === undefined) {
+      throw new Error("--theses requires --universe");
+    }
 
     return {
       jobType: "alpha-search",
       assetClass,
       depth: readDepth(args),
       ...(universeFile !== undefined ? { universeFile } : {}),
+      ...(theses !== undefined ? { theses } : {}),
     };
   }
 

@@ -8,6 +8,7 @@ import {
   type SourceOptions,
 } from "./config";
 import { runAlphaSearchWorkflow } from "./alpha-search/workflow";
+import { LEAD_THESES_DEADLINE_MS } from "./alpha-search/lead-theses";
 import { renderAlphaSearchAnalyticsConsole } from "./alpha-search/run-analytics-console";
 import { createProvider } from "./model/factory";
 import type { ModelProvider } from "./model/types";
@@ -365,11 +366,19 @@ export async function runCli(
   if (command.jobType === "alpha-search") {
     await assertRunStagingUsable(config.dataDir);
     const invokedAt = now();
+    // Only a Codex thesis step constructs a provider; its timeout kills the child at the step deadline.
+    const thesisProvider =
+      (command.theses ?? 0) > 0 && config.provider === "codex"
+        ? (dependencies.createProvider ?? createProvider)({
+            ...config,
+            modelTimeoutMs: Math.min(config.modelTimeoutMs, LEAD_THESES_DEADLINE_MS),
+          })
+        : undefined;
     const result = await withRunCapture(
       {
         command,
         config,
-        provider: {
+        provider: thesisProvider ?? {
           name: "alpha-search",
           generate: () => Promise.reject(new Error("alpha-search makes no model calls")),
         },
@@ -382,6 +391,7 @@ export async function runCli(
           config,
           now: invokedAt,
           fetchImpl: runtime.fetchImpl,
+          provider: runtime.provider,
         }),
     );
     progress("updating run artifact index");

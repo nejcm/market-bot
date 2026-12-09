@@ -258,6 +258,12 @@ export function selectRecentCurrentReports(
   return selected.toSorted(byFilingRecency);
 }
 
+export function selectFilingsSince(payload: unknown, sinceDate: string): readonly SecFiling[] {
+  return recentSecFilingRows(payload)
+    .filter((filing) => filing.filingDate >= sinceDate)
+    .toSorted(byFilingRecency);
+}
+
 export function recentSixKs(payload: unknown, fetchedAt: string): readonly SecFiling[] {
   const fetchedAtMs = Date.parse(fetchedAt);
   if (!Number.isFinite(fetchedAtMs)) {

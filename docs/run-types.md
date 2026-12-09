@@ -25,7 +25,7 @@ CLI parser normalizes new `daily` / `weekly` invocations into canonical
 | `forecast-grid`   | none (watchlist)       | no         | no         | no         | no           | no               |
 
 Operational commands (`score`, `score-repair`, `calibration`, `cache-prune`, `provider-health`,
-`history-*`, `index-rebuild`) are not research run types.
+`history-*`, `index-rebuild`, `ticker-check`) are not research run types.
 
 ### Config Resolution
 
@@ -683,6 +683,22 @@ market-bot history thesis-delta <symbol> [--asset equity|crypto] [--since] [--to
 - Calls `buildThesisDelta` and renders it.
 
 ---
+
+### `ticker-check`
+
+```sh
+market-bot ticker-check --symbols AAPL,MSFT [--days 7]
+```
+
+- Up to 50 symbols (normalized upper-case, deduped), `--days` 1-30 (default 7).
+- Calls `runTickerCheck` (`src/ticker-check/ticker-check.ts`): SEC ticker map + submissions,
+  one Yahoo quote request for earnings dates, ApeWisdom pages (`MARKET_BOT_APEWISDOM_FILTER`,
+  brief page limit) with page coverage.
+- SEC counts only 10-K, 10-Q, 8-K, 6-K, 20-F and 40-F (10-K/A, 10-Q/A, 8-K/A, S-1/S-3/424B,
+  Form 4 and 13D/G are not listed; 20-F/A and 40-F/A are); `empty` means none of these forms in the window.
+- No retries, so a dead source fails within one timeout per request; it reads `unavailable`.
+- Prints the `ticker-check` v1 export to stdout. No lock, model provider, run artifact,
+  or news-seen write; only the source cache is written.
 
 ## 10. Model Calls and Prompts
 

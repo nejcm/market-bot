@@ -55,7 +55,10 @@ interface SecFeedEntry {
   readonly sourceId: string;
 }
 
-function secRequestInit(userAgent: string | undefined, accept: string): RequestInit | undefined {
+export function secRequestInit(
+  userAgent: string | undefined,
+  accept: string,
+): RequestInit | undefined {
   return {
     headers: {
       accept,

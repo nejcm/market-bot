@@ -25,6 +25,7 @@ export interface ApeWisdomCollectionResult {
   readonly rawSnapshots: readonly RawSourceSnapshot[];
   readonly candidates: readonly ApeWisdomCandidate[];
   readonly sourceGaps: readonly SourceGap[];
+  readonly pageCoverage?: { readonly pagesRequested: number; readonly pagesOk: number };
 }
 
 export interface ApeWisdomClientOptions {
@@ -45,6 +46,7 @@ type ApeWisdomPageParse =
     };
 
 interface ParsedPageFetch {
+  readonly ok: boolean;
   readonly rawSnapshots: readonly RawSourceSnapshot[];
   readonly candidates: readonly ApeWisdomCandidate[];
   readonly sourceGaps: readonly SourceGap[];
@@ -171,12 +173,13 @@ function parsePageFetch(
   filter: string,
 ): ParsedPageFetch {
   if (!isFetchJsonResult(fetched.result)) {
-    return { rawSnapshots: [], candidates: [], sourceGaps: [fetched.result] };
+    return { ok: false, rawSnapshots: [], candidates: [], sourceGaps: [fetched.result] };
   }
 
   const parsed = parsePage(fetched.result.payload, filter, fetched.url);
   if (parsed.status === "gap") {
     return {
+      ok: false,
       rawSnapshots: [fetched.result.rawSnapshot],
       candidates: [],
       sourceGaps: [parsed.gap],
@@ -184,6 +187,7 @@ function parsePageFetch(
   }
 
   return {
+    ok: fetched.result.rawSnapshot.cacheStatus !== "stale-fallback",
     rawSnapshots: [fetched.result.rawSnapshot],
     candidates: parsed.results,
     sourceGaps: [],
@@ -213,5 +217,9 @@ export async function collectApeWisdomCandidates(
     rawSnapshots: pages.flatMap((page) => page.rawSnapshots),
     candidates: pages.flatMap((page) => page.candidates),
     sourceGaps: pages.flatMap((page) => page.sourceGaps),
+    pageCoverage: {
+      pagesRequested: pages.length,
+      pagesOk: pages.filter((page) => page.ok).length,
+    },
   };
 }

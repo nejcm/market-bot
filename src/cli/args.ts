@@ -1,6 +1,7 @@
 import type { AssetClass, Depth } from "../domain/job-type";
 import { isResearchJobType, runTypeFixedAssetClass } from "../domain/run-types";
 import { createInstrument } from "../domain/instrument";
+import { LISTED_SYMBOL_RE } from "../config/shared";
 import { HISTORY_SECTIONS, type HistorySection } from "../history/sections";
 import {
   commandBanner,
@@ -17,6 +18,7 @@ import {
   type MarketOverviewCommand,
   type ResearchSubjectCommand,
   type ScoreRepairCommand,
+  type TickerCheckCommand,
 } from "./job-registry";
 
 export { commandBanner, commandLabel, isInstrumentCommand, isResearchCommand };
@@ -208,6 +210,31 @@ function rejectUnknownArgs(
   }
 }
 
+const TICKER_CHECK_MAX_SYMBOLS = 50;
+const TICKER_CHECK_MAX_DAYS = 30;
+const TICKER_CHECK_DEFAULT_DAYS = 7;
+
+function parseTickerCheckArgs(args: readonly string[]): TickerCheckCommand {
+  rejectUnknownArgs(args, 1, new Set(["--symbols", "--days"]));
+  const rawSymbols = readFlagValue(args, "--symbols");
+  if (rawSymbols === undefined) {
+    throw new Error("ticker-check requires --symbols <A,B,...>");
+  }
+  const symbols = [...new Set(rawSymbols.split(",").map((symbol) => symbol.trim().toUpperCase()))];
+  if (symbols.some((symbol) => !LISTED_SYMBOL_RE.test(symbol))) {
+    throw new Error("Expected --symbols as comma-separated listed symbols");
+  }
+  if (symbols.length > TICKER_CHECK_MAX_SYMBOLS) {
+    throw new Error(`Expected at most ${String(TICKER_CHECK_MAX_SYMBOLS)} --symbols`);
+  }
+  const rawDays = readFlagValue(args, "--days");
+  const days = rawDays === undefined ? TICKER_CHECK_DEFAULT_DAYS : Number(rawDays);
+  if (!Number.isInteger(days) || days < 1 || days > TICKER_CHECK_MAX_DAYS) {
+    throw new Error(`Expected --days integer 1-${String(TICKER_CHECK_MAX_DAYS)}`);
+  }
+  return { jobType: "ticker-check", symbols, days };
+}
+
 export function parseArgs(args: readonly string[]): CliCommand {
   const [command, maybeSymbol] = args;
 
@@ -281,6 +308,10 @@ export function parseArgs(args: readonly string[]): CliCommand {
       watchlist,
       yes: args.includes("--yes"),
     } satisfies ForecastGridCommand;
+  }
+
+  if (command === "ticker-check") {
+    return parseTickerCheckArgs(args);
   }
 
   if (command === "calibration") {

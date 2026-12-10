@@ -105,10 +105,11 @@ describe("createAnthropicProvider", () => {
       messages: [{ role: "user", content: "Return JSON" }],
     });
     expect(body.system).toContain("Use audited sources.");
-    expect(body.system).toContain("Respond with a valid JSON object only");
+    expect(body.system).toContain("Respond with a single valid JSON object");
+    expect(body.output_config).toEqual({ effort: "high" });
   });
 
-  test("omits output_config when reasoning effort is unset", async () => {
+  test("defaults effort to high when reasoning effort is unset", async () => {
     const requests: Request[] = [];
     const fetchImpl = async (
       input: string | URL | Request,
@@ -125,7 +126,52 @@ describe("createAnthropicProvider", () => {
     });
 
     const body = (await requests[0]?.json()) as Record<string, unknown>;
-    expect(body.output_config).toBeUndefined();
+    expect(body.output_config).toEqual({ effort: "high" });
+  });
+
+  test("uses structured outputs instead of the JSON prompt when a schema is given", async () => {
+    const requests: Request[] = [];
+    const fetchImpl = async (
+      input: string | URL | Request,
+      init?: RequestInit,
+    ): Promise<Response> => {
+      requests.push(new Request(input, init));
+      return Response.json({ content: [{ type: "text", text: '{"vote":"a"}' }] });
+    };
+    const schema = {
+      type: "object",
+      properties: { vote: { type: "string" } },
+      required: ["vote"],
+      additionalProperties: false,
+    };
+
+    const provider = createAnthropicProvider(baseConfig, fetchImpl);
+    await provider.generate({
+      model: "claude-sonnet-5-5",
+      responseFormat: "json",
+      responseSchema: schema,
+      messages: [
+        { role: "system", content: "Judge." },
+        { role: "user", content: "hi" },
+      ],
+    });
+
+    const body = (await requests[0]?.json()) as Record<string, unknown>;
+    expect(body.output_config).toEqual({ effort: "high", format: { type: "json_schema", schema } });
+    expect(body.system).toBe("Judge.");
+  });
+
+  test.each([
+    [{ stop_reason: "refusal", stop_details: { category: "cyber" } }, "category=cyber"],
+    [{ stop_reason: "max_tokens" }, "hit max_tokens"],
+  ])("rejects a %o response", async (stop, message) => {
+    const provider = createAnthropicProvider(baseConfig, async () =>
+      Response.json({ content: [{ type: "text", text: "partial" }], ...stop }),
+    );
+
+    await expect(
+      provider.generate({ model: "claude-opus-5-5", messages: [{ role: "user", content: "hi" }] }),
+    ).rejects.toThrow(message);
   });
 
   test("maps reasoning effort and max completion tokens", async () => {
@@ -142,12 +188,12 @@ describe("createAnthropicProvider", () => {
     await provider.generate({
       model: "claude-sonnet-4-6",
       messages: [{ role: "user", content: "hi" }],
-      params: { reasoningEffort: "high", max_completion_tokens: 512 },
+      params: { reasoningEffort: "low", max_completion_tokens: 512 },
     });
 
     await expect(requests[0]?.json()).resolves.toMatchObject({
       max_tokens: 512,
-      output_config: { effort: "high" },
+      output_config: { effort: "low" },
     });
   });
 

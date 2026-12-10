@@ -141,7 +141,7 @@ export ANTHROPIC_API_KEY=sk-ant-...
 MARKET_BOT_PROVIDER=anthropic bun run src/cli.ts market-overview --asset equity
 ```
 
-Defaults: `claude-sonnet-4-6` (quick), `claude-opus-4-8` (synthesis / `--deep`).
+Defaults: `claude-sonnet-5-5` (quick), `claude-opus-5-5` (synthesis / `--deep`).
 
 ### Codex (ChatGPT subscription, no API key required)
 

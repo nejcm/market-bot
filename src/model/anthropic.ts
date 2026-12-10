@@ -12,9 +12,12 @@ import { estimateAnthropicCost } from "./pricing";
 const ANTHROPIC_BASE_URL = "https://api.anthropic.com/v1";
 const ANTHROPIC_VERSION = "2023-06-01";
 const ANTHROPIC_WEB_SEARCH_TOOL_TYPE = "web_search_20260318";
+// Thinking counts toward this; higher caps need streaming to stay under HTTP timeouts.
 const DEFAULT_MAX_TOKENS = 16_384;
+// Opus 5.5 defaults to medium; keep the high default the 4.x models had.
+const DEFAULT_EFFORT = "high";
 const JSON_INSTRUCTION =
-  "IMPORTANT: Respond with a valid JSON object only. No prose, no markdown, no code fences.";
+  "Respond with a single valid JSON object: no prose, no markdown, no code fences.";
 
 type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
@@ -35,6 +38,8 @@ interface AnthropicUsage {
 
 interface AnthropicResponse {
   readonly content?: readonly AnthropicContentBlock[];
+  readonly stop_reason?: string;
+  readonly stop_details?: { readonly category?: string | null } | null;
   readonly usage?: AnthropicUsage;
 }
 
@@ -56,14 +61,14 @@ function readAnthropicErrorResponse(value: unknown): AnthropicErrorResponse {
 
 function buildSystem(
   messages: readonly ModelMessage[],
-  responseFormat: "json" | undefined,
+  promptForJson: boolean,
 ): string | undefined {
   const systemContent = messages
     .filter((message) => message.role === "system")
     .map((message) => message.content)
     .join("\n\n");
 
-  if (responseFormat !== "json") {
+  if (!promptForJson) {
     return systemContent.trim() !== "" ? systemContent : undefined;
   }
 
@@ -75,7 +80,11 @@ function estimateTokens(messages: readonly ModelMessage[]): number {
 }
 
 function anthropicRequestBody(request: ModelRequest, stream = false): Record<string, unknown> {
-  const system = buildSystem(request.messages, request.responseFormat);
+  const schema = request.responseFormat === "json" ? request.responseSchema : undefined;
+  const system = buildSystem(
+    request.messages,
+    request.responseFormat === "json" && schema === undefined,
+  );
   const messages = request.messages
     .filter((message) => message.role !== "system")
     .map((message) => ({ role: message.role, content: message.content }));
@@ -89,9 +98,10 @@ function anthropicRequestBody(request: ModelRequest, stream = false): Record<str
     ...(request.webSearch === true
       ? { tools: [{ type: ANTHROPIC_WEB_SEARCH_TOOL_TYPE, name: "web_search" }] }
       : {}),
-    ...(request.params?.reasoningEffort !== undefined
-      ? { output_config: { effort: request.params.reasoningEffort } }
-      : {}),
+    output_config: {
+      effort: request.params?.reasoningEffort ?? DEFAULT_EFFORT,
+      ...(schema !== undefined ? { format: { type: "json_schema", schema } } : {}),
+    },
   };
 }
 
@@ -109,6 +119,13 @@ function parseAnthropicStreamEvent(event: string | undefined, data: string): Sse
   }
   if (event === "message_stop") {
     return { done: true };
+  }
+  if (event === "message_delta" && typeof payload === "object" && payload !== null) {
+    const { delta } = payload as { readonly delta?: { readonly stop_reason?: unknown } };
+    if (delta?.stop_reason === "refusal") {
+      throw new Error("Anthropic declined the request (stop_reason=refusal)");
+    }
+    return {};
   }
   if (event !== "content_block_delta" || typeof payload !== "object" || payload === null) {
     return {};
@@ -218,6 +235,14 @@ export function createAnthropicProvider(
       }
 
       const payload = readAnthropicResponse(await response.json());
+      if (payload.stop_reason === "refusal") {
+        throw new Error(
+          `Anthropic declined the request (stop_reason=refusal, category=${payload.stop_details?.category ?? "unknown"})`,
+        );
+      }
+      if (payload.stop_reason === "max_tokens") {
+        throw new Error("Anthropic response hit max_tokens before finishing");
+      }
       const content =
         payload.content
           ?.filter((block) => block.type === "text" && block.text !== undefined)

@@ -33,6 +33,8 @@ const OPENAI_PRICING: Readonly<Record<string, ModelPricing>> = {
 };
 
 const ANTHROPIC_PRICING: Readonly<Record<string, ModelPricing>> = {
+  "claude-opus-5-5": anthropicPrice(4, 20, "2026-11-03"),
+  "claude-sonnet-5-5": anthropicPrice(2, 10, "2026-11-03"),
   "claude-opus-4-8": anthropicPrice(5, 25),
   "claude-sonnet-4-6": anthropicPrice(3, 15),
 };
@@ -58,13 +60,14 @@ function openAIPrice(
 function anthropicPrice(
   inputUsdPerMillionTokens: number,
   outputUsdPerMillionTokens: number,
+  asOf = "2026-07-05",
 ): ModelPricing {
   return {
     inputUsdPerMillionTokens,
     outputUsdPerMillionTokens,
     metadata: {
       source: "https://claude.com/pricing#api",
-      asOf: "2026-07-05",
+      asOf,
     },
   };
 }

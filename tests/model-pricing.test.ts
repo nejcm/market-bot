@@ -12,6 +12,7 @@ describe("model cost aggregation", () => {
       0.020_115,
       12,
     );
+    expect(estimateAnthropicCost("claude-opus-5-5", 3, 4)?.costEstimateUsd).toBeCloseTo(9.2e-5, 12);
   });
 
   test("sums all-known stage costs exactly", () => {

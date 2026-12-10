@@ -251,6 +251,22 @@ describe("Anthropic streaming", () => {
     await expect(requests[0]?.json()).resolves.toMatchObject({ stream: true });
   });
 
+  test("rejects a refusal instead of ending the stream normally", async () => {
+    const sse = [
+      `event: content_block_delta\ndata: ${JSON.stringify({ delta: { type: "text_delta", text: "Partial" } })}\n\n`,
+      `event: message_delta\ndata: ${JSON.stringify({ delta: { stop_reason: "refusal" } })}\n\n`,
+      `event: message_stop\ndata: ${JSON.stringify({ type: "message_stop" })}\n\n`,
+    ].join("");
+    const provider = createAnthropicProvider(
+      config("anthropic"),
+      async () => new Response(new TextEncoder().encode(sse)),
+    );
+
+    await expect(
+      readChunks(await provider.generateStream({ model: "quick", messages: [] })),
+    ).rejects.toThrow("refusal");
+  });
+
   test("surfaces provider error events and rejects unsupported modes", async () => {
     let bodyCancelled = false;
     const requestState: { signal?: AbortSignal } = {};

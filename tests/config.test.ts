@@ -491,8 +491,8 @@ describe("resolveConfig", () => {
     ).toMatchObject({
       provider: "anthropic",
       apiKey: "anthropic-key",
-      quickModel: "claude-sonnet-4-6",
-      synthesisModel: "claude-opus-4-8",
+      quickModel: "claude-sonnet-5-5",
+      synthesisModel: "claude-opus-5-5",
     });
   });
 

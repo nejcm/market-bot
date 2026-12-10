@@ -27,6 +27,8 @@ export interface ModelRequest {
   readonly messages: readonly ModelMessage[];
   readonly signal?: AbortSignal;
   readonly responseFormat?: "json";
+  // JSON Schema for responseFormat "json"; Anthropic enforces it via structured outputs.
+  readonly responseSchema?: Readonly<Record<string, unknown>>;
   readonly webSearch?: boolean;
   readonly params?: ModelParams;
 }

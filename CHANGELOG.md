@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.22.0](https://github.com/nejcm/market-bot/compare/v1.21.0...v1.22.0) (2026-12-10)
+
+### Features
+
+- default anthropic to 5.5 models with refusal handling ([41522d2](https://github.com/nejcm/market-bot/commit/41522d2b919503ea70d1ebe1fc2eb2ddde22144b))
+
 ## [1.21.0](https://github.com/nejcm/market-bot/compare/v1.20.3...v1.21.0) (2026-12-09)
 
 ### Features

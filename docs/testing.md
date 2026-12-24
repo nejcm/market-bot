@@ -15,6 +15,10 @@ bun run fmt:check
 bun run check            # fmt + lint + fmt:check + typecheck + knip + app:build + test:coverage
 ```
 
+CI splits the suite into three shards, balanced by the per-file durations in `tests/timings.json`. A stale
+file only unbalances them; refresh it with `bun run test:coverage --update-timings` when one shard runs much
+longer than the others.
+
 ## Choosing the iteration loop
 
 | Change to exercise                                       | Use                                                                                                                | Inputs and scope                                                                                                    |

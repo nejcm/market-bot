@@ -49,7 +49,7 @@ Rules: lowercase subject, no trailing period, max 72 characters.
 
 ## CI
 
-All six CI jobs must pass before merging: **lint**, **format**, **typecheck**, **test**, **knip**, **audit**.
+All CI jobs must pass before merging: **lint**, **format**, **typecheck**, **test**, **knip**, **audit**. **test** merges the three test shards: it fails when a shard fails, a test file did not run exactly once, or merged coverage is below 80%.
 
 ## Security
 

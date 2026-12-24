@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { financialStatementGapsOf } from "../src/sources/collector-equity-enrichment";
-import { resolve } from "node:path";
 import { describe, expect, test } from "bun:test";
 import type { RunDetail } from "../app/types";
 import type { RunSummary } from "../src/run-artifact-index-types";
@@ -20,6 +19,7 @@ import {
 } from "../src/report/markdown-equity-sections";
 import { renderValuationWorkbenchMarkdown } from "../src/report/valuation-workbench-markdown";
 import { summaryLens } from "./support/financial-lens";
+import { renderRunWorkspaceComponent } from "./support/render-svelte";
 import { addFinancialLensEvidence } from "../src/sources/extended-evidence/financial-lens";
 import {
   cashConversionScopeGaps,
@@ -726,7 +726,7 @@ describe("earnings basis disclosure", () => {
       financialStatements: artifact,
     };
     const view = buildRunWorkspaceView(detail).equityPresentation?.defaultView.earningsBasis;
-    const html = await renderRunWorkspace(detail);
+    const html = await renderRunWorkspaceComponent(detail);
 
     expect(view).toEqual(projection.defaultView.earningsBasis);
     expect(markdown).toContain(
@@ -735,28 +735,6 @@ describe("earnings basis disclosure", () => {
     expect(html.replaceAll(/<[^>]+>/gu, "")).toContain("Provider trailing EPS 0.54");
   }, 15_000);
 });
-
-async function renderRunWorkspace(detail: RunDetail): Promise<string> {
-  const subprocess = Bun.spawn(
-    [
-      process.execPath,
-      "run",
-      resolve(import.meta.dir, "support/render-run-workspace.ts"),
-      "simple",
-      "report",
-    ],
-    { stdin: new Blob([JSON.stringify(detail)]), stdout: "pipe", stderr: "pipe" },
-  );
-  const [body, error, exitCode] = await Promise.all([
-    new Response(subprocess.stdout).text(),
-    new Response(subprocess.stderr).text(),
-    subprocess.exited,
-  ]);
-  if (exitCode !== 0) {
-    throw new Error(error);
-  }
-  return body;
-}
 
 const gpnH1 = (val: number): Row => ({
   val,

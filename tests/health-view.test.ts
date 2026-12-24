@@ -1,26 +1,5 @@
-import { resolve } from "node:path";
 import { describe, expect, test } from "bun:test";
-import type { ProviderHealthDetail } from "../app/types";
-
-async function renderHealthView(detail: ProviderHealthDetail): Promise<string> {
-  const subprocess = Bun.spawn(
-    [process.execPath, "run", resolve(import.meta.dir, "support/render-health-view.ts")],
-    {
-      stdin: new Blob([JSON.stringify(detail)]),
-      stdout: "pipe",
-      stderr: "pipe",
-    },
-  );
-  const [body, error, exitCode] = await Promise.all([
-    new Response(subprocess.stdout).text(),
-    new Response(subprocess.stderr).text(),
-    subprocess.exited,
-  ]);
-  if (exitCode !== 0) {
-    throw new Error(error);
-  }
-  return body;
-}
+import { renderHealthView } from "./support/render-svelte";
 
 function columnMarkup(html: string, col: string): string {
   return html.match(new RegExp(`<div(?=[^>]*data-col="${col}")[^>]*>[^<]*`, "u"))?.[0] ?? "";

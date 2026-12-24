@@ -9,7 +9,6 @@
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
     "types": ["bun-types"],
-    "baseUrl": ".",
     "paths": {
       "$lib": ["./app/client/lib"],
       "$lib/*": ["./app/client/lib/*"]

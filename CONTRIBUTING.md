@@ -11,21 +11,25 @@ bunx lefthook install
 
 `lefthook install` wires up the git hooks. You only need to do this once per clone.
 
+The Bun version is the `packageManager` field in `package.json`; CI reads it from there. `bun run typecheck` and the `pre-push` hook also need Node 20.16 or later on `PATH`, because TypeScript runs the Svelte content mapper with `node`.
+
+`svelte-check` removes the `*.svelte` declaration from `node_modules/svelte/types/index.d.ts`, and `bun install` does not restore it. If `bun run typecheck` cannot find `.svelte` modules on a commit from before TypeScript 7, run `rm -rf node_modules/svelte && bun install`.
+
 ## Development scripts
 
-| Script              | What it does                                           |
-| ------------------- | ------------------------------------------------------ |
-| `bun test`          | Run all tests                                          |
-| `bun run typecheck` | TypeScript type-check (no emit)                        |
-| `bun run lint`      | Lint with oxlint (errors only block)                   |
-| `bun run lint:fix`  | Lint and auto-fix                                      |
-| `bun run fmt`       | Format with oxfmt                                      |
-| `bun run fmt:check` | Check formatting without writing                       |
-| `bun run knip`      | Find unused exports and dependencies                   |
-| `bun run audit`     | Check for high-severity vulnerabilities                |
-| `bun run check`     | Run fmt + lint + fmt:check + typecheck + test in order |
-| `bun run app`       | Build and serve the Research Console                   |
-| `bun run app:dev`   | Start the console API and Vite dev server              |
+| Script              | What it does                                                                    |
+| ------------------- | ------------------------------------------------------------------------------- |
+| `bun test`          | Run all tests                                                                   |
+| `bun run typecheck` | TypeScript type-check (no emit)                                                 |
+| `bun run lint`      | Lint with oxlint (errors only block)                                            |
+| `bun run lint:fix`  | Lint and auto-fix                                                               |
+| `bun run fmt`       | Format with oxfmt                                                               |
+| `bun run fmt:check` | Check formatting without writing                                                |
+| `bun run knip`      | Find unused exports and dependencies                                            |
+| `bun run audit`     | Check for high-severity vulnerabilities                                         |
+| `bun run check`     | Run fmt, lint, fmt:check, typecheck, knip, app:build and test:coverage in order |
+| `bun run app`       | Build and serve the Research Console                                            |
+| `bun run app:dev`   | Start the console API and Vite dev server                                       |
 
 ## Git hooks (via lefthook)
 
@@ -33,7 +37,7 @@ bunx lefthook install
 | ------------ | ------------------------------------------------- |
 | `pre-commit` | oxlint --fix and oxfmt on staged files, re-staged |
 | `commit-msg` | `scripts/commit-msg.ts` (conventional commits)    |
-| `pre-push`   | typecheck + bun test                              |
+| `pre-push`   | typecheck + bun run test:coverage                 |
 
 ## Commit message format
 

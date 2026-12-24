@@ -106,16 +106,14 @@ export async function collectTradierPacket(
     ]),
   ].toSorted();
   const chains = await Promise.all(
-    requestedExpirations.map(
-      async (expiration): Promise<TradierChainPacket> => ({
-        expiration,
-        result: await ctx.request.json({
-          url: tradierChainUrl(command.symbol, expiration),
-          adapter: "tradier-options",
-          init,
-        }),
+    requestedExpirations.map(async (expiration): Promise<TradierChainPacket> => ({
+      expiration,
+      result: await ctx.request.json({
+        url: tradierChainUrl(command.symbol, expiration),
+        adapter: "tradier-options",
+        init,
       }),
-    ),
+    })),
   );
   const packetBase = {
     symbol: command.symbol.toUpperCase(),

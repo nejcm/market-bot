@@ -1,5 +1,9 @@
 <script lang="ts">
-  import type { RunWorkspaceReverseDcfView, BindSection, RunWorkspaceSectionKey } from "../run-workspace-view";
+  import type {
+    RunWorkspaceReverseDcfView,
+    BindSection,
+    RunWorkspaceSectionKey,
+  } from "../run-workspace-view";
 
   interface Props {
     readonly reverseDcf: RunWorkspaceReverseDcfView;
@@ -11,11 +15,15 @@
 </script>
 
 <section {@attach bindSection(sectionKey)} class="mt-8.5 scroll-mt-5">
-  <div class="border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+  <div
+    class="border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
+  >
     Reverse DCF input sensitivity
   </div>
   {#if reverseDcf.status === "suppressed"}
-    <div class="mt-3 rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-muted-foreground">
+    <div
+      class="mt-3 rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-muted-foreground"
+    >
       Suppressed: {reverseDcf.message}
     </div>
   {:else}
@@ -36,7 +44,8 @@
       </div>
     </div>
     <div class="mt-3 text-[10px] leading-snug text-muted-foreground">
-      Each cell is the five-year FCF growth input that reconciles the row discount rate and column terminal growth assumption.
+      Each cell is the five-year FCF growth input that reconciles the row discount rate and column
+      terminal growth assumption.
     </div>
     <div class="mt-3 overflow-x-auto rounded-lg border border-border">
       <table class="w-full min-w-[560px] border-collapse text-right">

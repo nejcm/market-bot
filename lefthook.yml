@@ -9,7 +9,7 @@ pre-commit:
       priority: 1
       stage_fixed: true
     format:
-      glob: "*.{js,ts,jsx,tsx,json}"
+      glob: "*.{js,ts,jsx,tsx,json,svelte}"
       run: bun run fmt -- {staged_files}
       priority: 2
       stage_fixed: true

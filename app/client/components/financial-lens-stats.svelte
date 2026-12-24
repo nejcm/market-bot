@@ -1,6 +1,10 @@
 <script lang="ts">
   import { postureLabel } from "../../../src/sources/extended-evidence/value-format";
-  import type { RunWorkspaceFinancialLensGroup, BindSection, RunWorkspaceSectionKey } from "../run-workspace-view";
+  import type {
+    RunWorkspaceFinancialLensGroup,
+    BindSection,
+    RunWorkspaceSectionKey,
+  } from "../run-workspace-view";
   import type { FinancialLensStatTone } from "../view-model";
 
   interface Props {
@@ -32,7 +36,7 @@
     <span class="text-[11px] font-semibold uppercase tracking-[0.09em] text-primary">
       Financial Lens stats
     </span>
-    <span class="font-mono text-[10px] text-[#8a8f96]"> normalized evidence metrics </span>
+    <span class="font-mono text-[10px] text-[#8a8f96]">normalized evidence metrics</span>
   </div>
   <div class="mt-3 space-y-4">
     {#each groups as group}

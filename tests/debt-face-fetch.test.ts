@@ -226,15 +226,14 @@ describe("debt instants withheld for want of a face", () => {
   });
 
   test("a fetched face that only matches by amount still withholds (AMZN-like)", async () => {
-    const hidden = AUG_ROWS.map(
-      (row): Row =>
-        row[1] === "us-gaap:NotesPayableCurrent"
-          ? [
-              "Accrued and other current liabilities",
-              "us-gaap:OtherAccruedLiabilitiesCurrent",
-              row[2],
-            ]
-          : row,
+    const hidden = AUG_ROWS.map((row): Row =>
+      row[1] === "us-gaap:NotesPayableCurrent"
+        ? [
+            "Accrued and other current liabilities",
+            "us-gaap:OtherAccruedLiabilitiesCurrent",
+            row[2],
+          ]
+        : row,
     );
     const artifact = await derive(GAAP, [faceItem(AUG_ACCN, "2026-08-31", hidden)]);
     expect(augustDebt(artifact)).toBeUndefined();
@@ -592,11 +591,10 @@ describe("TDG FY2025 10-K 0001260221-25-000081 comparative column 2024-09-30", (
   });
 
   test("an unfooted comparative column is declared and stays withheld", async () => {
-    const unfooted = TDG_ROWS.map(
-      ([label, concept, fy2025, fy2024]): TdgRow =>
-        concept === "us-gaap:DividendsPayableCurrent"
-          ? [label, concept, fy2025, 4000]
-          : [label, concept, fy2025, fy2024],
+    const unfooted = TDG_ROWS.map(([label, concept, fy2025, fy2024]): TdgRow =>
+      concept === "us-gaap:DividendsPayableCurrent"
+        ? [label, concept, fy2025, 4000]
+        : [label, concept, fy2025, fy2024],
     );
     const { urls, out } = await tdgFaces(tdgFace(unfooted));
     expect(urls).toHaveLength(1);
@@ -935,11 +933,10 @@ describe("VSAT 2025-03-31 debt proved by its original 10-K and the next 10-K's c
       "2026-05-29",
       columnsFace(
         ["2026-03-31", "2025-03-31"],
-        ROWS.map(
-          ([label, concept, ...values]): ColumnRow =>
-            concept === "us-gaap:LongTermDebtCurrent"
-              ? [label, "us-gaap:ShortTermDebt", ...values]
-              : [label, concept, ...values],
+        ROWS.map(([label, concept, ...values]): ColumnRow =>
+          concept === "us-gaap:LongTermDebtCurrent"
+            ? [label, "us-gaap:ShortTermDebt", ...values]
+            : [label, concept, ...values],
         ),
         placements,
       ),
@@ -1139,14 +1136,12 @@ test("CLSK interim 2025-09-30 821.156M is public from the Q1 10-Q face on 2026-0
           ["Other long-term liabilities", "us-gaap:OtherLiabilitiesNoncurrent", 3281],
           ["Total liabilities", "us-gaap:Liabilities", 1_008_504],
         ] as const
-      ).map(
-        ([label, concept, prior], index): ColumnRow => [
-          label,
-          concept,
-          values[index] === 0 ? undefined : values[index],
-          prior,
-        ],
-      ),
+      ).map(([label, concept, prior], index): ColumnRow => [
+        label,
+        concept,
+        values[index] === 0 ? undefined : values[index],
+        prior,
+      ]),
     );
   const q1Face = filedFace(
     Q1,
@@ -1201,9 +1196,8 @@ const decDebt = (artifact: Awaited<ReturnType<typeof derive>>) =>
     ({ periodEnd }) => periodEnd === "2025-12-31",
   );
 const relabel = (label: string, concept = "us-gaap:EmployeeRelatedLiabilitiesCurrent") =>
-  ZERO_ROWS.map(
-    (row): Row =>
-      row[1] === "us-gaap:EmployeeRelatedLiabilitiesCurrent" ? [label, concept, row[2]] : row,
+  ZERO_ROWS.map((row): Row =>
+    row[1] === "us-gaap:EmployeeRelatedLiabilitiesCurrent" ? [label, concept, row[2]] : row,
   );
 const withRow = (rows: readonly Row[], at: string, row: Row, add = 0): readonly Row[] =>
   rows.flatMap((existing): Row[] =>
@@ -1672,8 +1666,8 @@ describe("CLFD-shaped zero borrowings after the last debt instant", () => {
   });
 
   const withLiabilities = (rows: readonly Row[], add: number) =>
-    rows.map(
-      (row): Row => (row[1] === "us-gaap:Liabilities" ? [row[0], row[1], 18_398 + add] : row),
+    rows.map((row): Row =>
+      row[1] === "us-gaap:Liabilities" ? [row[0], row[1], 18_398 + add] : row,
     );
   test.each([
     [
@@ -1706,8 +1700,8 @@ describe("CLFD-shaped zero borrowings after the last debt instant", () => {
     ],
     [
       "an unfooted face",
-      ZERO_ROWS.map(
-        (row): Row => (row[1] === "us-gaap:LiabilitiesCurrent" ? [row[0], row[1], 15_001] : row),
+      ZERO_ROWS.map((row): Row =>
+        row[1] === "us-gaap:LiabilitiesCurrent" ? [row[0], row[1], 15_001] : row,
       ),
     ],
     [

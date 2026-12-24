@@ -62,18 +62,16 @@ export function withholdProviderEps(
         (category === "yahoo-fundamentals" && YAHOO_EPS_KEYS.has(key)) ||
         (category === "financial-lens" && withheldLensKeys.has(key)),
     );
-  const metricSections = collectedSources.metricSections?.map(
-    (section): MetricSection => ({
-      ...section,
-      metrics: section.metrics.map((metric): MetricResult => {
-        if (!withheld(metric)) {
-          return metric;
-        }
-        const { value: _value, ...rest } = metric;
-        return { ...rest, status: "not-meaningful", reason, inputs: [] };
-      }),
+  const metricSections = collectedSources.metricSections?.map((section): MetricSection => ({
+    ...section,
+    metrics: section.metrics.map((metric): MetricResult => {
+      if (!withheld(metric)) {
+        return metric;
+      }
+      const { value: _value, ...rest } = metric;
+      return { ...rest, status: "not-meaningful", reason, inputs: [] };
     }),
-  );
+  }));
   const { businessFramework } = collectedSources;
   const frameworkSections = businessFramework?.sections.map((section) => ({
     ...section,

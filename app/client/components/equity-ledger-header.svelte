@@ -89,7 +89,9 @@
   <div class="flex w-full min-w-0 flex-col gap-1.5 lg:w-auto lg:flex-1">
     <div class="font-mono text-[11px] tracking-[0.14em] text-muted-foreground">{eyebrow}</div>
     <div class="flex flex-wrap items-baseline gap-3">
-      <h1 class="flex items-center gap-3 font-serif text-[34px] font-semibold leading-none text-foreground">
+      <h1
+        class="flex items-center gap-3 font-serif text-[34px] font-semibold leading-none text-foreground"
+      >
         <TickerLogo symbol={summary.symbol} class="size-9 bg-[#1f2428] p-1" />
         {displayName}
       </h1>
@@ -119,7 +121,13 @@
     </div>
   </div>
   <div class="hidden h-11 w-px bg-border lg:block"></div>
-  {#each [{ value: summary.confidence ?? "—", label: "Evidence quality" }, { value: String(summary.sourceCount), label: "Sources" }, { value: String(summary.availableFiles.length), label: "Files" }] as stat}
+  {#each
+    [
+      { value: summary.confidence ?? "—", label: "Evidence quality" },
+      { value: String(summary.sourceCount), label: "Sources" },
+      { value: String(summary.availableFiles.length), label: "Files" },
+    ] as stat
+  }
     <div class="flex flex-col gap-1">
       <div class="font-mono text-[13px] text-foreground">{stat.value}</div>
       <div class="text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
@@ -147,9 +155,7 @@
     style="--kpi-columns:{kpiColumns}"
   >
     {#each kpiCells as metric}
-      <div
-        class="flex flex-col gap-1.25 border-b border-r border-[#e4e0d6] px-4.5 py-3.5"
-      >
+      <div class="flex flex-col gap-1.25 border-b border-r border-[#e4e0d6] px-4.5 py-3.5">
         <div class="text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
           {metric.label}
         </div>

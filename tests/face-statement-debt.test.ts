@@ -349,13 +349,12 @@ describe("complete resolution checked against a same-filing face", () => {
       ),
       "us-gaap:FinanceLeaseLiabilityCurrent",
       ["Current finance lease liabilities", "us-gaap:FinanceLeaseLiabilityCurrent", 2],
-    ).map(
-      (row): Row =>
-        row[1] === "us-gaap:LiabilitiesCurrent"
-          ? [row[0], row[1], 62]
-          : row[1] === "us-gaap:Liabilities"
-            ? [row[0], row[1], 152]
-            : row,
+    ).map((row): Row =>
+      row[1] === "us-gaap:LiabilitiesCurrent"
+        ? [row[0], row[1], 62]
+        : row[1] === "us-gaap:Liabilities"
+          ? [row[0], row[1], 152]
+          : row,
     );
     const gaap = {
       LoansPayableCurrent: [sameJune(10_000)],
@@ -849,13 +848,12 @@ describe("an off-face complete total checked against same-filing face rows", () 
       withRow(NVDA_ROWS, "us-gaap:DebtCurrent", ["Short-term debt", "us-gaap:DebtCurrent", 1.001]),
       "us-gaap:LongTermDebtNoncurrent",
       ["Long-term debt", "us-gaap:LongTermDebtNoncurrent", 1.001],
-    ).map(
-      ([label, concept, value]): Row =>
-        concept === "us-gaap:LiabilitiesCurrent"
-          ? [label, concept, 20_000_001.001]
-          : concept === "us-gaap:Liabilities"
-            ? [label, concept, 30_918_002.002]
-            : [label, concept, value],
+    ).map(([label, concept, value]): Row =>
+      concept === "us-gaap:LiabilitiesCurrent"
+        ? [label, concept, 20_000_001.001]
+        : concept === "us-gaap:Liabilities"
+          ? [label, concept, 30_918_002.002]
+          : [label, concept, value],
     );
     const gaap = {
       DebtCurrent: [nvdaJuly(1001)],

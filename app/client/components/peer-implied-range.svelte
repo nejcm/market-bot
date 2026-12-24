@@ -1,5 +1,9 @@
 <script lang="ts">
-  import type { RunWorkspacePeerImpliedRangeView, BindSection, RunWorkspaceSectionKey } from "../run-workspace-view";
+  import type {
+    RunWorkspacePeerImpliedRangeView,
+    BindSection,
+    RunWorkspaceSectionKey,
+  } from "../run-workspace-view";
   import RangeBar from "./range-bar.svelte";
 
   interface Props {

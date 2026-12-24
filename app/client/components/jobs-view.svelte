@@ -181,13 +181,12 @@
               <div class="mb-2 font-mono text-[10.5px] text-[#6e757d]">{job.outputRunPath}</div>
             {/if}
             <pre
-              class="whitespace-pre-wrap font-mono text-[11.5px] leading-relaxed text-[#c7cdd4]">{job.stdout ===
-              ""
-                ? "(no output yet)"
-                : job.stdout}</pre>
+              class="whitespace-pre-wrap font-mono text-[11.5px] leading-relaxed text-[#c7cdd4]"
+              >{job.stdout === "" ? "(no output yet)" : job.stdout}</pre>
             {#if job.stderr !== ""}
               <pre
-                class="mt-2.5 whitespace-pre-wrap font-mono text-[11.5px] leading-relaxed text-[#d9b36a]">{job.stderr}</pre>
+                class="mt-2.5 whitespace-pre-wrap font-mono text-[11.5px] leading-relaxed text-[#d9b36a]"
+                >{job.stderr}</pre>
             {/if}
           </div>
         {/if}

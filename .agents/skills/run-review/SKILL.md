@@ -30,7 +30,7 @@ The newest AMD deep run is reused only when it executed the source now in the
 workspace, read from its `analytics.json`:
 
 - **Clean run, clean workspace** — `codeVersion.dirty` is `false`, `git status
---porcelain` is empty, and `git diff --quiet <codeVersion.commit> HEAD`
+  --porcelain` is empty, and `git diff --quiet <codeVersion.commit> HEAD`
   passes.
 - **Dirty run** — `codeVersion.commit` is HEAD and
   `reproducibility.dirtySourceHash` equals the workspace's
@@ -274,7 +274,7 @@ Before writing a **Suspected cause** that names code behavior:
    taken. A deliberate exclusion labeled as missing data is a `telemetry` bug
    and the finding in its own right.
 5. If you did not read the code, write `cause: unverified — read <file/symbol>
-to confirm` instead of guessing. This is an acceptable outcome; a confident
+   to confirm` instead of guessing. This is an acceptable outcome; a confident
    wrong cause is not.
 
 Prefer symbol names over pinned line numbers in all citations. Line numbers in
@@ -400,7 +400,7 @@ the user says so; then write `Cross-family validation: skipped (user request)`.
    primary's effort level, translated per that CLI.
 2. **Preconditions.** `command -v` the CLI and run its auth check. If it is
    missing, unauthenticated, or the dispatch fails, record `Cross-family
-validation: not run (<reason>)` and stop. Never substitute a same-family
+   validation: not run (<reason>)` and stop. Never substitute a same-family
    model and call it cross-family.
 3. **Isolation.** Read-only sandbox, no network beyond the model call. The packet
    forbids the market-bot CLI, live-LLM scripts, reading `.env`, and touching

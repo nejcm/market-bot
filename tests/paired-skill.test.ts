@@ -451,11 +451,10 @@ describe("Paired Skill", () => {
   });
 
   test("the overall aggregate carries no decision; kinds below the floor keep recording", () => {
-    const mixed = events(40, (hit) => (hit ? 0.3 : 0.7)).map(
-      (event, index): ResolvedPair =>
-        index % 2 === 0
-          ? event
-          : { ...event, prediction: { ...event.prediction, kind: "range" as const } },
+    const mixed = events(40, (hit) => (hit ? 0.3 : 0.7)).map((event, index): ResolvedPair =>
+      index % 2 === 0
+        ? event
+        : { ...event, prediction: { ...event.prediction, kind: "range" as const } },
     );
     const summary = buildCalibrationSummary(mixed, new Date("2026-10-20T00:00:00.000Z"));
     const skill = summary.pairedSkill!;

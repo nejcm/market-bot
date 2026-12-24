@@ -121,31 +121,29 @@ function momentumDefinitions(): readonly MetricDefinition[] {
             };
       },
     },
-    ...(["sma50", "sma200", "rsi14", "macdHistogram"] as const).map(
-      (key): MetricDefinition => ({
-        id: key,
-        label: key === "macdHistogram" ? "MACD histogram" : key.toUpperCase(),
-        unit: "number",
-        basis: "last completed session indicator from the verified market snapshot",
-        compute: (ctx) => {
-          const value = ctx.verifiedSnapshot?.indicators?.[key] ?? undefined;
-          return value === undefined
-            ? {
-                status: "missing",
-                reason:
-                  ctx.verifiedSnapshot === undefined
-                    ? `no verified ${key}`
-                    : `${key} not computable from the verified chart's sessions`,
-              }
-            : {
-                status: "value",
-                value,
-                inputs: [verifiedInput(ctx, key, key, value, session(ctx))],
-                ...session(ctx),
-              };
-        },
-      }),
-    ),
+    ...(["sma50", "sma200", "rsi14", "macdHistogram"] as const).map((key): MetricDefinition => ({
+      id: key,
+      label: key === "macdHistogram" ? "MACD histogram" : key.toUpperCase(),
+      unit: "number",
+      basis: "last completed session indicator from the verified market snapshot",
+      compute: (ctx) => {
+        const value = ctx.verifiedSnapshot?.indicators?.[key] ?? undefined;
+        return value === undefined
+          ? {
+              status: "missing",
+              reason:
+                ctx.verifiedSnapshot === undefined
+                  ? `no verified ${key}`
+                  : `${key} not computable from the verified chart's sessions`,
+            }
+          : {
+              status: "value",
+              value,
+              inputs: [verifiedInput(ctx, key, key, value, session(ctx))],
+              ...session(ctx),
+            };
+      },
+    })),
   ];
 }
 

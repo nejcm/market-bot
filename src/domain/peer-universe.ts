@@ -209,15 +209,13 @@ export function resolvePeerUniverse(
       (instrument) => instrument.symbol !== target && instrument.instrumentType === "listed-stock",
     )
     .slice(0, MAX_PEERS)
-    .map(
-      (instrument): PeerUniversePeer => ({
-        symbol: instrument.symbol,
-        ...(instrument.name !== undefined ? { name: instrument.name } : {}),
-        role: "core",
-        rationale: `shares subject ${subject.displayName}`,
-        sourceIds: instrument.sourceIds,
-      }),
-    );
+    .map((instrument): PeerUniversePeer => ({
+      symbol: instrument.symbol,
+      ...(instrument.name !== undefined ? { name: instrument.name } : {}),
+      role: "core",
+      rationale: `shares subject ${subject.displayName}`,
+      sourceIds: instrument.sourceIds,
+    }));
 
   if (peers.length === 0) {
     return {

@@ -59,12 +59,13 @@
           Of these, {issueCounts.offTableBlocking}
           {issueCounts.offTableBlocking === 1
             ? "is a validation check, not a provider route"
-            : "are validation checks, not provider routes"} — required coverage, news, scoring or the
-          Run Artifact Index — with no row in the provider table.
+            : "are validation checks, not provider routes"}
+          — required coverage, news, scoring or the Run Artifact Index — with no row in the provider
+          table.
         {/if}
         {#if hasHealthReport}
-          Every issue and its reason is listed in the Route classifications table of the health report
-          below.
+          Every issue and its reason is listed in the Route classifications table of the health
+          report below.
         {/if}
       </span>
       <button
@@ -96,12 +97,12 @@
           Of these, {issueCounts.offTableWarning}
           {issueCounts.offTableWarning === 1
             ? "is a validation check, not a provider route"
-            : "are validation checks, not provider routes"} — pending Calibration, for example — with no
-          row in the provider table.
+            : "are validation checks, not provider routes"}
+          — pending Calibration, for example — with no row in the provider table.
         {/if}
         {#if hasHealthReport}
-          Every issue and its reason is listed in the Route classifications table of the health report
-          below.
+          Every issue and its reason is listed in the Route classifications table of the health
+          report below.
         {/if}
       </span>
       <button
@@ -153,8 +154,14 @@
                 {tone.label}
               </span>
             </div>
-            <div data-col="total" class="text-right font-mono text-[11.5px] text-[#5c6066]">{row.total}</div>
-            <div data-col="gaps" class="text-right font-mono text-[11.5px]" style="color: {gapColor}">
+            <div data-col="total" class="text-right font-mono text-[11.5px] text-[#5c6066]">
+              {row.total}
+            </div>
+            <div
+              data-col="gaps"
+              class="text-right font-mono text-[11.5px]"
+              style="color: {gapColor}"
+            >
               {row.gaps}
             </div>
             <div
@@ -170,9 +177,9 @@
     </div>
   {:else}
     <div class="mt-4 overflow-x-auto rounded-lg bg-[#16181a] px-5 py-4.5">
-      <pre class="font-mono text-xs leading-relaxed text-[#c7cdd4]">{jsonBlock(
-          providerHealth.summary,
-        )}</pre>
+      <pre class="font-mono text-xs leading-relaxed text-[#c7cdd4]">{
+        jsonBlock(providerHealth.summary)
+      }</pre>
     </div>
   {/if}
 

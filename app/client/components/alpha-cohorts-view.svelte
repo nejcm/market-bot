@@ -45,12 +45,14 @@
     </div>
   {:else}
     <div class="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {#each [
-        { value: headline.rejectedCandidateCount, label: "Rejected candidates" },
-        { value: headline.watchlistCandidateCount, label: "Watchlist leads" },
-        { value: headline.tickerBriefedLeadCount, label: "Ticker briefed" },
-        { value: headline.unbriefedLeadCount, label: "Unbriefed leads" },
-      ] as card}
+      {#each
+        [
+          { value: headline.rejectedCandidateCount, label: "Rejected candidates" },
+          { value: headline.watchlistCandidateCount, label: "Watchlist leads" },
+          { value: headline.tickerBriefedLeadCount, label: "Ticker briefed" },
+          { value: headline.unbriefedLeadCount, label: "Unbriefed leads" },
+        ] as card
+      }
         <div class="rounded-lg border border-border bg-card px-4 py-3.5">
           <div class="font-mono text-2xl font-medium text-foreground">{card.value}</div>
           <div class="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">

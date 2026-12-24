@@ -19,7 +19,8 @@
     readonly onOpenInstrument?: ((assetClass: string, symbol: string) => void) | undefined;
   }
 
-  let { runs, pinnedRunIds, assetClass, symbol, currentRunId, onOpenRun, onOpenInstrument }: Props = $props();
+  let { runs, pinnedRunIds, assetClass, symbol, currentRunId, onOpenRun, onOpenInstrument }: Props =
+    $props();
 
   const instrumentAssetClass = $derived(assetClass.trim());
   const instrumentSymbol = $derived(symbol.trim().toUpperCase());
@@ -32,7 +33,10 @@
   );
 </script>
 
-<section class="mt-5 overflow-hidden rounded-lg border border-border bg-card" data-screen-label="Instrument run history">
+<section
+  class="mt-5 overflow-hidden rounded-lg border border-border bg-card"
+  data-screen-label="Instrument run history"
+>
   <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1.5 px-4.5 pb-3 pt-4">
     <h2 class="text-sm font-semibold">Instrument run history</h2>
     <div class="flex items-baseline gap-2.5">
@@ -53,7 +57,9 @@
       {/if}
       <span class="font-mono text-[10.5px] text-muted-foreground">
         {historyRuns.length} {historyRuns.length === 1 ? "run" : "runs"}{#if historyRuns.length > 1}
-          · {historyRuns.some((run) => pinnedRunIds.has(run.runId)) ? "pinned, then " : ""}newest first{/if}
+          · {historyRuns.some((run) => pinnedRunIds.has(run.runId)) ? "pinned, then " : ""}newest
+          first
+        {/if}
       </span>
     </div>
   </div>
@@ -102,40 +108,10 @@
               {#if run.depth !== undefined}
                 <span
                   class="rounded border border-border bg-secondary px-1.75 py-0.5 font-mono text-[10px] text-[#5c6066]"
-                  >{run.depth}</span
-                >
-              {/if}
-              {#if run.hasScore}
-                <span
-                  class="rounded border border-[#9fc2c8] bg-[#e7f1f3] px-1.75 py-0.5 font-mono text-[10px] text-[#166e7d]"
-                  >scored</span
-                >
-              {/if}
-            </span>
-            <span class="col-span-2 font-mono text-[10.5px] text-[#8a8f96] sm:hidden">
-              {run.confidence ?? "—"} · {run.findingCount} fnd · {run.predictionCount} fct · {run.sourceCount} src
-              · {run.dataGapCount} gap
-            </span>
-            <span class="hidden sm:contents">
-            <span>
-              {#if run.depth !== undefined}
-                <span
-                  class="rounded border border-border bg-secondary px-1.75 py-0.5 font-mono text-[10px] text-[#5c6066]"
                 >
                   {run.depth}
                 </span>
               {/if}
-            </span>
-            <span class="truncate font-mono text-[11.5px] text-[#5c6066]">
-              {run.confidence ?? "—"}
-            </span>
-            <span class="text-right font-mono text-[11.5px] text-[#5c6066]">{run.findingCount}</span>
-            <span class="text-right font-mono text-[11.5px] text-[#5c6066]">
-              {run.predictionCount}
-            </span>
-            <span class="text-right font-mono text-[11.5px] text-[#5c6066]">{run.sourceCount}</span>
-            <span class="text-right font-mono text-[11.5px] text-[#5c6066]">{run.dataGapCount}</span>
-            <span>
               {#if run.hasScore}
                 <span
                   class="rounded border border-[#9fc2c8] bg-[#e7f1f3] px-1.75 py-0.5 font-mono text-[10px] text-[#166e7d]"
@@ -144,6 +120,44 @@
                 </span>
               {/if}
             </span>
+            <span class="col-span-2 font-mono text-[10.5px] text-[#8a8f96] sm:hidden">
+              {run.confidence ?? "—"} · {run.findingCount} fnd · {run.predictionCount} fct ·
+              {run.sourceCount} src · {run.dataGapCount} gap
+            </span>
+            <span class="hidden sm:contents">
+              <span>
+                {#if run.depth !== undefined}
+                  <span
+                    class="rounded border border-border bg-secondary px-1.75 py-0.5 font-mono text-[10px] text-[#5c6066]"
+                  >
+                    {run.depth}
+                  </span>
+                {/if}
+              </span>
+              <span class="truncate font-mono text-[11.5px] text-[#5c6066]">
+                {run.confidence ?? "—"}
+              </span>
+              <span class="text-right font-mono text-[11.5px] text-[#5c6066]">
+                {run.findingCount}
+              </span>
+              <span class="text-right font-mono text-[11.5px] text-[#5c6066]">
+                {run.predictionCount}
+              </span>
+              <span class="text-right font-mono text-[11.5px] text-[#5c6066]">
+                {run.sourceCount}
+              </span>
+              <span class="text-right font-mono text-[11.5px] text-[#5c6066]">
+                {run.dataGapCount}
+              </span>
+              <span>
+                {#if run.hasScore}
+                  <span
+                    class="rounded border border-[#9fc2c8] bg-[#e7f1f3] px-1.75 py-0.5 font-mono text-[10px] text-[#166e7d]"
+                  >
+                    scored
+                  </span>
+                {/if}
+              </span>
             </span>
           </button>
         {/each}

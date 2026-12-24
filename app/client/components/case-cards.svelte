@@ -1,6 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { RunWorkspaceCaseKey, RunWorkspaceCaseSection, BindSection, RunWorkspaceSectionKey } from "../run-workspace-view";
+  import type {
+    RunWorkspaceCaseKey,
+    RunWorkspaceCaseSection,
+    BindSection,
+    RunWorkspaceSectionKey,
+  } from "../run-workspace-view";
 
   interface Props {
     readonly items: readonly RunWorkspaceCaseSection[];
@@ -11,7 +16,9 @@
 
   let { items, sectionKey, citeChips, bindSection }: Props = $props();
 
-  const CASE_STYLES: Readonly<Record<RunWorkspaceCaseKey, { readonly edge: string; readonly fg: string }>> = {
+  const CASE_STYLES: Readonly<
+    Record<RunWorkspaceCaseKey, { readonly edge: string; readonly fg: string }>
+  > = {
     bullCase: { edge: "#0F9D58", fg: "#0F9D58" },
     bearCase: { edge: "#9B0F06", fg: "#9B0F06" },
     risks: { edge: "#c4b389", fg: "#8a6116" },

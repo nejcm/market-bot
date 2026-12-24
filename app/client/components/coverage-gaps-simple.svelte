@@ -1,6 +1,10 @@
 <script lang="ts">
   import { COMPLETENESS_STATUS_CLASSES } from "../run-workspace-completeness";
-  import type { RunWorkspaceEquityPresentationView, BindSection, RunWorkspaceSectionKey } from "../run-workspace-view";
+  import type {
+    RunWorkspaceEquityPresentationView,
+    BindSection,
+    RunWorkspaceSectionKey,
+  } from "../run-workspace-view";
 
   interface Props {
     readonly materialGaps: readonly string[];
@@ -32,10 +36,14 @@
   {#if materialGaps.length === 0}
     <div class="mt-3 text-sm text-muted-foreground">No material gaps identified.</div>
   {:else}
-    <ol class="mt-3.5 divide-y divide-[#efe5cf] border border-[#e9ddc2] border-l-2 border-l-[#d9a95a] bg-[#fbf6ea]">
+    <ol
+      class="mt-3.5 divide-y divide-[#efe5cf] border border-[#e9ddc2] border-l-2 border-l-[#d9a95a] bg-[#fbf6ea]"
+    >
       {#each materialGaps as gap, index}
         <li class="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-3.5 px-4 py-2.75">
-          <span class="font-mono text-[10.5px] text-[#b89a5e]">{String(index + 1).padStart(2, "0")}</span>
+          <span class="font-mono text-[10.5px] text-[#b89a5e]">
+            {String(index + 1).padStart(2, "0")}
+          </span>
           <div class="font-serif text-sm leading-[1.55] text-[#4a4334]">{gap}</div>
         </li>
       {/each}

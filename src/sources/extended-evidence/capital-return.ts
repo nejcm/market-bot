@@ -686,16 +686,14 @@ const CAPITAL_RETURN_METRICS: readonly MetricDefinition[] = [
     basis: `cash dividends paid in the latest year-aligned fiscal year; ${SPECIAL_DIVIDENDS_BASIS}`,
     compute: latestFyAmount("dividendsPaid"),
   },
-  ...[1, 3, 5].map(
-    (years): MetricDefinition => ({
-      id: `shareCountChange${String(years)}y`,
-      label: `Diluted share count change (${String(years)}y)`,
-      unit: "ratio-percent",
-      basis: `diluted weighted-average shares, latest fiscal year vs the fiscal year ${String(years)}y earlier`,
-      change: { over: `over ${String(years)}y` },
-      compute: (ctx) => shareCountChange(ctx, years),
-    }),
-  ),
+  ...[1, 3, 5].map((years): MetricDefinition => ({
+    id: `shareCountChange${String(years)}y`,
+    label: `Diluted share count change (${String(years)}y)`,
+    unit: "ratio-percent",
+    basis: `diluted weighted-average shares, latest fiscal year vs the fiscal year ${String(years)}y earlier`,
+    change: { over: `over ${String(years)}y` },
+    compute: (ctx) => shareCountChange(ctx, years),
+  })),
   {
     id: "shareCountTrend",
     label: "Diluted share count trend (3y)",
@@ -750,19 +748,17 @@ const CAPITAL_RETURN_METRICS: readonly MetricDefinition[] = [
       "dividends declared per share, else cash paid per share, whichever reconciles with dividends paid in its own filing, else in the selected same-year series, in the latest year-aligned fiscal year; a year without dividends paid or diluted shares publishes unchecked; a declared zero that no concept replaces publishes as declared",
     compute: unlessDpsWithheld(latestDividendsPerShare),
   },
-  ...[3, 5].map(
-    (years): MetricDefinition => ({
-      id: `dpsCagr${String(years)}y`,
-      label: `Dividends per share growth (${String(years)}y CAGR)`,
-      unit: "ratio-percent",
-      basis: dpsCagrBasis(years),
-      change: { over: `CAGR over ${String(years)}y` },
-      applicable: noDividendHistory,
-      compute: unlessDpsWithheld(
-        unlessPaymentEvidenceUnknown((ctx) => dividendsPerShareCagr(ctx, years)),
-      ),
-    }),
-  ),
+  ...[3, 5].map((years): MetricDefinition => ({
+    id: `dpsCagr${String(years)}y`,
+    label: `Dividends per share growth (${String(years)}y CAGR)`,
+    unit: "ratio-percent",
+    basis: dpsCagrBasis(years),
+    change: { over: `CAGR over ${String(years)}y` },
+    applicable: noDividendHistory,
+    compute: unlessDpsWithheld(
+      unlessPaymentEvidenceUnknown((ctx) => dividendsPerShareCagr(ctx, years)),
+    ),
+  })),
   {
     id: "earliestDividendFyInHistory",
     label: "Earliest dividend year in XBRL filings",

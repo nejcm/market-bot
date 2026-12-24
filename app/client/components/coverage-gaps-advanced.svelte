@@ -47,7 +47,9 @@
     >
       Prediction shortfall
     </div>
-    <ol class="mt-3.5 divide-y divide-[#efe5cf] border border-[#e9ddc2] border-l-2 border-l-[#d9a95a] bg-[#fbf6ea]">
+    <ol
+      class="mt-3.5 divide-y divide-[#efe5cf] border border-[#e9ddc2] border-l-2 border-l-[#d9a95a] bg-[#fbf6ea]"
+    >
       {#each gaps.shortfalls as gap}
         <li class="flex items-baseline gap-3 px-4 py-2.75">
           <span
@@ -72,7 +74,9 @@
     >
       Data gaps · what we could not verify
     </div>
-    <ol class="mt-3.5 divide-y divide-[#efe5cf] border border-[#e9ddc2] border-l-2 border-l-[#d9a95a] bg-[#fbf6ea]">
+    <ol
+      class="mt-3.5 divide-y divide-[#efe5cf] border border-[#e9ddc2] border-l-2 border-l-[#d9a95a] bg-[#fbf6ea]"
+    >
       {#each gaps.triagedGaps as gap}
         <li class="flex items-baseline gap-3 px-4 py-2.75">
           <span

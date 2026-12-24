@@ -1,6 +1,11 @@
 <script lang="ts">
   import RefreshCw from "@lucide/svelte/icons/refresh-cw";
-  import type { ConsoleJob, InstrumentTimelineDetail, InstrumentTimelineForecast, WatchlistSummary } from "../../types";
+  import type {
+    ConsoleJob,
+    InstrumentTimelineDetail,
+    InstrumentTimelineForecast,
+    WatchlistSummary,
+  } from "../../types";
   import type { RunSummary } from "../../../src/run-artifact-index-types";
   import { deepEquityJobForSymbol, formatClose, formatDate, formatDateMinute } from "../view-model";
   import InstrumentRunHistory from "./instrument-run-history.svelte";
@@ -119,7 +124,9 @@
   });
   const pathData = $derived(
     points
-      .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
+      .map(
+        (point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`,
+      )
       .join(" "),
   );
   const minClose = $derived(
@@ -277,7 +284,10 @@
     </div>
 
     {#if detail.assetClass === "equity" && detail.profile !== undefined}
-      <section class="mt-5 rounded-lg border border-border bg-card px-4.5 py-4" data-screen-label="Instrument profile">
+      <section
+        class="mt-5 rounded-lg border border-border bg-card px-4.5 py-4"
+        data-screen-label="Instrument profile"
+      >
         {#if detail.profile.status === "gap"}
           <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
             <div class="flex items-start gap-3">
@@ -368,7 +378,9 @@
     {/if}
 
     {#if detail.warnings.malformedRunCount > 0 || detail.warnings.malformedPredictionCount > 0}
-      <div class="mt-4 rounded-lg border border-[#d9c89a] bg-[#fbf6ea] px-4 py-3 text-xs text-[#4a4334]">
+      <div
+        class="mt-4 rounded-lg border border-[#d9c89a] bg-[#fbf6ea] px-4 py-3 text-xs text-[#4a4334]"
+      >
         Skipped malformed artifacts: {detail.warnings.malformedRunCount} run(s),
         {detail.warnings.malformedPredictionCount} forecast expression(s).
       </div>
@@ -380,53 +392,55 @@
         <span class="font-mono text-[10.5px] text-muted-foreground">{detail.source} timeline</span>
       </div>
       {#if points.length === 0}
-        <div class="mt-3 rounded-md border border-dashed border-input p-6 text-sm text-muted-foreground">
+        <div
+          class="mt-3 rounded-md border border-dashed border-input p-6 text-sm text-muted-foreground"
+        >
           No verified close series is available for this instrument.
         </div>
       {:else}
         <div class="mt-3" bind:clientWidth={WIDTH}>
-        <svg
-          class="block h-[220px] w-full"
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          role="img"
-          aria-label="Verified close history for {detail.symbol}"
-        >
-          <line
-            x1={PADDING_LEFT}
-            x2={WIDTH - PADDING_RIGHT}
-            y1={baselineY}
-            y2={baselineY}
-            stroke="currentColor"
-            class="text-border"
-          />
-          <text
-            x={PADDING_LEFT - 8}
-            y={PADDING_TOP + 4}
-            text-anchor="end"
-            class="fill-muted-foreground font-mono text-[10px]"
+          <svg
+            class="block h-[220px] w-full"
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            role="img"
+            aria-label="Verified close history for {detail.symbol}"
           >
-            {formatClose(maxClose)}
-          </text>
-          <text
-            x={PADDING_LEFT - 8}
-            y={baselineY + 4}
-            text-anchor="end"
-            class="fill-muted-foreground font-mono text-[10px]"
-          >
-            {formatClose(minClose)}
-          </text>
-          <path d={pathData} fill="none" stroke="#4ba3b2" stroke-width="2.5" />
-          {#each dateTicks as tick}
+            <line
+              x1={PADDING_LEFT}
+              x2={WIDTH - PADDING_RIGHT}
+              y1={baselineY}
+              y2={baselineY}
+              stroke="currentColor"
+              class="text-border"
+            />
             <text
-              x={tick.x}
-              y={HEIGHT - 10}
-              text-anchor="middle"
-              class="fill-muted-foreground font-mono text-[9.5px]"
+              x={PADDING_LEFT - 8}
+              y={PADDING_TOP + 4}
+              text-anchor="end"
+              class="fill-muted-foreground font-mono text-[10px]"
             >
-              {tick.date.slice(5)}
+              {formatClose(maxClose)}
             </text>
-          {/each}
-        </svg>
+            <text
+              x={PADDING_LEFT - 8}
+              y={baselineY + 4}
+              text-anchor="end"
+              class="fill-muted-foreground font-mono text-[10px]"
+            >
+              {formatClose(minClose)}
+            </text>
+            <path d={pathData} fill="none" stroke="#4ba3b2" stroke-width="2.5" />
+            {#each dateTicks as tick}
+              <text
+                x={tick.x}
+                y={HEIGHT - 10}
+                text-anchor="middle"
+                class="fill-muted-foreground font-mono text-[9.5px]"
+              >
+                {tick.date.slice(5)}
+              </text>
+            {/each}
+          </svg>
         </div>
       {/if}
     </section>
@@ -453,7 +467,9 @@
       {:else}
         <div class="mt-3 divide-y divide-[#f0ede7]">
           {#each detail.entries as forecast}
-            <div class="grid items-baseline gap-3 py-3 lg:grid-cols-[120px_minmax(0,1fr)_92px_96px_112px]">
+            <div
+              class="grid items-baseline gap-3 py-3 lg:grid-cols-[120px_minmax(0,1fr)_92px_96px_112px]"
+            >
               <button
                 class="text-left font-mono text-[11px] text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 type="button"
@@ -468,7 +484,9 @@
                   <span>{forecast.scope}</span>
                   <span>{forecast.subject}</span>
                   {#if forecast.origin === "grid"}
-                    <span title="Event Grid: fixed event issued by code, priced by the model">grid</span>
+                    <span title="Event Grid: fixed event issued by code, priced by the model">
+                      grid
+                    </span>
                   {/if}
                   {#if forecast.missAutopsyCause !== undefined}
                     <span>cause {forecast.missAutopsyCause}</span>

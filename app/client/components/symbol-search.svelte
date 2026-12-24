@@ -99,7 +99,9 @@
     }}
   />
   {#if loading}
-    <div class="absolute inset-x-0 top-full z-10 mt-1 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground">
+    <div
+      class="absolute inset-x-0 top-full z-10 mt-1 rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground"
+    >
       Searching…
     </div>
   {:else if results.length > 0}

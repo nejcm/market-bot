@@ -1,6 +1,10 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { RunWorkspaceAnalystEstimateDistribution, BindSection, RunWorkspaceSectionKey } from "../run-workspace-view";
+  import type {
+    RunWorkspaceAnalystEstimateDistribution,
+    BindSection,
+    RunWorkspaceSectionKey,
+  } from "../run-workspace-view";
 
   interface Props {
     readonly distributions: readonly RunWorkspaceAnalystEstimateDistribution[];
@@ -29,13 +33,15 @@
           {/if}
         </div>
         <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-          {#each [
-            ["Mean", distribution.mean],
-            ["Median", distribution.median],
-            ["High", distribution.high],
-            ["Low", distribution.low],
-            ["Count", distribution.count],
-          ] as metric}
+          {#each
+            [
+              ["Mean", distribution.mean],
+              ["Median", distribution.median],
+              ["High", distribution.high],
+              ["Low", distribution.low],
+              ["Count", distribution.count],
+            ] as metric
+          }
             <div class="rounded-md border border-border bg-secondary px-2.5 py-2">
               <div class="font-mono text-[12px] font-medium text-foreground">
                 {metric[1]}

@@ -133,18 +133,10 @@
       onclick={() => navigateAndClose("dashboard")}
     >
       <span class="flex items-center gap-2">
-        <img
-          src={logoUrl}
-          alt="Research Console logo"
-          class="size-5.5 shrink-0 rounded-[5px]"
-        />
-        <span class="text-sm font-semibold tracking-tight text-[#f2f3f4]"
-          >Research Console</span
-        >
+        <img src={logoUrl} alt="Research Console logo" class="size-5.5 shrink-0 rounded-[5px]" />
+        <span class="text-sm font-semibold tracking-tight text-[#f2f3f4]">Research Console</span>
       </span>
-      <span
-        class="mt-1.5 block font-mono text-[10px] tracking-wide text-[#6e757d]"
-      >
+      <span class="mt-1.5 block font-mono text-[10px] tracking-wide text-[#6e757d]">
         market-research bot · read-only · local
       </span>
     </button>
@@ -181,9 +173,7 @@
 
     <div class="px-4.5 pb-2">
       <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <span class="font-mono text-[10px] tracking-widest text-[#6e757d]"
-          >RUNS</span
-        >
+        <span class="font-mono text-[10px] tracking-widest text-[#6e757d]">RUNS</span>
         <span class="font-mono text-[10px] text-[#565d64]">j / k</span>
       </div>
       <Input
@@ -242,7 +232,11 @@
                   onclick={() => selectAndClose(run.runId)}
                 >
                   <Pin class="size-3 shrink-0 fill-current text-[#c9a24b]" />
-                  <span class="min-w-0 flex-1 truncate text-xs {isSelected ? 'text-white' : 'text-[#d6dadd]'}">
+                  <span
+                    class="min-w-0 flex-1 truncate text-xs {isSelected
+                      ? 'text-white'
+                      : 'text-[#d6dadd]'}"
+                  >
                     {runLabel(run)}
                   </span>
                   <span class="shrink-0 font-mono text-[10px] text-[#6e757d]">
@@ -332,7 +326,9 @@
                   {#if isFailedRun(row.run)}
                     <span
                       class="shrink-0 rounded border border-red-900/60 bg-red-950/40 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wide text-red-300"
-                    >failed</span>
+                    >
+                      failed
+                    </span>
                   {:else}
                     <span class="shrink-0 font-mono text-[10px] text-[#6e757d]">
                       {formatDateMinute(row.run.generatedAt)}
@@ -359,14 +355,16 @@
                   aria-expanded={row.expanded === true}
                   aria-label="{row.expanded === true ? 'Collapse' : 'Expand'} {String(
                     group.pastRuns.length,
-                  )} past {group.pastRuns.length === 1 ? "run" : "runs"} for {runLabel(row.run)}"
+                  )} past {group.pastRuns.length === 1 ? 'run' : 'runs'} for {runLabel(row.run)}"
                   onclick={() => onToggleGroup(group.key)}
                 >
                   <span
                     class="inline-block transition-transform {row.expanded === true
                       ? 'rotate-90'
                       : ''}"
-                  >❭</span>
+                  >
+                    ❭
+                  </span>
                   {group.pastRuns.length}
                 </button>
               {/if}

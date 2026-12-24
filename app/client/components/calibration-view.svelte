@@ -56,7 +56,6 @@
   function formatRate(value: number | undefined): string {
     return value === undefined ? "—" : `${(value * 100).toFixed(1)}%`;
   }
-
 </script>
 
 <div data-screen-label="Calibration">
@@ -98,7 +97,9 @@
     {/if}
 
     {#if paired === undefined}
-      <div class="mt-5 rounded-lg border border-border bg-card px-4.5 py-3 text-[12.5px] text-muted-foreground">
+      <div
+        class="mt-5 rounded-lg border border-border bg-card px-4.5 py-3 text-[12.5px] text-muted-foreground"
+      >
         Paired skill vs Forecast Baseline: not recorded in this summary.
       </div>
     {:else}
@@ -108,11 +109,13 @@
         >
           <span class="text-xs font-semibold">Paired skill vs Forecast Baseline</span>
           <span class="font-mono text-[10.5px] text-muted-foreground">
-            ΔBrier = baseline − model · excluded without a baseline: {paired.summary
-              .excludedNoEstimatorCount} no estimator, {paired.summary.excludedEstimatorFailedCount}
-            estimator unavailable{paired.summary.excludedLegacyRangeBaselineCount === undefined
+            ΔBrier = baseline − model · excluded without a baseline:
+            {paired.summary.excludedNoEstimatorCount} no estimator,
+            {paired.summary.excludedEstimatorFailedCount} estimator unavailable{paired.summary
+              .excludedLegacyRangeBaselineCount === undefined
               ? ""
-              : ` · ${String(paired.summary.excludedLegacyRangeBaselineCount)} range on superseded v1 baseline`}{paired.summary.nextReviewDate === undefined
+              : ` · ${String(paired.summary.excludedLegacyRangeBaselineCount)} range on superseded v1 baseline`}{paired
+              .summary.nextReviewDate === undefined
               ? ""
               : ` · next review ${paired.summary.nextReviewDate}`}
           </span>
@@ -157,7 +160,9 @@
             </table>
           </div>
         {/if}
-        <p class="border-t border-border px-4.5 py-2.5 text-[11.5px] leading-normal text-muted-foreground">
+        <p
+          class="border-t border-border px-4.5 py-2.5 text-[11.5px] leading-normal text-muted-foreground"
+        >
           {paired.policyNote}
         </p>
       </div>
@@ -179,9 +184,7 @@
         <div class="font-mono text-2xl font-medium text-foreground">
           {formatRate(headline.hitRate)}
         </div>
-        <div class="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
-          Hit rate
-        </div>
+        <div class="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">Hit rate</div>
         <div class="mt-1.5 text-xs text-[#5c6066]">
           {calibrationMetricNote(headline, headline.hitRate, "resolved outcomes graded as hits")}
         </div>

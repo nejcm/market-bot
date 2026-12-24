@@ -1,12 +1,7 @@
 <script lang="ts">
   import { ArrowDown, ArrowUp, Play, Plus, Trash2, X } from "@lucide/svelte";
   import { Input } from "$lib/components/ui/input";
-  import type {
-    ConsoleJob,
-    WatchlistDetail,
-    WatchlistItem,
-    WatchlistSummary,
-  } from "../../types";
+  import type { ConsoleJob, WatchlistDetail, WatchlistItem, WatchlistSummary } from "../../types";
   import { deepEquityJobForSymbol, formatAge, formatDate, formatDateMinute } from "../view-model";
   import { instrumentFreshness, type RunFreshness } from "../run-freshness";
   import TickerLogo from "./ticker-logo.svelte";
@@ -57,9 +52,7 @@
   let editingName = $state("");
 
   const selected = $derived(lists.find((list) => list.id === selectedId) ?? null);
-  const selectedDetail = $derived(
-    detail !== null && detail.id === selectedId ? detail : null,
-  );
+  const selectedDetail = $derived(detail !== null && detail.id === selectedId ? detail : null);
 
   function submitCreate(): void {
     const name = newName.trim();
@@ -107,7 +100,7 @@
   }
 
   function latestRunText(item: WatchlistItem): string {
-    const {row} = item;
+    const { row } = item;
     if (row.state === "never-run") {
       return "never run";
     }
@@ -118,7 +111,7 @@
   }
 
   function calibrationText(item: WatchlistItem): string {
-    const {row} = item;
+    const { row } = item;
     if (row.state !== "available" || row.latestCalibration === undefined) {
       return "—";
     }
@@ -126,7 +119,7 @@
   }
 
   function calibrationClass(item: WatchlistItem): string {
-    const {row} = item;
+    const { row } = item;
     if (row.state !== "available" || row.latestCalibration === undefined) {
       return "border-border bg-secondary text-[#5c6066]";
     }
@@ -322,7 +315,9 @@
           </button>
         {/if}
         <span class="font-mono text-[10.5px] text-muted-foreground">
-          {selectedDetail?.items.length ?? 0} item{(selectedDetail?.items.length ?? 0) === 1 ? "" : "s"}
+          {selectedDetail?.items.length ?? 0} item{(selectedDetail?.items.length ?? 0) === 1
+            ? ""
+            : "s"}
         </span>
       </div>
 
@@ -348,7 +343,10 @@
         </button>
       </form>
 
-      <div class="mt-3.5 overflow-x-auto rounded-lg border border-border bg-card" aria-live="polite">
+      <div
+        class="mt-3.5 overflow-x-auto rounded-lg border border-border bg-card"
+        aria-live="polite"
+      >
         <div class="min-w-240">
           <div
             class="grid grid-cols-[52px_150px_minmax(0,1fr)_92px_110px_130px_110px_40px] gap-3.5 border-b border-border bg-secondary px-4.5 py-2.5 font-mono text-[10px] tracking-[0.08em] text-muted-foreground"
@@ -443,7 +441,9 @@
                 <div>
                   {#if item.row.state === "available" && item.row.latestCalibration !== undefined}
                     <span
-                      class="rounded border px-1.75 py-0.5 font-mono text-[10px] {calibrationClass(item)}"
+                      class="rounded border px-1.75 py-0.5 font-mono text-[10px] {calibrationClass(
+                        item,
+                      )}"
                       title={calibrationText(item)}
                     >
                       {item.row.latestCalibration.outcome}

@@ -288,15 +288,13 @@ function registryProvenanceSources(
   if (resolvedSubject?.sources === undefined) {
     return [];
   }
-  return resolvedSubject.sources.map(
-    (srcEntry): Source => ({
-      id: srcEntry.sourceId,
-      title: srcEntry.title,
-      ...(srcEntry.url !== undefined ? { url: srcEntry.url } : {}),
-      fetchedAt,
-      kind: "reference",
-    }),
-  );
+  return resolvedSubject.sources.map((srcEntry): Source => ({
+    id: srcEntry.sourceId,
+    title: srcEntry.title,
+    ...(srcEntry.url !== undefined ? { url: srcEntry.url } : {}),
+    fetchedAt,
+    kind: "reference",
+  }));
 }
 
 function missingRegistryProvenanceFetchedAt(command: ResearchSubjectCommand): never {
@@ -423,17 +421,15 @@ export function buildSourceList(
           ),
         ]
           .filter((sourceId) => !existingSourceIds.has(sourceId))
-          .map(
-            (sourceId): Source => ({
-              id: sourceId,
-              title: `${command.symbol} structured financial filing evidence`,
-              fetchedAt: collectedSources.financialStatements!.analysisAsOf,
-              kind: "extended-evidence",
-              assetClass: "equity",
-              symbol: command.symbol,
-              provider: "sec-edgar",
-            }),
-          )
+          .map((sourceId): Source => ({
+            id: sourceId,
+            title: `${command.symbol} structured financial filing evidence`,
+            fetchedAt: collectedSources.financialStatements!.analysisAsOf,
+            kind: "extended-evidence",
+            assetClass: "equity",
+            symbol: command.symbol,
+            provider: "sec-edgar",
+          }))
       : [];
 
   return [

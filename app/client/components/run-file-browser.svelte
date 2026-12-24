@@ -11,7 +11,10 @@
   let { detail, selectedFile, fileContent, onLoadFile }: Props = $props();
 </script>
 
-<div class="mt-6 grid items-start gap-3.5 lg:grid-cols-[250px_minmax(0,1fr)]" data-section="fileBrowser">
+<div
+  class="mt-6 grid items-start gap-3.5 lg:grid-cols-[250px_minmax(0,1fr)]"
+  data-section="fileBrowser"
+>
   <div class="overflow-hidden rounded-lg border border-border bg-card">
     {#if detail.summary.availableFiles.length === 0}
       <div class="px-3.5 py-5 text-sm text-muted-foreground">No files on disk.</div>

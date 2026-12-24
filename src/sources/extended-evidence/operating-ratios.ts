@@ -313,8 +313,8 @@ const roicGate: Gate = (ctx, facts, keys) => {
 function roic(ctx: MetricContext): MetricOutcome {
   return joinedMetric(ROIC_FLOWS, roicGate, (_ctx, facts) => {
     const [operatingIncome] = facts;
-    const instants = INVESTED_CAPITAL.map(
-      (key) => instantAt(ctx, key, operatingIncome!.periodEnd)!,
+    const instants = INVESTED_CAPITAL.map((key) =>
+      instantAt(ctx, key, operatingIncome!.periodEnd)!,
     );
     const [equity, debt, cash] = instants;
     const shortTermInvestments = shortTermInvestmentsAt(ctx, cash!);

@@ -1,5 +1,9 @@
 <script lang="ts">
-  import type { RunWorkspaceFundamentalHistoryView, BindSection, RunWorkspaceSectionKey } from "../run-workspace-view";
+  import type {
+    RunWorkspaceFundamentalHistoryView,
+    BindSection,
+    RunWorkspaceSectionKey,
+  } from "../run-workspace-view";
   import SparklineBars from "./sparkline-bars.svelte";
 
   interface Props {
@@ -16,7 +20,7 @@
     <span class="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
       Fundamental history
     </span>
-    <span class="font-mono text-[10px] text-[#8a8f96]"> normalized SEC fiscal history </span>
+    <span class="font-mono text-[10px] text-[#8a8f96]">normalized SEC fiscal history</span>
   </div>
   <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
     {#each history.cards as card}

@@ -392,12 +392,10 @@ export function unprovenRestatementNotes(
         )
         .map((restatement) => [restatement.accessionNumber, restatement]),
     );
-    return [...byAccession.values()].map(
-      (restatement): FinancialStatementNote => ({
-        code: "unproven-restatement",
-        seriesKey: definition.key,
-        message: `SEC ${concept} in ${restatement.form} accession ${restatement.accessionNumber} (filed ${restatement.filedAt}, period ending ${restatement.periodEnd}) tags only ${restatement.spans.join(", ")}, none at its own period end; its values are not used as restatements and the earlier filed values stand. ${concept} for the period ending ${restatement.periodEnd} is not tagged.`,
-      }),
-    );
+    return [...byAccession.values()].map((restatement): FinancialStatementNote => ({
+      code: "unproven-restatement",
+      seriesKey: definition.key,
+      message: `SEC ${concept} in ${restatement.form} accession ${restatement.accessionNumber} (filed ${restatement.filedAt}, period ending ${restatement.periodEnd}) tags only ${restatement.spans.join(", ")}, none at its own period end; its values are not used as restatements and the earlier filed values stand. ${concept} for the period ending ${restatement.periodEnd} is not tagged.`,
+    }));
   });
 }

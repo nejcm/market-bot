@@ -996,30 +996,28 @@ test("change metrics render signed under their label, which names the comparison
       [48.523_248_504_039_67, "revenueDeltaPercent", "Revenue YoY"],
       [-43.4, "netIncomeDeltaPercent", "Net income YoY"],
       [5, "unlabeledDeltaPercent", " "],
-    ].map(
-      ([value, id, label]): MetricDefinition => ({
-        id: String(id),
-        label: String(label),
-        unit: "whole-percent",
-        basis: "YoY",
-        change: { over: "YoY" },
-        compute: () => ({
-          status: "value",
-          value: Number(value),
-          periodEnd: "2026-07-03",
-          periodMonths: 6,
-          inputs: [
-            {
-              label: "revenue",
-              value: 1,
-              artifact: "statements",
-              unit: "USD",
-              sourceIds: ["metric-source"],
-            },
-          ],
-        }),
+    ].map(([value, id, label]): MetricDefinition => ({
+      id: String(id),
+      label: String(label),
+      unit: "whole-percent",
+      basis: "YoY",
+      change: { over: "YoY" },
+      compute: () => ({
+        status: "value",
+        value: Number(value),
+        periodEnd: "2026-07-03",
+        periodMonths: 6,
+        inputs: [
+          {
+            label: "revenue",
+            value: 1,
+            artifact: "statements",
+            unit: "USD",
+            sourceIds: ["metric-source"],
+          },
+        ],
       }),
-    ),
+    })),
     { symbol: "HLIT" },
   );
   const report = assembleResearchReport(

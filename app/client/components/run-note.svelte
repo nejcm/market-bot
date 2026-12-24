@@ -67,12 +67,24 @@
 
   const label = $derived(kind === "instrument" ? "Instrument note" : "Run note");
   const noteState = $derived(noteIndicator(notice, body, savedBody));
-  const STATE_LABELS = { error: " (error)", unsaved: " (unsaved draft)", saved: " (saved)", empty: "" };
-  const DOT_CLASSES = { error: "bg-destructive", unsaved: "bg-[#c9a24b]", saved: "bg-primary", empty: "" };
+  const STATE_LABELS = {
+    error: " (error)",
+    unsaved: " (unsaved draft)",
+    saved: " (saved)",
+    empty: "",
+  };
+  const DOT_CLASSES = {
+    error: "bg-destructive",
+    unsaved: "bg-[#c9a24b]",
+    saved: "bg-primary",
+    empty: "",
+  };
 
   onMount(() => {
     void load();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   });
 </script>
 
@@ -93,7 +105,11 @@
       Note
     {/if}
     {#if noteState !== "empty" && (size !== "header" || noteState !== "saved")}
-      <span class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-background {DOT_CLASSES[noteState]}"></span>
+      <span
+        class="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-background {DOT_CLASSES[
+          noteState
+        ]}"
+      ></span>
     {/if}
   </Popover.Trigger>
   <Popover.Portal>
@@ -108,10 +124,13 @@
       }}
       class="z-50 w-[min(24rem,calc(100vw-2rem))] rounded-md border border-border bg-popover p-3 text-popover-foreground shadow-md"
     >
-      <div class="font-mono text-[10px] tracking-widest text-muted-foreground">{label.toUpperCase()}</div>
+      <div class="font-mono text-[10px] tracking-widest text-muted-foreground">
+        {label.toUpperCase()}
+      </div>
       <p class="mt-1.5 text-xs text-muted-foreground">
-        Plain text, saved only in this Console. Excluded from Run Chat, prompts, exports and history search.
-        Saving empty text deletes the note. Closing keeps a draft; save before leaving this page.
+        Plain text, saved only in this Console. Excluded from Run Chat, prompts, exports and history
+        search. Saving empty text deletes the note. Closing keeps a draft; save before leaving this
+        page.
       </p>
       {#if loading}
         <p class="mt-2 text-xs" role="status">Loading note...</p>
@@ -122,7 +141,9 @@
           bind:value={body}
           maxlength={RUN_NOTE_MAX_LENGTH}
           disabled={saving}
-          oninput={() => { status = ""; }}
+          oninput={() => {
+            status = "";
+          }}
         ></textarea>
         <div class="mt-2 flex items-center gap-3">
           <Button size="sm" disabled={saving || body === savedBody} onclick={() => void save()}>

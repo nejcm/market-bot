@@ -115,10 +115,15 @@
               class="grid w-full grid-cols-[minmax(0,1.3fr)_84px_112px_118px_118px] items-center gap-3 border-b border-[#f0ede7] px-4 py-2.75 text-left transition last:border-b-0 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               type="button"
               onclick={() => onOpenRun(card.runId)}
-        >
+            >
               <span class="min-w-0">
                 <span class="block truncate text-[12.5px] font-semibold text-foreground">
-                  {#if pinnedRunIds.has(card.runId)}<Pin class="mr-1 inline size-3 fill-current align-[-1px] text-[#c9a24b]" aria-label="Pinned" />{/if}{card.label}
+                  {#if pinnedRunIds.has(card.runId)}
+                    <Pin
+                      class="mr-1 inline size-3 fill-current align-[-1px] text-[#c9a24b]"
+                      aria-label="Pinned"
+                    />
+                  {/if}{card.label}
                 </span>
                 <span class="mt-0.5 block font-mono text-[10px] text-[#a8acb1]">
                   {card.generatedAt}
@@ -129,12 +134,13 @@
               >
                 {card.forecasts}
               </span>
-              <span class="truncate font-mono text-[10.5px] text-[#5c6066]"
-                >{card.shortfall}</span
+              <span class="truncate font-mono text-[10.5px] text-[#5c6066]">{card.shortfall}</span>
+              <span
+                class="truncate font-mono text-[10.5px] text-[#5c6066]"
+                title={card.calibration}
               >
-              <span class="truncate font-mono text-[10.5px] text-[#5c6066]" title={card.calibration}
-                >{card.calibration}</span
-              >
+                {card.calibration}
+              </span>
               <span
                 class="truncate font-mono text-[10.5px] text-[#5c6066]"
                 title={card.snapshotFreshness}
@@ -175,7 +181,12 @@
               type="button"
               onclick={() => onOpenRun(run.runId)}
             >
-              {#if pinnedRunIds.has(run.runId)}<Pin class="mr-1 inline size-3 fill-current align-[-1px] text-[#c9a24b]" aria-label="Pinned" />{/if}{runLabel(run)}
+              {#if pinnedRunIds.has(run.runId)}
+                <Pin
+                  class="mr-1 inline size-3 fill-current align-[-1px] text-[#c9a24b]"
+                  aria-label="Pinned"
+                />
+              {/if}{runLabel(run)}
             </button>
             <span class="shrink-0 font-mono text-[10px] text-muted-foreground">
               {formatDateMinute(run.generatedAt)}

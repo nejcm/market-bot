@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { ArrowDown, ArrowUp, Play, Plus, Trash2, X } from "@lucide/svelte";
+  import ArrowDown from "@lucide/svelte/icons/arrow-down";
+  import ArrowUp from "@lucide/svelte/icons/arrow-up";
+  import Play from "@lucide/svelte/icons/play";
+  import Plus from "@lucide/svelte/icons/plus";
+  import Trash2 from "@lucide/svelte/icons/trash-2";
+  import X from "@lucide/svelte/icons/x";
   import { Input } from "$lib/components/ui/input";
   import type { ConsoleJob, WatchlistDetail, WatchlistItem, WatchlistSummary } from "../../types";
   import { deepEquityJobForSymbol, formatAge, formatDate, formatDateMinute } from "../view-model";

@@ -49,7 +49,6 @@ interface YahooChartQuote {
   readonly result: Record<string, unknown>;
 }
 
-// Unwrap chart.result[0].timestamp + indicators.quote[0] from a Yahoo chart payload.
 function readYahooChartQuote(payload: unknown): YahooChartQuote | undefined {
   if (!isRecord(payload) || !isRecord(payload.chart)) {
     return undefined;
@@ -369,9 +368,6 @@ interface YahooChartOhlcvParseResult {
   }[];
 }
 
-// Parse full OHLCV daily bars from a Yahoo chart API payload.
-// Filters to bars with date <= analysisDate when provided.
-// Returns bars sorted oldest -> newest.
 export function parseYahooChartOhlcv(
   payload: unknown,
   analysisDate?: string,

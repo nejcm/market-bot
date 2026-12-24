@@ -34,7 +34,7 @@ const SUPPRESSION_REASONS = new Set<ReverseDcfSuppressionReason>([
   "enterprise-value-not-positive",
   "input-date-unavailable",
   "input-currency-unavailable",
-  // NOTE — ponytail: input-currency-mismatch needs no version-compatibility entry while it is
+  // Shortcut: input-currency-mismatch needs no version-compatibility entry while it is
   // Still a live emitted reason. Add one when FX conversion is extended here and it is retired.
   "input-currency-mismatch",
 ]);
@@ -516,7 +516,7 @@ export function readReverseDcfArtifact(
     ) {
       return undefined;
     }
-    // NOTE — ponytail: Re-read tolerance trusts within-grid claims in local run data; only provenance could distinguish forged truncation from a genuine partial read.
+    // Shortcut: Re-read tolerance trusts within-grid claims in local run data; only provenance could distinguish forged truncation from a genuine partial read.
     const retainedRowDrops = REVERSE_DCF_DISCOUNT_RATES_PCT.length - rows.length;
     const retainedCellDrops =
       rows.length * REVERSE_DCF_TERMINAL_GROWTH_RATES_PCT.length -

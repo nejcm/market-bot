@@ -1042,7 +1042,6 @@ export function businessFrameworkMetricSectionId(name: BusinessFrameworkSectionN
   return `business-framework-${name.toLowerCase()}`;
 }
 
-// Framework metrics as one Metric Section per framework section; postures read their values.
 export function businessFrameworkMetrics(
   ctx: MetricContext,
   lensMetrics: readonly MetricResult[] = [],

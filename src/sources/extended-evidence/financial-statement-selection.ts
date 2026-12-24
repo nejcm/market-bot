@@ -70,7 +70,7 @@ export function financialStatementAnnualizationFactor(period: {
 
 // Same-end periods share one identity only when their spans differ by filing drift
 // (one-day boundaries, 52/53-week years), never when the spans are genuinely different.
-// Ponytail: off-canonical spans (a ~350-day stub) never bucket, so one-day drift there
+// Shortcut: off-canonical spans (a ~350-day stub) never bucket, so one-day drift there
 // Still yields two periods. Needs pairwise clustering to fix, and false merges across
 // Concepts are worse than a missed dedup; revisit if real filings show the stub case.
 export function financialStatementPeriodKey(

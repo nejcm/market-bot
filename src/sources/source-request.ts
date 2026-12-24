@@ -52,8 +52,7 @@ const DEFAULT_MAX_SOURCE_RESPONSE_BYTES = 5_000_000;
 // Can hold (chunk copy + decode), since `collectSecFilingEvidence` fans out 10-K/10-Q/8-K/6-K
 // Fetches concurrently with no shared memory budget across them. Section-selective retrieval (a
 // Smaller per-request fix) is not available: SEC serves one monolithic primary document with no
-// Per-section endpoint, and a byte Range has no relation to section boundaries (see the A2
-// Remediation plan).
+// Per-section endpoint, and a byte Range has no relation to section boundaries.
 export const SEC_FILING_TEXT_MAX_RESPONSE_BYTES = 16_000_000;
 const hostStates = new Map<string, HostState>();
 

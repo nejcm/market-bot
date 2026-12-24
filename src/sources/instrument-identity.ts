@@ -18,11 +18,7 @@ export interface InstrumentIdentityResult {
   readonly gap?: SourceGap;
 }
 
-// Derive canonical InstrumentIdentity from an already-collected ticker
-// MarketSnapshot. Returns the snapshot's identity when present; no extra fetch.
-// When no identity is derivable, a no-cap gap discloses that the run lacks
-// Its do-not-substitute identity guard; the missing quote itself already
-// Produces its own core gap.
+// Why: without an identity the run lacks its do-not-substitute guard; a missing quote has its own gap.
 export function deriveCanonicalInstrumentIdentity(
   marketSnapshots: readonly MarketSnapshot[],
   symbol: string,

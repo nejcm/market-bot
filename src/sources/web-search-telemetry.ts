@@ -1,6 +1,5 @@
 import type { WebGatherLoopAudit } from "../domain/gather-audit";
 
-// Per-tool provider counts for one run's Web Gather execution.
 export interface WebGatherProviderCounts {
   readonly requestCount: number;
   // Requests where Exa was unusable and the Firecrawl fallback path was entered — a hard failure,

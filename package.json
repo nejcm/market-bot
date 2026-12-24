@@ -25,13 +25,13 @@
     "app:dev": "bun run app/dev.ts",
     "app:build": "vite build --config app/vite.config.ts",
     "app:check": "svelte-check --tsconfig ./app/tsconfig.json --config ./app/svelte.config.js --fail-on-warnings",
-    "test": "bun test",
+    "test": "bun test --parallel=8",
     "sweep:sec": "bun run scripts/sec-cache-sweep.ts",
     "sweep:packets": "bun run scripts/sec-packet-diff.ts",
     "sweep:report": "bun run scripts/report-sweep.ts",
     "test:coverage": "bun run scripts/check-coverage.ts",
     "typecheck": "bun check --no-script --runExternalCode && bun run app:check",
-    "lint": "oxlint",
+    "lint": "oxlint --quiet",
     "lint:ts": "bun run typecheck",
     "lint:fix": "oxlint --fix",
     "lint:staged": "oxlint --fix",
@@ -40,7 +40,7 @@
     "commitlint": "bun run scripts/commit-msg.ts",
     "knip": "knip",
     "audit": "bun audit --audit-level=high",
-    "check": "bun run fmt && bun run lint && bun run fmt:check && bun run typecheck && bun run knip && bun run app:build && bun run test:coverage"
+    "check": "bun run fmt && bun run lint && bun run --parallel fmt:check typecheck knip app:build && bun run test:coverage"
   },
   "devDependencies": {
     "@ai-sdk/svelte": "4.0.208",

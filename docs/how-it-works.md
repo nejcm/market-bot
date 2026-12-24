@@ -115,7 +115,7 @@ Provider-health v2 expects coverage for short- and medium-horizon equity/crypto 
 ```sh
 bun install
 bunx lefthook install
-bun test
+bun run test
 bun run typecheck
 bun run lint
 bun run fmt

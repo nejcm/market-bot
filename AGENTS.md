@@ -1,6 +1,6 @@
 # market-bot
 
-Bun + TypeScript research CLI; the Svelte console lives in `app/`. Verify with `bun run check` (foreground, 600000 ms timeout).
+Bun + TypeScript research CLI; the Svelte console lives in `app/`. Verify with `bun run check` (foreground, 600000 ms timeout). For the full suite alone use `bun run test`, which runs files in parallel; plain `bun test` takes about three times as long.
 
 Read first: [CONTEXT.md](./CONTEXT.md) (glossary), [ADR index](./docs/adr/README.md), [testing](./docs/testing.md) (and [fixing a wrong value](./docs/testing.md#fixing-a-wrong-value)), [financial data rules](./docs/financial-data.md), and for new fields the [producer-to-consumer contract](./docs/architecture.md#producer-to-consumer-contract).
 

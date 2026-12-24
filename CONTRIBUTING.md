@@ -17,19 +17,19 @@ The Bun version is the `packageManager` field in `package.json`; CI reads it fro
 
 ## Development scripts
 
-| Script              | What it does                                                                    |
-| ------------------- | ------------------------------------------------------------------------------- |
-| `bun test`          | Run all tests                                                                   |
-| `bun run typecheck` | TypeScript type-check (no emit)                                                 |
-| `bun run lint`      | Lint with oxlint (errors only block), including the ban on new comments         |
-| `bun run lint:fix`  | Lint and auto-fix                                                               |
-| `bun run fmt`       | Format with oxfmt                                                               |
-| `bun run fmt:check` | Check formatting without writing                                                |
-| `bun run knip`      | Find unused exports and dependencies                                            |
-| `bun run audit`     | Check for high-severity vulnerabilities                                         |
-| `bun run check`     | Run fmt, lint, fmt:check, typecheck, knip, app:build and test:coverage in order |
-| `bun run app`       | Build and serve the Research Console                                            |
-| `bun run app:dev`   | Start the console API and Vite dev server                                       |
+| Script              | What it does                                                             |
+| ------------------- | ------------------------------------------------------------------------ |
+| `bun run test`      | Run all tests on 8 workers; use `bun test <file>` for one file           |
+| `bun run typecheck` | TypeScript type-check (no emit)                                          |
+| `bun run lint`      | Lint with oxlint, errors only; `bunx oxlint` also lists the warnings     |
+| `bun run lint:fix`  | Lint and auto-fix                                                        |
+| `bun run fmt`       | Format with oxfmt                                                        |
+| `bun run fmt:check` | Check formatting without writing                                         |
+| `bun run knip`      | Find unused exports and dependencies                                     |
+| `bun run audit`     | Check for high-severity vulnerabilities                                  |
+| `bun run check`     | Run fmt, lint, then the other static checks together, then test:coverage |
+| `bun run app`       | Build and serve the Research Console                                     |
+| `bun run app:dev`   | Start the console API and Vite dev server                                |
 
 ## Git hooks (via lefthook)
 

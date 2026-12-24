@@ -5,14 +5,14 @@ This project uses Bun test, oxfmt, oxlint, and TypeScript.
 ## Common commands
 
 ```sh
-bun test                 # run all tests
+bun run test             # run all tests on 8 workers
 bun test tests/report.test.ts
 bun run typecheck
 bun run app:check
 bun run app:build
 bun run lint
 bun run fmt:check
-bun run check            # fmt + lint + fmt:check + typecheck + knip + app:build + test:coverage
+bun run check            # fmt, lint, then fmt:check + typecheck + knip + app:build together, then test:coverage
 ```
 
 CI splits the suite into three shards, balanced by the per-file durations in `tests/timings.json`. A stale

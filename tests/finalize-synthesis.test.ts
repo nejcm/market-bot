@@ -448,7 +448,7 @@ describe("createPeerMedianAudit", () => {
         throw new ModelReplayError("peer-median-audit|quick", "LLM cassette miss");
       }),
     );
-    expect(run).rejects.toThrow("LLM cassette miss");
+    await expect(run).rejects.toThrow("LLM cassette miss");
   });
 
   test("ignores an unknown label and falls back to the regex for that clause", async () => {

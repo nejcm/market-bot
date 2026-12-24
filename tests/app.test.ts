@@ -462,7 +462,7 @@ describe("runCli", () => {
     process.env.MARKET_BOT_DATA_DIR = dataDir;
     const calls: string[] = [];
 
-    expect(
+    await expect(
       runCli(["daily", "--asset", "equity"], {
         createProvider: () => ({
           name: "test" as const,

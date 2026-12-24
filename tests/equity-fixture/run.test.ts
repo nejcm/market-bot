@@ -34,6 +34,7 @@ import { violatesResearchOnly } from "../../src/domain/research-language";
 import { validateResearchReport } from "../../src/report/schema";
 import { deriveFundamentalHistoryFromFinancialStatements } from "../../src/sources/extended-evidence/fundamental-history-canonical";
 import { deriveFinancialStatements } from "../../src/sources/extended-evidence/financial-statements";
+import { secIssuerRegistration } from "../../src/sources/extended-evidence/industry-classification";
 import { addFinancialLensEvidence } from "../../src/sources/extended-evidence/financial-lens";
 import { withCanonicalFinancialLensInputs } from "../../src/sources/extended-evidence/financial-lens-canonical";
 import { RUN_ARTIFACT_FILES } from "../../src/run-artifact-layout";
@@ -922,7 +923,10 @@ describe("static equity run fixtures", () => {
           const fundamentalHistory = result.deepEquityEvidenceBundle?.derived.fundamentalHistory;
           if (fundamentalHistory !== undefined) {
             expect(fundamentalHistory).toEqual(
-              deriveFundamentalHistoryFromFinancialStatements(financialStatements),
+              deriveFundamentalHistoryFromFinancialStatements(
+                financialStatements,
+                secIssuerRegistration(result.collectedSources.extendedEvidence)?.sic,
+              ),
             );
           }
           const command = fixtureCommand(fixture.meta);

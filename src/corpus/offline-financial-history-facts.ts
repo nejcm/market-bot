@@ -14,8 +14,6 @@ import { fiscalYearFromPeriodEnd } from "../sources/extended-evidence/financial-
 import type { FundamentalHistoryPoint } from "../sources/extended-evidence/fundamental-history";
 import type { OfflineCorpusExecution } from "./offline-financial-statements-corpus";
 
-// Shared fact-lookup primitives for the offline history roster/alias oracles: concept-unit lookups, canonical (financial-statements) eligible-point derivation, and the selection-policy replicas (expectedSelectedConcept, canonicalUnion) both oracles depend on.
-
 export type HistorySeries =
   OfflineCorpusExecution["projection"]["canonical"]["fundamentalHistory"][string];
 

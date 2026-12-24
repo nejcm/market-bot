@@ -7,7 +7,6 @@ interface JudgeIdentity {
   readonly model: string;
 }
 
-// One judged sample's measured spend: items before cancellation, items actually judged, judge calls and tokens.
 export interface JudgeTelemetrySample extends JudgeIdentity {
   readonly capture: string;
   readonly arm: string;

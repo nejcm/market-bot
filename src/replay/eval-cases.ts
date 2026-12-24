@@ -495,7 +495,6 @@ function evalUnits(report: ResearchReport): readonly {
   ];
 }
 
-// Deterministic defect counts for one report produced from a saved Final-Synthesis Input.
 export function scoreReportDefects(input: {
   readonly report: ResearchReport;
   readonly knownSourceIds: readonly string[];

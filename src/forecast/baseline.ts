@@ -167,7 +167,6 @@ function computed(probability: number, infoCutoff: string): ForecastBaselineResu
 
 const ESTIMATED_KINDS: ReadonlySet<string> = new Set(["range", "direction", "relative"]);
 
-// The expression kinds forecastBaseline estimates; it returns "unsupported" for every other kind.
 export function hasForecastBaselineEstimator(kind: string): boolean {
   return ESTIMATED_KINDS.has(kind);
 }

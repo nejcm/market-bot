@@ -15,7 +15,6 @@ function resolveLevel(env: string | undefined, isTty: boolean): ProgressLevel {
 let level = resolveLevel(process.env.MARKET_BOT_PROGRESS, process.stderr.isTTY === true);
 let startedAtMs = Date.now();
 
-// Test seam: re-resolve the level and reset the elapsed clock.
 export function configureProgress(options: {
   readonly env?: string | undefined;
   readonly isTty?: boolean;

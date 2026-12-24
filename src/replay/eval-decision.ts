@@ -110,7 +110,6 @@ export function stageDeletionStatistics(input: {
   readonly conveyance?: Readonly<
     Record<string, { readonly control: readonly boolean[]; readonly ablation: readonly boolean[] }>
   >;
-  // Pooled per arm over every sample's judged contradiction units.
   readonly insufficientEvidence: { readonly control: JudgedCount; readonly ablation: JudgedCount };
 }): {
   readonly arm: string;
@@ -254,7 +253,6 @@ async function pairedSample(dir: string, label: string): Promise<PairedSample> {
   };
 }
 
-// Reads saved --ablate labels (one capture each) into the pre-registered rule's input.
 export async function readStageDeletionInput(
   root: string,
   labels: readonly string[],

@@ -131,13 +131,10 @@ export type CliCommand =
   | HistoryThesisDeltaCommand
   | TickerCheckCommand;
 
-// Narrows a command to a single-instrument (equity / crypto) run, exposing `symbol`.
 export function isInstrumentCommand(command: ResearchCommand): command is InstrumentCommand {
   return isInstrumentJobType(command.jobType);
 }
 
-// Narrows any CLI command to a synthesis-report research run (every research
-// Job type except alpha-search, which produces a screening candidate list).
 export function isResearchCommand(command: CliCommand): command is ResearchCommand {
   return runTypeProducesSynthesisReport(command.jobType);
 }
@@ -264,7 +261,6 @@ export function commandLabel(command: CliCommand): string {
   throw new Error(`Unsupported command label for job type ${command.jobType}`);
 }
 
-// Always-printed run banner, independent of the progress level.
 export function commandBanner(command: CliCommand): string {
   if (command.jobType === "forecast-grid") {
     return command.yes

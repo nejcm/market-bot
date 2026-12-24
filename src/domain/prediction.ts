@@ -38,7 +38,6 @@ export function isPredictionOrigin(value: unknown): value is PredictionOrigin {
   return PREDICTION_ORIGINS.includes(value as PredictionOrigin);
 }
 
-/** Maximum distance from the applicable reference treated as near-base-rate telemetry. */
 export const NEAR_BASE_RATE_BAND = 0.1;
 
 export interface Prediction {

@@ -13,8 +13,6 @@ import {
 } from "./offline-financial-history-facts";
 import type { OfflineCorpusExecution } from "./offline-financial-statements-corpus";
 
-// Roster verification: whether the emitted annual history for each raw/derived series exactly matches (or admissibly cap-displaces) what the selection policy in offline-financial-history-facts.ts would have produced from the raw source facts.
-
 export {
   detectEligibleRevenueAliasAlternatives,
   detectInterchangeableAliasCandidates,

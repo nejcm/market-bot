@@ -282,4 +282,4 @@ Contributions and feedback are welcome. Please see [CONTRIBUTING.md](./CONTRIBUT
 
 ## License
 
-[MIT](./LICENSE) © Nejc
+[MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE) © Nejc Mursic

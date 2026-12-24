@@ -1,7 +1,7 @@
 import { deriveFundamentalHistoryFromFinancialStatements } from "../src/sources/extended-evidence/fundamental-history-canonical";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import { readRunDetail } from "../app/artifacts";
 import type { FailedRunArtifactFailure, RunDetail } from "../app/types";
@@ -44,40 +44,7 @@ import {
   reverseDcfWorkbench,
   valuationWorkbench,
 } from "./support/fixtures";
-
-async function renderRunWorkspaceComponent(
-  detail: RunDetail,
-  reportDetail: "simple" | "advanced" = "simple",
-  activeTab = "report",
-  showSources = false,
-  runs: readonly RunSummary[] = [],
-): Promise<string> {
-  const subprocess = Bun.spawn(
-    [
-      process.execPath,
-      "run",
-      resolve(import.meta.dir, "support/render-run-workspace.ts"),
-      reportDetail,
-      activeTab,
-      showSources ? "sources" : "",
-      JSON.stringify(runs),
-    ],
-    {
-      stdin: new Blob([JSON.stringify(detail)]),
-      stdout: "pipe",
-      stderr: "pipe",
-    },
-  );
-  const [body, error, exitCode] = await Promise.all([
-    new Response(subprocess.stdout).text(),
-    new Response(subprocess.stderr).text(),
-    subprocess.exited,
-  ]);
-  if (exitCode !== 0) {
-    throw new Error(error);
-  }
-  return body;
-}
+import { renderRunWorkspaceComponent } from "./support/render-svelte";
 
 function financialTrendReport(sourceId: string): ResearchReport {
   return {

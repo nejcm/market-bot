@@ -1,6 +1,6 @@
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import {
   buildRunWorkspaceView,
@@ -26,6 +26,7 @@ import type {
 import type { ValuationWorkbenchArtifact } from "../src/sources/extended-evidence/valuation-workbench-contract";
 import { violatesResearchOnly } from "../src/domain/research-language";
 import { loadRunArtifact } from "../src/run-artifacts";
+import { renderRunWorkspaceComponent } from "./support/render-svelte";
 import { replayedRunOutput } from "./support/run-fixtures/artifacts";
 
 const REPLAY_FIXTURES = [
@@ -138,34 +139,6 @@ function replayedRunDetail(replayed: ReplayedReport): ReplayedRunDetail {
       : { peerImpliedRange: peerImpliedRange as PeerImpliedRange }),
     ...(valuationWorkbench === undefined ? {} : { valuationWorkbench }),
   };
-}
-
-async function renderRunWorkspaceComponent(
-  detail: RunDetail,
-  reportDetail: "simple" | "advanced" = "simple",
-): Promise<string> {
-  const subprocess = Bun.spawn(
-    [
-      process.execPath,
-      "run",
-      resolve(import.meta.dir, "support/render-run-workspace.ts"),
-      reportDetail,
-    ],
-    {
-      stdin: new Blob([JSON.stringify(detail)]),
-      stdout: "pipe",
-      stderr: "pipe",
-    },
-  );
-  const [body, error, exitCode] = await Promise.all([
-    new Response(subprocess.stdout).text(),
-    new Response(subprocess.stderr).text(),
-    subprocess.exited,
-  ]);
-  if (exitCode !== 0) {
-    throw new Error(error);
-  }
-  return body;
 }
 
 function renderedText(html: string): string {

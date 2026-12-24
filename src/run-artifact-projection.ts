@@ -242,9 +242,7 @@ export function runSearchResultFromIndexRow(
   };
 }
 
-// Report-derived read projections (scenarios, predictions, sources, data-gap helpers)
-// Share this module per ADR 0002; app/report-artifact-view.ts re-exports them and keeps
-// Only score/analytics-derived views. See docs/architecture.md for the boundary rationale.
+// Why: app/report-artifact-view.ts re-exports these and keeps only score and analytics views (ADR 0002).
 
 export interface ScenarioView {
   readonly name: string;

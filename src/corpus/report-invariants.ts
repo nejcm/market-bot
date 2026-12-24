@@ -121,7 +121,7 @@ function issuerKey(input: ReportMetricInput): string {
   ]);
 }
 
-// Class checks over one report's Metric Sections; each names a defect class from .plans/issues.md.
+// Class checks over one report's Metric Sections.
 export function reportInvariantViolations(
   sections: MetricSections,
   quoteSnapshots: QuoteSnapshots = [],

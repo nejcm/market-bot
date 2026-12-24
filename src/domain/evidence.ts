@@ -17,11 +17,7 @@ export interface EvidenceQualityCheck {
 
 export interface EvidenceQualityAssessment {
   readonly version: 1;
-  // Rubric v2 (2026-07-19): a present-but-unsupportable material target
-  // Valuation lane fails its check, capping Evidence Quality at medium.
-  // Rubric v3 (2026-08-26): failed supplemental checks become advisory reasons.
-  // They do not change the label. Rubrics v1 and v2 stay assignable.
-  // Persisted assessments graded under the old rubrics continue to parse.
+  // Why: v1 and v2 stay assignable so assessments persisted under them still parse.
   readonly rubricVersion: 1 | 2 | 3;
   readonly label: EvidenceQuality;
   readonly checks: readonly EvidenceQualityCheck[];

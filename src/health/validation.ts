@@ -197,11 +197,7 @@ function classifyRoute(
       reason: "FRED macro coverage is baseline-required.",
     };
   }
-  /*
-   * The fetchFailed counter records cause-less HTTP failures too, which routeHasCause cannot see.
-   * CoinGecko below has always checked its counter; Yahoo did not, so a cause-less transport
-   * failure on the primary equity source reached the generic fallback instead of this rule.
-   */
+  // Why: fetchFailed also counts HTTP failures without a cause, which routeHasCause cannot see.
   if (
     provider === "yahoo" &&
     (route.yahooAuth > 0 || route.fetchFailed > 0 || routeHasCause(route, "fetch-failed"))

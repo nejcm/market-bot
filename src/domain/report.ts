@@ -111,10 +111,7 @@ export interface EquityAnalysisCompleteness {
   };
 }
 
-// Report Integrity grades the deterministic post-synthesis pruning outcome;
-// Research Quality is the worse of Evidence Quality and Report Integrity.
-// Both are optional at tolerant read boundaries (historical reports predate
-// Them) and stamped on every new report write.
+// Why: optional because historical reports predate them.
 export type ReportIntegrity = "high" | "medium" | "low";
 
 export function isReportIntegrity(value: unknown): value is ReportIntegrity {

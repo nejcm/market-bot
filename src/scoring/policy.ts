@@ -2,25 +2,7 @@ import type { AssetClass } from "../domain/job-type";
 import type { Prediction } from "../domain/prediction";
 import { resolutionDate } from "./exchange-calendar";
 
-// Scoring Policy registry (ADR 0003). A Prediction's persisted
-// `scoringPolicyVersion` — not a global constant — selects how its horizon
-// Count maps onto a clock. Historical forecasts without a version resolve
-// Permanently under policy v2; scoring passes never rewrite resolved scores (see scoring/repair).
-//
-// Policy v2 (legacy): every report-anchored forecast counts exchange trading
-// Days, including crypto closes and macro/IV point observations.
-//
-// Policy v3 clocks:
-// - Equity close forecasts: the Nth provider-observed session after the
-//   Anchor (the exchange calendar may schedule retries but is not
-//   Authoritative for outcomes).
-// - Crypto close forecasts: the target UTC calendar date, attempted only once
-//   That date has fully elapsed so a partial-day price is never graded.
-// - Macro and IV forecasts: calendar days, resolving on the first published
-//   Observation on or after the target date (weekends and provider holidays
-//   Publish nothing on the target itself).
-// - Earnings forecasts: provider-observed equity sessions anchored to the
-//   Declared earnings event.
+// Why: the persisted scoringPolicyVersion picks the clock, and unversioned forecasts stay on v2 (ADR 0003).
 
 export type ScoringPolicyVersion = 2 | 3;
 

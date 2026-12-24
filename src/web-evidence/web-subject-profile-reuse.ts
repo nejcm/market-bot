@@ -56,14 +56,7 @@ interface PriorWebEvidenceUtilization {
 }
 
 export function latestSecFilingDate(evidence: ExtendedEvidence | undefined): string | undefined {
-  // Reuse has two currentSecFilingDate gates: it must exist, and older profiles are refused.
-  // Annual 20-F/40-F filings give FPIs a stable year-round basis.
-  // Omit 6-K because its frequent, heterogeneous contents include earnings and press releases.
-  // AGM notices are also common, so 6-K would constantly invalidate fallback profiles.
-  // A material 6-K may therefore postdate a reusable profile.
-  // The existing freshness gap records that accepted risk.
-  // Financial Statements accepts 40-F as an annual report and derives financial facts from it.
-  // Canonicalization maps 40-F/A to 40-F while preserving its amendment marker.
+  // Why: 6-Ks are omitted because they would constantly invalidate profiles (ADR 0004).
   const filingDates = (evidence?.items ?? [])
     .filter((item) => {
       const rawForm = item.metrics?.form;

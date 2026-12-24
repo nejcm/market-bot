@@ -20,7 +20,6 @@ export function isReplayCapturePath(path: string): boolean {
 // Values use forward slashes; node:path join accepts them on Windows too,
 // And the run-artifact index stores paths with forward slashes.
 export const RUN_ARTIFACT_FILES = {
-  // Top-level sidecars (run-dir relative)
   report: "report.json",
   reportMarkdown: "report.md",
   trace: "trace.json",
@@ -34,7 +33,6 @@ export const RUN_ARTIFACT_FILES = {
   alphaValidation: "alpha-validation.json",
   leadExport: "lead-export.json",
   rawSnapshots: `${RAW_DIR}/snapshots.json`,
-  // Normalized/ sidecars carry their prefix in the value
   evidenceBundle: `${NORMALIZED_DIR}/evidence-bundle.json`,
   marketSnapshots: `${NORMALIZED_DIR}/market-snapshots.json`,
   supplementalMarketSnapshots: `${NORMALIZED_DIR}/supplemental-market-snapshots.json`,

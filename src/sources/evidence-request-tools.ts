@@ -120,9 +120,8 @@ async function fetchFilingText(
     url,
     adapter: "sec-filing-text",
     // SEC filing text is the one adapter whose payload legitimately exceeds the global
-    // Response-byte default (see SEC_FILING_TEXT_MAX_RESPONSE_BYTES and the A2 remediation
-    // Plan) — sec.gov gzips, so content-length reports the compressed size while
-    // `response.body` yields decompressed bytes several times larger.
+    // Response-byte default (see SEC_FILING_TEXT_MAX_RESPONSE_BYTES) — sec.gov gzips, so content-length
+    // Reports the compressed size while `response.body` yields decompressed bytes several times larger.
     maxResponseBytes: SEC_FILING_TEXT_MAX_RESPONSE_BYTES,
     init: secTextRequestInit(ctx.secUserAgent),
   });

@@ -7,8 +7,8 @@ export const SEC_SECTION_MIN_ALPHA_CHARS = 40;
 // Notes), applied in `selectSection`. Deliberately much higher than SEC_SECTION_MIN_ALPHA_CHARS
 // (the packet-level floor below): a 40-char floor lets a 63-char table-of-contents line
 // ("ITEM 1. BUSINESS ... 5 ITEM 1A ...") pass as if it were the real section body once the
-// Response-byte ceiling stops truncating filings before their TOC-vs-body ambiguity matters
-// (see A2.5 in the run-quality remediation plan). This is not a content-quality check — it's a
+// Response-byte ceiling stops truncating filings before their TOC-vs-body ambiguity matters.
+// This is not a content-quality check — it's a
 // Proxy for "distance to the next ITEM header" (see boundedSection), which is short for a TOC
 // Line only because TOC lines are dense with ITEM headers. It can still admit a slice that
 // Bled forward into an unrelated section; that's a known limitation, not a guarantee.
@@ -296,7 +296,6 @@ function whitespaceTolerantLiteral(literal: string): string {
   return [...literal].join(String.raw`\s*`);
 }
 
-// Shorthand for whitespaceTolerantLiteral, used to build every multi-word section anchor below.
 const tw = whitespaceTolerantLiteral;
 
 // A 10-Q may state Risk Factors as a short reference back to the annual report, in either order.
@@ -350,7 +349,6 @@ interface SecFilingSectionResult {
   readonly sectionCount: number;
 }
 
-// Builds a deterministic bounded section packet from a normalized SEC HTML filing.
 export function secFilingSectionPacket(
   normalized: string,
   form: SecFiling["form"],

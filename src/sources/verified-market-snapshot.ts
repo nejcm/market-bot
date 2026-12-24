@@ -23,10 +23,8 @@ import { computeIndicators, MIN_BARS_FOR_SNAPSHOT } from "./indicators";
 /** Lookback: at least 400 calendar days (~275 trading sessions) for SMA200 warmup. */
 const CHART_LOOKBACK_CALENDAR_DAYS = 400;
 
-/** Adapter ID — visible in health traces and cache keys. */
 const ADAPTER_ID = "yahoo-verified-chart";
 
-/** Number of recent closes to include in the compact prompt payload. */
 const RECENT_CLOSES_COUNT = 30;
 
 export function verifiedMarketSnapshotSourceId(symbol: string): string {
@@ -39,10 +37,6 @@ export interface VerifiedSnapshotResult {
   readonly sourceGaps: readonly SourceGap[];
 }
 
-// Collect a Verified Market Snapshot for an equity ticker.
-// Ctx: collect context (cache, request executor, fetchedAt).
-// Symbol: ticker symbol (must be non-empty).
-// AnalysisDate: YYYY-MM-DD cutoff date (bars after this are excluded).
 export async function collectVerifiedMarketSnapshot(
   ctx: CollectContext,
   symbol: string,

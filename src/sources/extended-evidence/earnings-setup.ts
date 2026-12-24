@@ -6,10 +6,6 @@ import { tradierRequestInit } from "../tradier";
 import { isFetchJsonResult, type CollectContext } from "../types";
 import { encodeQuery, readArray } from "./utils";
 
-// ---------------------------------------------------------------------------
-// Finnhub earnings-calendar event parsing
-// ---------------------------------------------------------------------------
-
 type EarningsEventTiming = "bmo" | "amc" | "unknown";
 
 export interface EarningsEvent {
@@ -17,7 +13,7 @@ export interface EarningsEvent {
   readonly date: string;
   readonly timing: EarningsEventTiming;
   readonly eventDateStatus?: EarningsEventDateStatus;
-  /** Legacy alias retained while Phase 0 artifacts remain the comparison baseline. */
+  // Shortcut: legacy alias for Phase 0 artifacts; remove with that comparison baseline.
   readonly dateStatus: "provider-estimated";
   readonly epsEstimate?: number;
   readonly revenueEstimate?: number;
@@ -96,10 +92,6 @@ export function parseNearEarningsEvent(
 
   return nearest;
 }
-
-// ---------------------------------------------------------------------------
-// ATM straddle implied move from Tradier
-// ---------------------------------------------------------------------------
 
 export interface ImpliedMove {
   readonly expiration: string;
@@ -257,7 +249,6 @@ export async function computeImpliedMove(
     };
   }
 
-  // Find the ATM strike (nearest to spot).
   const strikes = [...new Set(quotes.map((q) => q.strike))].toSorted((a, b) => a - b);
   const atmStrike = strikes.reduce((best, strike) =>
     Math.abs(strike - spot) < Math.abs(best - spot) ? strike : best,

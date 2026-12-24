@@ -149,7 +149,7 @@ export interface EarningsSetupCollected {
     readonly date: string;
     readonly timing: "bmo" | "amc" | "unknown";
     readonly eventDateStatus?: EarningsEventDateStatus;
-    /** Legacy Phase 0 alias; optional on future confirmed events. */
+    // Shortcut: legacy alias for Phase 0 artifacts; remove with that comparison baseline.
     readonly dateStatus?: "provider-estimated";
     readonly epsEstimate?: number;
     readonly revenueEstimate?: number;

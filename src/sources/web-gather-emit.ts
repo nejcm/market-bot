@@ -70,7 +70,6 @@ export interface WebGatherSubject {
   readonly symbol?: string;
 }
 
-// Shared shape every provider's results are normalized into before sanitize/emit.
 export interface WebGatherProviderResult {
   readonly id?: string;
   readonly url: string;
@@ -119,7 +118,6 @@ export function webGatherGap(
   });
 }
 
-// Accepts only bounded-length http(s) URLs without embedded credentials.
 export function validatedWebUrl(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   if (trimmed === undefined || trimmed === "" || trimmed.length > MAX_WEB_URL_CHARS) {

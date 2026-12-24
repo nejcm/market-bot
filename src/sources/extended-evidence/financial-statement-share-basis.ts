@@ -59,7 +59,7 @@ function matchesShareFactor(restatement: ShareBasisRestatement, factor: number):
 }
 
 // Share counts must corroborate: an integer per-share restatement alone also fits an earnings correction.
-// Ponytail: issuers without a restated diluted-share tag (Alphabet) get no gap; read split 8-Ks if one matters.
+// Shortcut: issuers without a restated diluted-share tag (Alphabet) get no gap; read split 8-Ks if one matters.
 function shareBasisChanges(
   series: readonly FinancialStatementSeries[],
 ): readonly ShareBasisChange[] {

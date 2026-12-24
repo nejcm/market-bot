@@ -131,7 +131,7 @@ function tickerNewsRelevanceTargets(
   ];
 }
 
-// Build news relevance targets for research runs from the subject registry (Phase 2.3).
+// Build news relevance targets for research runs from the subject registry.
 // Uses the proxy symbol + subject display name/aliases for topic-level news matching,
 // Plus each non-proxy representative instrument by symbol and name.
 // Exported for testing; internal callers use this directly.
@@ -150,7 +150,6 @@ export function researchNewsRelevanceTargets(
   }
   const targets: NewsRelevanceTarget[] = [];
 
-  // Proxy target: use the subject display name + aliases as the name for broad topic matching
   if (resolvedSubject.predictionProxySymbol !== undefined) {
     const topicName = [resolvedSubject.displayName, ...(resolvedSubject.aliases ?? [])]
       .filter((value): value is string => value !== undefined)
@@ -158,7 +157,6 @@ export function researchNewsRelevanceTargets(
     targets.push({ symbol: resolvedSubject.predictionProxySymbol, name: topicName });
   }
 
-  // Non-proxy representative instruments by symbol and name
   for (const instrument of resolvedSubject.representativeInstruments) {
     if (instrument.symbol === resolvedSubject.predictionProxySymbol) {
       continue;

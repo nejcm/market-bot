@@ -42,7 +42,7 @@ export function secPacketGap(symbol: string, form: SecFiling["form"]): SourceGap
 
 // Distinguishes a partial extraction (packet built, some sections missing) from
 // `secPacketGap`'s total failure (no sections extracted at all), so report.json:dataGaps can
-// Tell the two apart (see A2.3 in the run-quality remediation plan). Cause is
+// Tell the two apart. Cause is
 // `provider-data-missing`, not `malformed-response`: an omitted section is usually the filing
 // Legitimately not having that content (e.g. Business in a 10-Q), not a malformed document.
 export function secSectionOmissionGap(
@@ -108,8 +108,7 @@ type SecFilingSourceItem =
 // AccessionNumber, primaryDocument), with no dependency on the filing-text body.
 // Used whenever filing-text ingestion fails, is dropped by sanitization, or yields
 // Too little substantive content to extract a section packet — the filing-basis
-// Date must never be blocked by a filing-text failure (see A1 in the run-quality
-// Remediation plan).
+// Date must never be blocked by a filing-text failure.
 export function buildSecFilingMetadataOnlyItem(
   command: InstrumentCommand,
   match: { cik: string; ticker: string; name?: string },

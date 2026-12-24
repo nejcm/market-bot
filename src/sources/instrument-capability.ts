@@ -133,7 +133,6 @@ function instrumentSuffix(symbol: string): string | undefined {
   return symbol.toUpperCase().match(/\.([A-Z]{1,4})$/u)?.[1];
 }
 
-// Returns true when the symbol carries a known non-US Yahoo-style exchange suffix.
 export function hasNonUsSuffix(symbol: string): boolean {
   const suffix = instrumentSuffix(symbol);
   return suffix !== undefined && NON_US_SUFFIXES.has(suffix);

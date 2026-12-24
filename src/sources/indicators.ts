@@ -1,29 +1,13 @@
-/**
- * Pure deterministic indicator compute (ADR 0004).
- *
- * Input: sorted daily OHLCV bars (oldest → newest).
- * Output: canonical key map with null for insufficient-bar or compute-error cases.
- *
- * Canonical key schema (locked in ADR 0004):
- *   ema10, sma50, sma200, rsi14, macd, macdSignal, macdHistogram,
- *   bollUpper, bollMiddle, bollLower, atr14
- *
- * Policy: per-indicator failure → null for that key, never a dropped snapshot.
- */
+// Why: bars run oldest to newest, and a failed indicator is null, never a dropped snapshot.
 
 import type { IndicatorMap, OhlcvBar } from "../domain/market-data";
 
 export type { IndicatorMap } from "../domain/market-data";
 
-/** Minimum bar count to emit a snapshot at all (core indicators). */
 export const MIN_BARS_FOR_SNAPSHOT = 60;
 
 /** SMA200 period — also the minimum bar count below which sma200 is always null. */
 export const SMA200_PERIOD = 200;
-
-// ---------------------------------------------------------------------------
-// SMA — Simple Moving Average over the last N closes
-// ---------------------------------------------------------------------------
 
 function sma(closes: readonly number[], period: number): number | null {
   if (closes.length < period) {
@@ -33,9 +17,7 @@ function sma(closes: readonly number[], period: number): number | null {
   return window.reduce((sum, v) => sum + v, 0) / period;
 }
 
-// ---------------------------------------------------------------------------
-// EMA — Exponential Moving Average (seeded from SMA of first `period` bars)
-// ---------------------------------------------------------------------------
+// Seeded from the SMA of the first `period` bars.
 
 function emaFromCloses(closes: readonly number[], period: number): number | null {
   return emaSeriesFromCloses(closes, period)?.at(-1) ?? null;
@@ -57,21 +39,15 @@ function emaSeriesFromCloses(closes: readonly number[], period: number): readonl
   return series;
 }
 
-// ---------------------------------------------------------------------------
-// RSI(14) — Wilder smoothed relative strength index
-// ---------------------------------------------------------------------------
-
 function rsi14(closes: readonly number[]): number | null {
   const period = 14;
   if (closes.length <= period) {
-    // Need at least period + 1 values to compute one change
     return null;
   }
   const changes: number[] = [];
   for (let i = 1; i < closes.length; i++) {
     changes.push(closes[i]! - closes[i - 1]!);
   }
-  // Seed with SMA of first `period` gains/losses
   let avgGain = changes.slice(0, period).reduce((sum, c) => sum + Math.max(c, 0), 0) / period;
   let avgLoss = changes.slice(0, period).reduce((sum, c) => sum + Math.max(-c, 0), 0) / period;
 
@@ -88,10 +64,6 @@ function rsi14(closes: readonly number[]): number | null {
   const rs = avgGain / avgLoss;
   return 100 - 100 / (1 + rs);
 }
-
-// ---------------------------------------------------------------------------
-// MACD(12, 26, 9) — MACD line, signal, histogram
-// ---------------------------------------------------------------------------
 
 interface MacdResult {
   readonly macd: number;
@@ -133,9 +105,7 @@ function macd1226_9(closes: readonly number[]): MacdResult | null {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Bollinger Bands(20, 2) — SMA20 ± 2 * population std dev
-// ---------------------------------------------------------------------------
+// Population standard deviation, not sample.
 
 interface BollingerResult {
   readonly upper: number;
@@ -159,9 +129,7 @@ function bollinger20_2(closes: readonly number[]): BollingerResult | null {
   };
 }
 
-// ---------------------------------------------------------------------------
-// ATR(14) — Wilder smoothed Average True Range
-// ---------------------------------------------------------------------------
+// Wilder smoothing.
 
 function atr14(bars: readonly OhlcvBar[]): number | null {
   const period = 14;
@@ -179,17 +147,12 @@ function atr14(bars: readonly OhlcvBar[]): number | null {
     );
     trValues.push(tr);
   }
-  // Seed with SMA of first `period` TRs
   let atr = trValues.slice(0, period).reduce((sum, v) => sum + v, 0) / period;
   for (let i = period; i < trValues.length; i++) {
     atr = (atr * (period - 1) + trValues[i]!) / period;
   }
   return atr;
 }
-
-// ---------------------------------------------------------------------------
-// Public compute entry-point
-// ---------------------------------------------------------------------------
 
 function tryCompute<T>(fn: () => T | null): T | null {
   try {
@@ -199,9 +162,6 @@ function tryCompute<T>(fn: () => T | null): T | null {
   }
 }
 
-// Compute all canonical indicators from sorted daily OHLCV bars.
-// Per-indicator failure → null for that key; the whole snapshot is never dropped.
-// Never throws.
 export function computeIndicators(bars: readonly OhlcvBar[]): IndicatorMap {
   const closes = bars.map((b) => b.close);
 

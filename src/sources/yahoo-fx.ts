@@ -4,7 +4,7 @@ import { sourceGap } from "../domain/source-gaps";
 import type { FetchLike } from "./types";
 import { fetchYahooCloseWindow, type YahooCloseWindowResult } from "./yahoo-chart";
 
-// Ponytail: seven days covers normal FX market closures; widen if observed gaps exceed it.
+// Shortcut: seven days covers normal FX market closures; widen if observed gaps exceed it.
 const FX_LOOKBACK_CALENDAR_DAYS = 7;
 const CURRENCY_CODE = /^[A-Z]{3}$/u;
 
@@ -103,7 +103,7 @@ export async function fetchYahooFxClosesOnOrBefore(
   const times = validRequests.map(({ date }) => date.getTime());
   const from = new Date(Math.min(...times) - FX_LOOKBACK_CALENDAR_DAYS * DAY_MS);
   const to = new Date(Math.max(...times));
-  // NOTE — ponytail: One uncached fetch serves a whole table. Retry and backoff are present via
+  // Shortcut: One uncached fetch serves a whole table. Retry and backoff are present via
   // The direct Yahoo resilience helper, but collector-level circuit-breaking and rate limiting are
   // Not: this path never goes through the collector request seam that provides them. Routing it
   // Through that seam, plus a close cache, is the upgrade — do it once many foreign-issuer runs

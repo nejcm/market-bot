@@ -46,7 +46,6 @@ function entryTime(entry: InstrumentRunHistoryEntry): number {
   return entry.kind === "group" ? generatedTime(entry.group.head) : generatedTime(entry.run);
 }
 
-// Every Run Artifact for one Instrument, newest first; runs without an Instrument stand alone.
 export function instrumentRunHistory(
   runs: readonly RunSummary[],
 ): readonly InstrumentRunHistoryEntry[] {
@@ -124,7 +123,6 @@ export function instrumentRunHistoryRows(
   return rows;
 }
 
-// Every run for one Instrument, newest first, or an empty list when it has none.
 export function instrumentRunHistoryFor(
   entries: readonly InstrumentRunHistoryEntry[],
   assetClass: string,
@@ -142,7 +140,6 @@ export function instrumentRunHistoryFor(
   return [];
 }
 
-// Key of the group that holds `runId` as a past run, when one does.
 export function instrumentRunHistoryGroupKey(
   entries: readonly InstrumentRunHistoryEntry[],
   runId: string,

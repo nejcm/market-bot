@@ -486,9 +486,7 @@ export async function readCalibrationSummary(dataDir: string): Promise<Calibrati
   if (summary === undefined) {
     return markdown === undefined ? {} : { markdown };
   }
-  // Zero-resolution invariant, enforced on read: a summary stored before the
-  // Producer omitted these still serves hitRate 0 and brierScore 0, and its
-  // Markdown still prints 0.0000 / 0.0%. Neither reaches the Console.
+  // Why: stored summaries and Markdown that predate the zero-resolution rule still hold zeros (ADR 0003).
   const normalized = withoutUnmeasuredMetrics(summary);
   return {
     summary: normalized,

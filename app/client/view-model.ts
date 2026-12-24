@@ -253,7 +253,6 @@ function matchesRunFilter(run: RunSummary, typeFilter: string, queryText: string
   );
 }
 
-// Stable partition: pinned items first, each side keeps its incoming order.
 export function pinnedFirst<T>(
   items: readonly T[],
   pinnedRunIds: ReadonlySet<string>,

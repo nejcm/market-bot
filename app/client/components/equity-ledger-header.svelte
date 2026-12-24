@@ -77,7 +77,6 @@
   const kpiTailSpanNarrow = $derived(tailSpan(3));
 </script>
 
-<!-- verdict bar -->
 <div
   {@attach bindSection("equityOverview")}
   class="flex scroll-mt-24 flex-wrap items-end gap-x-7 gap-y-4 px-4 sm:px-7 pb-4.5 pt-5.5 {showMetrics
@@ -149,7 +148,6 @@
 {/if}
 
 {#if showMetrics}
-  <!-- KPI strip -->
   <div
     class="grid grid-cols-2 border-b border-border bg-secondary sm:grid-cols-3 lg:grid-cols-[repeat(var(--kpi-columns),minmax(0,1fr))]"
     style="--kpi-columns:{kpiColumns}"

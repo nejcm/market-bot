@@ -47,7 +47,6 @@ function accumulate(acc: CoverageTotals, line: string): CoverageTotals {
   return acc;
 }
 
-// Sum LF/LH and FNF/FNH records across every file section of an lcov report.
 export function aggregateLcov(lcov: string): CoverageTotals {
   return lcov.split("\n").reduce((acc, line) => accumulate(acc, line), EMPTY_TOTALS);
 }
@@ -89,7 +88,6 @@ export function coveragePercent(hit: number, found: number): number {
   return found === 0 ? 0 : (hit / found) * 100;
 }
 
-// Compute line/function percentages and collect a failure message per breached threshold.
 export function evaluateCoverage(
   totals: CoverageTotals,
   thresholds: CoverageThresholds,
@@ -110,7 +108,6 @@ export function evaluateCoverage(
   return { linePercent, functionPercent, failures };
 }
 
-// Prints the totals and exits non-zero when they miss the repo's thresholds.
 export function reportCoverage(totals: CoverageTotals): void {
   const evaluation = evaluateCoverage(totals, THRESHOLDS);
   process.stdout.write(`Line coverage:     ${evaluation.linePercent.toFixed(2)}%\n`);

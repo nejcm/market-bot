@@ -1,14 +1,10 @@
 import type { UIMessage } from "@ai-sdk/svelte";
 
-// Per-run chat transcripts live in localStorage, namespaced by run id.
-// Persisting them lets a conversation survive reloads and tab switches.
 const STORAGE_PREFIX = "market-bot:run-chat:";
 // Companion recency index, stored separately from the transcripts.
 // RunChatStore cannot enumerate keys, so `{ runId: updatedAt }` lives here.
 export const RUN_CHAT_INDEX_KEY = "market-bot:run-chat-index";
-// Current persisted schema version; bumped only on a breaking shape change.
 const SCHEMA_VERSION = 1;
-// Cap on how many run transcripts we keep; oldest beyond this are evicted.
 export const MAX_PERSISTED_RUNS = 25;
 const PERSISTABLE_ROLES = new Set(["system", "user", "assistant"]);
 
@@ -16,8 +12,6 @@ export function runChatStorageKey(runId: string): string {
   return `${STORAGE_PREFIX}${runId}`;
 }
 
-// Minimal injectable subset of the Web Storage API we depend on.
-// Keeps the persistence helpers unit-testable without a DOM.
 export interface RunChatStore {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -25,21 +19,16 @@ export interface RunChatStore {
 }
 
 export interface SaveOptions {
-  // Injectable clock keeps stamping and eviction deterministic in tests.
   readonly now?: number;
-  // Injectable cap keeps eviction tests small.
   readonly maxRuns?: number;
 }
 
-// Versioned envelope wrapping the transcript.
-// Versioning leaves room to migrate a future UIMessage shape change.
 interface StoredEnvelope {
   readonly v: number;
   readonly updatedAt: number;
   readonly messages: readonly UIMessage[];
 }
 
-// Recency map of run id to last-write timestamp, used to evict the LRU run.
 type RunChatIndex = Record<string, number>;
 
 function defaultStore(): RunChatStore | null {
@@ -172,7 +161,6 @@ function oldestOtherRun(index: RunChatIndex, runId: string): string | undefined 
   return oldestId;
 }
 
-// Prune least-recently-used runs beyond the cap (never the current run).
 function capRuns(
   store: RunChatStore,
   index: RunChatIndex,
@@ -218,8 +206,6 @@ export function saveRunChatMessages(
   const key = runChatStorageKey(runId);
   const index = loadIndex(store);
 
-  // An empty transcript means "no history".
-  // Drop both the data key and its index entry so empty runs free their slot.
   if (messages.length === 0) {
     try {
       store.removeItem(key);
@@ -243,7 +229,6 @@ export function saveRunChatMessages(
     return;
   }
 
-  // Quota exceeded: evict the oldest other run and retry until it fits.
   let victim = oldestOtherRun(working, runId);
   while (victim !== undefined) {
     try {

@@ -35,7 +35,6 @@ export interface CalibrationHeadline {
 
 export interface CalibrationSampleWarning {
   readonly show: boolean;
-  /** Present only when `show` is true, which requires a known count. */
   readonly resolvedCount?: number;
   readonly minimum: number;
 }
@@ -121,8 +120,7 @@ const HORIZON_BUCKET_ORDER = ["1d", "2-5d", "6-10d", "11-15d", "16-20d"];
 
 export function calibrationHeadline(detail: CalibrationDetail): CalibrationHeadline {
   const summary = detail.summary ?? {};
-  // Zero-resolution invariant, enforced again here: this view model also reads
-  // Summaries the server did not normalize, and 0 must never render as a metric.
+  // Why: this view also reads summaries the server did not normalize (ADR 0003).
   const unmeasured = hasNoResolvedPredictions(summary.resolvedCount);
   // Both headline metrics are bounded to [0, 1], so both take the same guard:
   // A finite 1.5 is no more a Brier score than it is a hit rate.
@@ -158,7 +156,6 @@ export function calibrationSampleWarning(headline: CalibrationHeadline): Calibra
   return { show: true, resolvedCount, minimum: MIN_CALIBRATION_SAMPLE };
 }
 
-// Captions under a headline metric card.
 const NOT_MEASURED_NOTE = "no resolved forecasts yet";
 const METRIC_UNAVAILABLE_NOTE = "metric unavailable in this summary";
 

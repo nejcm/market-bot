@@ -152,18 +152,15 @@ export function buildRunChatContext(
 ): string {
   const sections: ContextSection[] = [];
 
-  // 1. report.md — highest priority (human synthesis)
   if (detail.markdown !== undefined && detail.markdown.trim() !== "") {
     sections.push({ label: "Report (markdown)", content: detail.markdown });
   }
 
-  // 2. score.json forecast outcomes
   const scoreText = formatScoreOutcomes(detail.score);
   if (scoreText !== undefined) {
     sections.push({ label: "Forecast score outcomes", content: scoreText });
   }
 
-  // 3. Structured report.json fields not already in markdown
   if (detail.report !== undefined) {
     const reportFields = formatReportFields(detail.report);
     if (reportFields !== undefined) {
@@ -171,13 +168,11 @@ export function buildRunChatContext(
     }
   }
 
-  // 4. Verified market snapshot indicator block
   const snapshotText = formatVerifiedSnapshot(detail.verifiedMarketSnapshot);
   if (snapshotText !== undefined) {
     sections.push({ label: "Verified market snapshot", content: snapshotText });
   }
 
-  // 5. Key normalized sidecars — lowest priority, droppable
   const sidecarText = formatNormalizedSidecars(detail.summary.availableFiles);
   if (sidecarText !== undefined) {
     sections.push({ label: "Normalized sidecars", content: sidecarText });

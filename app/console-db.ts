@@ -128,7 +128,6 @@ export function getRunEarningsDates(db: Database, runId: string): readonly strin
     const parsed: unknown = JSON.parse(row.datesJson);
     return Array.isArray(parsed) && parsed.every((date) => typeof date === "string") ? parsed : [];
   } catch {
-    // Unreadable stored dates: treat as an empty list rather than a cache hit.
     return [];
   }
 }
@@ -150,7 +149,6 @@ export function getProfileRow(db: Database, symbol: string): ProfileRow | undefi
   try {
     return { payload: JSON.parse(row.payload) as unknown, fetchedAt: row.fetchedAt };
   } catch {
-    // Unreadable stored payload: treat as absent so the caller refetches.
     return undefined;
   }
 }

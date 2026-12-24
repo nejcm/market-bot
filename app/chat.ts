@@ -119,7 +119,6 @@ function flattenTextParts(parts: readonly unknown[]): string {
 }
 
 function extractMessageText(message: UIMessage): string {
-  // Prefer AI SDK v6 `parts`; fall back to `content` for hand-crafted/legacy payloads.
   if (Array.isArray(message.parts)) {
     return flattenTextParts(message.parts);
   }

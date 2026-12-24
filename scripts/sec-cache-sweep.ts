@@ -83,7 +83,6 @@ interface FilingSweep {
   readonly startsInBoilerplate: boolean | null;
 }
 
-// One retained filing index; `rankingOverride` is the exhibit ranking rule's pick delta.
 interface ExhibitIndexSweep {
   readonly cacheKey: string;
   readonly cachedDate: string;

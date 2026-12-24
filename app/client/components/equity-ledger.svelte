@@ -182,7 +182,6 @@
     {onOpenInstrument}
   />
 
-  <!-- section navigation -->
   <div
     class="sticky top-11 z-20 flex items-stretch border-b border-border bg-card"
     data-section="sections-nav"
@@ -243,7 +242,6 @@
   {/if}
 
   <div class="grid xl:grid-cols-[minmax(0,1fr)_372px]">
-    <!-- left column -->
     <div class="min-w-0 border-border xl:border-r">
       <section
         {@attach bindSection("summary")}
@@ -409,7 +407,6 @@
       {/if}
     </div>
 
-    <!-- right rail -->
     <div class="bg-secondary">
       {#if isAdvanced}
         <div class="border-b border-[#e4e0d6] px-5.5 pb-4.5 pt-5.5">

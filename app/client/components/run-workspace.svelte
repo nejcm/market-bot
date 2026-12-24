@@ -120,10 +120,13 @@
      header would repeat the same name, price and counts directly above it. */
   const showRunHeader = $derived(equityPresentation === undefined && !failed);
   const hasInstrument = $derived(
-    (detail?.summary.assetClass ?? "").trim() !== "" && (detail?.summary.symbol ?? "").trim() !== "",
+    (detail?.summary.assetClass ?? "").trim() !== "" &&
+      (detail?.summary.symbol ?? "").trim() !== "",
   );
   const watchlistSymbol = $derived(
-    !failed && detail?.summary.jobType === "equity" ? (detail.summary.symbol ?? "").trim().toUpperCase() : "",
+    !failed && detail?.summary.jobType === "equity"
+      ? (detail.summary.symbol ?? "").trim().toUpperCase()
+      : "",
   );
   const visibleTabs = $derived(TABS.filter((tab) => tab !== "runs" || hasInstrument));
   const reportSummary = $derived(
@@ -170,7 +173,9 @@
   const readerCaseSections = $derived(equityPresentation?.defaultView.cases ?? []);
 
   const tocEntries = $derived(
-    (workspace?.tableOfContents ?? []).filter((entry) => reportDetail === "advanced" || !entry.advancedOnly),
+    (workspace?.tableOfContents ?? []).filter(
+      (entry) => reportDetail === "advanced" || !entry.advancedOnly,
+    ),
   );
 
   /* The ledger nav is one horizontal strip, so it carries the sections a reader
@@ -195,11 +200,15 @@
     "equityMetrics",
     "gaps",
   ]);
-  const ledgerNavEntries = $derived(tocEntries.filter((entry) => LEDGER_NAV_KEYS.has(entry.key)).slice(0, 15));
+  const ledgerNavEntries = $derived(
+    tocEntries.filter((entry) => LEDGER_NAV_KEYS.has(entry.key)).slice(0, 15),
+  );
 
   /* The control only governs the Report tab, so it stays out of the tab row on
      the others; the wrapper collapses with it to leave their layout untouched. */
-  const showReportDetailToggle = $derived(equityPresentation !== undefined && activeTab === "report");
+  const showReportDetailToggle = $derived(
+    equityPresentation !== undefined && activeTab === "report",
+  );
 
   const TAB_LABELS: Record<Tab, string> = {
     report: "Report",
@@ -266,7 +275,9 @@
 )}
   <div class="flex items-center gap-2.5" role="group" aria-label={label}>
     <span
-      class="font-mono text-[10px] uppercase tracking-[0.12em] {checked ? 'text-muted-foreground' : 'text-foreground'}"
+      class="font-mono text-[10px] uppercase tracking-[0.12em] {checked
+        ? 'text-muted-foreground'
+        : 'text-foreground'}"
     >
       {offLabel}
     </span>
@@ -278,10 +289,16 @@
       aria-label="{onLabel} toggle"
       onclick={() => onToggle(!checked)}
     >
-      <span class="absolute top-0.5 h-2.5 w-2.5 bg-primary transition-all {checked ? 'left-4' : 'left-0.5'}"></span>
+      <span
+        class="absolute top-0.5 h-2.5 w-2.5 bg-primary transition-all {checked
+          ? 'left-4'
+          : 'left-0.5'}"
+      ></span>
     </button>
     <span
-      class="font-mono text-[10px] uppercase tracking-[0.12em] {checked ? 'text-foreground' : 'text-muted-foreground'}"
+      class="font-mono text-[10px] uppercase tracking-[0.12em] {checked
+        ? 'text-foreground'
+        : 'text-muted-foreground'}"
     >
       {onLabel}
     </span>
@@ -305,7 +322,9 @@
 {/snippet}
 
 {#snippet sectionHeading(label: string)}
-  <div class="border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+  <div
+    class="border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
+  >
     {label}
   </div>
 {/snippet}
@@ -318,7 +337,9 @@
     <Skeleton class="h-64 w-full max-w-180" />
   </div>
 {:else if detail === null}
-  <div class="rounded-lg border border-dashed border-input p-9 text-center text-sm text-muted-foreground">
+  <div
+    class="rounded-lg border border-dashed border-input p-9 text-center text-sm text-muted-foreground"
+  >
     Select a run to inspect the research artifact.
   </div>
 {:else}
@@ -411,11 +432,21 @@
     {#if activeTab === "report" && !failed}
       <div class="mt-3 flex flex-wrap items-center justify-end gap-x-7 gap-y-2">
         {#if showReportDetailToggle}
-          {@render switchToggle("Report detail", "Simple", "Advanced", reportDetail === "advanced", (next) =>
-            onReportDetailChange(next ? "advanced" : "simple"),
+          {@render switchToggle(
+            "Report detail",
+            "Simple",
+            "Advanced",
+            reportDetail === "advanced",
+            (next) => onReportDetailChange(next ? "advanced" : "simple"),
           )}
         {/if}
-        {@render switchToggle("Source chips", "Sources off", "Sources on", showSources, onShowSourcesChange)}
+        {@render switchToggle(
+          "Source chips",
+          "Sources off",
+          "Sources on",
+          showSources,
+          onShowSourcesChange,
+        )}
       </div>
     {/if}
 
@@ -449,7 +480,9 @@
               <button
                 class="rounded border border-[#cfe0e3] bg-accent px-1.75 py-0.5 font-mono text-[10px] text-primary hover:border-[#9fc2c8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 type="button"
-                onclick={() => onOpenInstrument(detail.summary.assetClass ?? "", detail.summary.symbol ?? "")}
+                onclick={() =>
+                  onOpenInstrument(detail.summary.assetClass ?? "", detail.summary.symbol ?? "")
+                }
               >
                 {detail.summary.assetClass}:{detail.summary.symbol}
               </button>
@@ -457,7 +490,13 @@
           </div>
         </div>
         <div class="flex flex-wrap items-end justify-end gap-5.5">
-          {#each [{ value: detail.summary.confidence ?? "—", label: "Evidence Quality" }, { value: String(detail.summary.sourceCount), label: "Sources" }, { value: String(detail.summary.availableFiles.length), label: "Files" }] as stat}
+          {#each
+            [
+              { value: detail.summary.confidence ?? "—", label: "Evidence Quality" },
+              { value: String(detail.summary.sourceCount), label: "Sources" },
+              { value: String(detail.summary.availableFiles.length), label: "Files" },
+            ] as stat
+          }
             <div class="text-right">
               <div class="font-mono text-[17px] font-medium">{stat.value}</div>
               <div class="mt-0.5 text-[10.5px] uppercase tracking-wider text-muted-foreground">
@@ -488,7 +527,13 @@
     {#if activeTab === "report" && failed}
       <RunFailureSummary {failure} />
     {:else if activeTab === "report"}
-      <div class={equityPresentation === undefined ? "mt-6 grid gap-11 xl:grid-cols-[minmax(0,820px)_200px]" : "mt-6"}>
+      <div
+        class={
+          equityPresentation === undefined
+            ? "mt-6 grid gap-11 xl:grid-cols-[minmax(0,820px)_200px]"
+            : "mt-6"
+        }
+      >
         <article class="min-w-0">
           {#if equityPresentation !== undefined}
             <EquityLedger
@@ -514,7 +559,7 @@
                 {#if showForecastsSection}
                   <ObservableForecasts
                     {forecastItems}
-                    groupedForecastItems={groupedForecastItems}
+                    {groupedForecastItems}
                     {forecastStats}
                     {targetHealth}
                     assetClass={detail.summary.assetClass ?? ""}
@@ -565,7 +610,9 @@
               >
                 {#each equityPresentation?.defaultView.earningsConsensus.items ?? [] as item}
                   <div class="border-b border-r border-[#e4e0d6] px-3.5 py-3">
-                    <div class="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                    <div
+                      class="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+                    >
                       {item.label}
                     </div>
                     <div class="mt-1.5 font-mono text-[12.5px] text-foreground">{item.value}</div>
@@ -675,7 +722,11 @@
           {/if}
 
           {#if peerImpliedRange !== undefined}
-            <PeerImpliedRange range={peerImpliedRange} sectionKey="peerImpliedRange" {bindSection} />
+            <PeerImpliedRange
+              range={peerImpliedRange}
+              sectionKey="peerImpliedRange"
+              {bindSection}
+            />
           {/if}
 
           {#if equityPresentation !== undefined}
@@ -694,11 +745,19 @@
           {/if}
 
           {#if financialLensGroups.length > 0}
-            <FinancialLensStats groups={financialLensGroups} sectionKey="financialLensStats" {bindSection} />
+            <FinancialLensStats
+              groups={financialLensGroups}
+              sectionKey="financialLensStats"
+              {bindSection}
+            />
           {/if}
 
           {#if fundamentalHistory !== undefined}
-            <FundamentalHistory history={fundamentalHistory} sectionKey="fundamentalHistory" {bindSection} />
+            <FundamentalHistory
+              history={fundamentalHistory}
+              sectionKey="fundamentalHistory"
+              {bindSection}
+            />
           {/if}
 
           {#if equityPresentation?.advanced.balanceSheetHistory !== undefined}
@@ -765,13 +824,33 @@
           {#if historicalAudit !== undefined}
             <section {@attach bindSection("history")} class="mt-8.5 scroll-mt-5">
               <div class="flex items-baseline justify-between border-b border-border pb-2">
-                <span class="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+                <span
+                  class="text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
+                >
                   Historical context audit
                 </span>
-                <span class="font-mono text-[10px] text-[#a8acb1]"> trace.json selection counts </span>
+                <span class="font-mono text-[10px] text-[#a8acb1]">
+                  trace.json selection counts
+                </span>
               </div>
               <div class="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {#each [["Scanned", historicalAudit.scannedRunCount], ["Candidates", historicalAudit.candidateRunCount], ["Selected", historicalAudit.selectedRunCount], ["Recent", historicalAudit.recentSelectedCount], ["Anchors", historicalAudit.anchorSelectedCount], ["Same symbol", historicalAudit.sameSymbolSelectedCount], ["Spotlight", historicalAudit.spotlightSymbolSelectedCount], ["Same subject", historicalAudit.sameSubjectSelectedCount], ["Same horizon", historicalAudit.sameHorizonSelectedCount], ["Cross horizon", historicalAudit.crossHorizonSelectedCount], ["Resolved miss runs", historicalAudit.resolvedMissRunCount], ["Miss-correction", historicalAudit.missCorrectionSelectedCount], ["Gaps", historicalAudit.gapCount]] as row}
+                {#each
+                  [
+                    ["Scanned", historicalAudit.scannedRunCount],
+                    ["Candidates", historicalAudit.candidateRunCount],
+                    ["Selected", historicalAudit.selectedRunCount],
+                    ["Recent", historicalAudit.recentSelectedCount],
+                    ["Anchors", historicalAudit.anchorSelectedCount],
+                    ["Same symbol", historicalAudit.sameSymbolSelectedCount],
+                    ["Spotlight", historicalAudit.spotlightSymbolSelectedCount],
+                    ["Same subject", historicalAudit.sameSubjectSelectedCount],
+                    ["Same horizon", historicalAudit.sameHorizonSelectedCount],
+                    ["Cross horizon", historicalAudit.crossHorizonSelectedCount],
+                    ["Resolved miss runs", historicalAudit.resolvedMissRunCount],
+                    ["Miss-correction", historicalAudit.missCorrectionSelectedCount],
+                    ["Gaps", historicalAudit.gapCount],
+                  ] as row
+                }
                   <div class="rounded-md border border-border bg-secondary px-3 py-2">
                     <div class="font-mono text-[15px] font-medium text-foreground">
                       {row[1]}
@@ -801,7 +880,8 @@
             <section {@attach bindSection("rawMarkdown")} class="mt-8.5 scroll-mt-5">
               {@render sectionHeading("Raw markdown")}
               <pre
-                class="mt-3.5 max-h-130 overflow-auto rounded-lg bg-[#16181a] p-4.5 font-mono text-xs leading-relaxed text-[#c7cdd4]">{reportMarkdown}</pre>
+                class="mt-3.5 max-h-130 overflow-auto rounded-lg bg-[#16181a] p-4.5 font-mono text-xs leading-relaxed text-[#c7cdd4]"
+                >{reportMarkdown}</pre>
             </section>
           {/if}
         {/snippet}
@@ -811,7 +891,11 @@
             <div class="font-mono text-[10px] tracking-[0.08em] text-[#a8acb1]">ON THIS PAGE</div>
             <div class="mt-2.5 flex flex-col gap-0.5 border-l border-border">
               {#each tocEntries as entry, index}
-                {#if reportDetail === "advanced" && entry.advancedOnly && tocEntries.findIndex((candidate) => candidate.advancedOnly) === index}
+                {#if
+                  reportDetail === "advanced" &&
+                  entry.advancedOnly &&
+                  tocEntries.findIndex((candidate) => candidate.advancedOnly) === index
+                }
                   <div class="mx-3 my-1 border-t border-border" aria-hidden="true"></div>
                 {/if}
                 <button
@@ -878,7 +962,9 @@
       role="tooltip"
     >
       <div class="flex items-center gap-2">
-        <span class="rounded border border-[#cfe0e3] bg-accent px-1.5 font-mono text-[10px] text-primary">
+        <span
+          class="rounded border border-[#cfe0e3] bg-accent px-1.5 font-mono text-[10px] text-primary"
+        >
           {cite.id}
         </span>
         <span class="font-mono text-[10px] text-muted-foreground">

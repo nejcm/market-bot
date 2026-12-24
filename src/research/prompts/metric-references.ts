@@ -15,23 +15,21 @@ export function metricReferenceEvidence(
 ): Record<string, unknown> {
   return {
     metricReferences: sections.map((section) => {
-      const metrics = section.metrics.map(
-        (metric): Record<string, unknown> => ({
-          reference: `<<metric:${section.id}.${metric.id}>>`,
-          label: metric.label,
-          status: metric.status,
-          unit: metric.unit,
-          basis: metric.basis,
-          ...(metric.currency !== undefined ? { currency: metric.currency } : {}),
-          ...(metric.periodEnd !== undefined ? { periodEnd: metric.periodEnd } : {}),
-          ...(metric.periodMonths !== undefined ? { periodMonths: metric.periodMonths } : {}),
-          ...(metric.priceAsOf !== undefined ? { priceAsOf: metric.priceAsOf } : {}),
-          sourceIds: metric.sourceIds,
-          ...(metric.status === "value"
-            ? { value: formatMetricValue(metric.value, metric.unit, metric.currency) }
-            : {}),
-        }),
-      );
+      const metrics = section.metrics.map((metric): Record<string, unknown> => ({
+        reference: `<<metric:${section.id}.${metric.id}>>`,
+        label: metric.label,
+        status: metric.status,
+        unit: metric.unit,
+        basis: metric.basis,
+        ...(metric.currency !== undefined ? { currency: metric.currency } : {}),
+        ...(metric.periodEnd !== undefined ? { periodEnd: metric.periodEnd } : {}),
+        ...(metric.periodMonths !== undefined ? { periodMonths: metric.periodMonths } : {}),
+        ...(metric.priceAsOf !== undefined ? { priceAsOf: metric.priceAsOf } : {}),
+        sourceIds: metric.sourceIds,
+        ...(metric.status === "value"
+          ? { value: formatMetricValue(metric.value, metric.unit, metric.currency) }
+          : {}),
+      }));
       const defaults = Object.fromEntries(
         Object.entries(metrics[0] ?? {}).filter(
           ([key, value]) =>

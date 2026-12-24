@@ -24,7 +24,12 @@
     renameWatchlist,
     reorderWatchlist,
   } from "./api";
-  import { appSettings, setReportDetail, setShowSources, setStaleAfterDays } from "./app-settings.svelte";
+  import {
+    appSettings,
+    setReportDetail,
+    setShowSources,
+    setStaleAfterDays,
+  } from "./app-settings.svelte";
   import DashboardOverview from "./components/dashboard-overview.svelte";
   import AlphaCohortsView from "./components/alpha-cohorts-view.svelte";
   import type { JobFormField, SearchFormField, Tab, View } from "./components/console-types";
@@ -36,7 +41,17 @@
   import RunWorkspace from "./components/run-workspace.svelte";
   import SearchView from "./components/search-view.svelte";
   import WatchlistsView from "./components/watchlists-view.svelte";
-  import type { CalibrationDetail, AlphaCohortDetail, ConsoleJob, InstrumentTimelineDetail, Pin, ProviderHealthDetail, RunDetail, WatchlistDetail, WatchlistSummary } from "../types";
+  import type {
+    CalibrationDetail,
+    AlphaCohortDetail,
+    ConsoleJob,
+    InstrumentTimelineDetail,
+    Pin,
+    ProviderHealthDetail,
+    RunDetail,
+    WatchlistDetail,
+    WatchlistSummary,
+  } from "../types";
   import type { RunSearchResult, RunSummary } from "../../src/run-artifact-index-types";
   import {
     dashboardMetrics,
@@ -138,7 +153,11 @@
   const metrics = $derived(dashboardMetrics(runs));
   const trend = $derived(runTrend(runs));
   const recentRuns = $derived(
-    pinnedFirst(recentRunSummaries(runs, DASHBOARD_RECENT_RUN_LIMIT), pinnedRunIds, (run) => run.runId),
+    pinnedFirst(
+      recentRunSummaries(runs, DASHBOARD_RECENT_RUN_LIMIT),
+      pinnedRunIds,
+      (run) => run.runId,
+    ),
   );
   const compareCards = $derived(
     pinnedFirst(runCompareCards(compareDetails), pinnedRunIds, (card) => card.runId),
@@ -146,7 +165,9 @@
   const pinnedSearchResults = $derived(
     pinnedFirst(searchResults, pinnedRunIds, (result) => result.run.runId),
   );
-  const activeJobCount = $derived(jobs.filter((job) => job.status === "running" || job.status === "queued").length);
+  const activeJobCount = $derived(
+    jobs.filter((job) => job.status === "running" || job.status === "queued").length,
+  );
   function clearSelectedRun(): void {
     selectedRunId = "";
     detail = null;
@@ -236,7 +257,9 @@
   }
 
   async function loadCompareDetails(runSummaries: readonly RunSummary[]): Promise<void> {
-    const runIds = recentRunSummaries(runSummaries, DASHBOARD_RECENT_RUN_LIMIT).map((run) => run.runId);
+    const runIds = recentRunSummaries(runSummaries, DASHBOARD_RECENT_RUN_LIMIT).map(
+      (run) => run.runId,
+    );
     compareDetails = await Promise.all(runIds.map((runId) => fetchRunDetail(runId)));
   }
 
@@ -561,7 +584,9 @@
     error = "";
     try {
       const renamed = await renameWatchlist(id, name);
-      watchlists = watchlists.map((list) => (list.id === id ? { ...list, name: renamed.name } : list));
+      watchlists = watchlists.map((list) =>
+        list.id === id ? { ...list, name: renamed.name } : list,
+      );
       if (watchlistDetail !== null && watchlistDetail.id === id) {
         watchlistDetail = { ...watchlistDetail, name: renamed.name };
       }
@@ -707,19 +732,14 @@
         const initialRunId = runIdFromPathname(globalThis.location.pathname);
         const initialInstrument = instrumentFromPathname(globalThis.location.pathname);
         const initialSidebarView = sidebarViewFromPathname(globalThis.location.pathname);
-        const [
-          nextRuns,
-          nextProviderHealth,
-          nextCalibration,
-          nextAlphaCohorts,
-          nextJobs,
-        ] = await Promise.all([
-          fetchRuns(),
-          fetchProviderHealth(),
-          fetchCalibration(),
-          fetchAlphaCohorts(),
-          fetchJobs(),
-        ]);
+        const [nextRuns, nextProviderHealth, nextCalibration, nextAlphaCohorts, nextJobs] =
+          await Promise.all([
+            fetchRuns(),
+            fetchProviderHealth(),
+            fetchCalibration(),
+            fetchAlphaCohorts(),
+            fetchJobs(),
+          ]);
         runs = nextRuns;
         providerHealth = nextProviderHealth;
         calibration = nextCalibration;
@@ -777,7 +797,9 @@
   <main class="min-w-0 flex-1 {view === 'run' ? '' : 'pt-12 lg:pt-0'}">
     <div class="mx-auto max-w-330 px-4 py-6 lg:px-6 lg:py-7">
       {#if error !== ""}
-        <div class="mb-4 flex items-start gap-3 rounded-lg border border-[#d9c89a] bg-[#fbf6ea] px-4 py-3">
+        <div
+          class="mb-4 flex items-start gap-3 rounded-lg border border-[#d9c89a] bg-[#fbf6ea] px-4 py-3"
+        >
           <span
             class="mt-px shrink-0 rounded border border-[#d9c89a] bg-[#f5ecd6] px-1.5 py-px font-mono text-[10px] text-[#8a6116]"
           >
@@ -857,7 +879,12 @@
           onSearchFormChange={updateSearchForm}
         />
       {:else if view === "jobs"}
-        <JobsView {jobs} {jobForm} onJobFormChange={updateJobForm} onSubmitJob={() => void submitJob()} />
+        <JobsView
+          {jobs}
+          {jobForm}
+          onJobFormChange={updateJobForm}
+          onSubmitJob={() => void submitJob()}
+        />
       {:else if view === "watchlists"}
         <WatchlistsView
           lists={watchlists}

@@ -98,17 +98,15 @@ export function financialLensGroupViews(
     ),
   );
   return (
-    detail.financialLenses?.lenses.map(
-      (lens): RunWorkspaceFinancialLensGroup => ({
-        lens: lens.name,
-        posture: lens.posture,
-        sourceIds: lens.sourceIds,
-        tiles: (sectionIds.has(financialLensMetricSectionId(lens.name))
-          ? sectionTiles
-          : artifactTiles
-        ).filter((tile) => tile.lens === lens.name),
-      }),
-    ) ?? []
+    detail.financialLenses?.lenses.map((lens): RunWorkspaceFinancialLensGroup => ({
+      lens: lens.name,
+      posture: lens.posture,
+      sourceIds: lens.sourceIds,
+      tiles: (sectionIds.has(financialLensMetricSectionId(lens.name))
+        ? sectionTiles
+        : artifactTiles
+      ).filter((tile) => tile.lens === lens.name),
+    })) ?? []
   );
 }
 

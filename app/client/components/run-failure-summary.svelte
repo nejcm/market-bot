@@ -15,7 +15,8 @@
     </div>
     <h1 class="mt-1 text-xl font-semibold tracking-tight">Failure diagnostics unavailable</h1>
     <p class="mt-2 text-sm leading-relaxed text-[#45494e]">
-      failure.json marks this run complete, but its diagnostics could not be read. Inspect the Files tab for the raw artifact.
+      failure.json marks this run complete, but its diagnostics could not be read. Inspect the Files
+      tab for the raw artifact.
     </p>
   </article>
 {:else}
@@ -33,26 +34,34 @@
         <p class="mt-2 text-sm leading-relaxed text-[#45494e]">{failure.message}</p>
       {/if}
       {#if failure.stack !== undefined}
-        <pre class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[11px] text-[#45494e]">{failure.stack}</pre>
+        <pre
+          class="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[11px] text-[#45494e]"
+          >{failure.stack}</pre>
       {/if}
     </div>
 
-    {#if failure.totalCalls !== undefined || failure.reportRepairReprompts !== undefined || failure.cost !== undefined}
+    {#if
+      failure.totalCalls !== undefined ||
+      failure.reportRepairReprompts !== undefined ||
+      failure.cost !== undefined
+    }
       <div class="grid gap-px border-b border-border bg-border sm:auto-cols-fr sm:grid-flow-col">
-        {#each [
-          ...(failure.totalCalls === undefined
-            ? []
-            : [["Final-synthesis calls", String(failure.totalCalls)]]),
-          ...(failure.reportRepairReprompts === undefined
-            ? []
-            : [["Repair reprompts", String(failure.reportRepairReprompts)]]),
-          ...(failure.cost?.tokenEstimate === undefined
-            ? []
-            : [["Token estimate", failure.cost.tokenEstimate.toLocaleString()]]),
-          ...(failure.cost?.costEstimateUsd === undefined
-            ? []
-            : [["Estimated cost", `$${failure.cost.costEstimateUsd.toFixed(4)}`]]),
-        ] as stat}
+        {#each
+          [
+            ...(failure.totalCalls === undefined
+              ? []
+              : [["Final-synthesis calls", String(failure.totalCalls)]]),
+            ...(failure.reportRepairReprompts === undefined
+              ? []
+              : [["Repair reprompts", String(failure.reportRepairReprompts)]]),
+            ...(failure.cost?.tokenEstimate === undefined
+              ? []
+              : [["Token estimate", failure.cost.tokenEstimate.toLocaleString()]]),
+            ...(failure.cost?.costEstimateUsd === undefined
+              ? []
+              : [["Estimated cost", `$${failure.cost.costEstimateUsd.toFixed(4)}`]]),
+          ] as stat
+        }
           <div class="bg-card px-4 py-3">
             <div class="font-mono text-sm font-medium">{stat[1]}</div>
             <div class="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -81,7 +90,9 @@
         {/if}
 
         {#if failure.predictionErrors !== undefined}
-          <h2 class="mt-5 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+          <h2
+            class="mt-5 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
+          >
             Prediction validator errors
           </h2>
           {#if failure.predictionErrors.length > 0}
@@ -91,7 +102,9 @@
               {/each}
             </ul>
           {:else}
-            <p class="mt-2.5 text-sm text-muted-foreground">No prediction validator errors recorded.</p>
+            <p class="mt-2.5 text-sm text-muted-foreground">
+              No prediction validator errors recorded.
+            </p>
           {/if}
         {/if}
       </section>
@@ -106,7 +119,7 @@
               {#each failure.languageViolations as violation}
                 <div class="rounded-md border border-border bg-secondary px-3 py-2 text-sm">
                   <span class="font-mono text-xs font-semibold">{violation.field}</span>
-                  <span class="text-muted-foreground"> matched </span>
+                  <span class="text-muted-foreground">matched</span>
                   <span class="font-mono text-xs">{violation.match}</span>
                 </div>
               {/each}
@@ -119,11 +132,15 @@
         {/if}
 
         {#if failure.evidenceQuality !== undefined}
-          <h2 class="mt-5 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
+          <h2
+            class="mt-5 text-[11px] font-semibold uppercase tracking-[0.09em] text-muted-foreground"
+          >
             Evidence quality assessment
           </h2>
           <div class="mt-2.5 flex items-baseline gap-2">
-            <span class="font-mono text-base font-semibold uppercase">{failure.evidenceQuality.label}</span>
+            <span class="font-mono text-base font-semibold uppercase">
+              {failure.evidenceQuality.label}
+            </span>
             <span class="text-xs text-muted-foreground">
               rubric {failure.evidenceQuality.rubricVersion}
             </span>
@@ -148,7 +165,8 @@
                   </span>
                 </div>
                 <div class="mt-1 text-muted-foreground">
-                  {check.evidenceClass} · coverage {check.coverage} · freshness {check.freshness} · corroboration {check.corroboration}
+                  {check.evidenceClass} · coverage {check.coverage} · freshness {check.freshness} ·
+                  corroboration {check.corroboration}
                 </div>
                 {#if check.reasons.length > 0}
                   <div class="mt-1 text-muted-foreground">{check.reasons.join("; ")}</div>

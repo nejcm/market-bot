@@ -183,7 +183,10 @@
   />
 
   <!-- section navigation -->
-  <div class="sticky top-11 z-20 flex items-stretch border-b border-border bg-card" data-section="sections-nav">
+  <div
+    class="sticky top-11 z-20 flex items-stretch border-b border-border bg-card"
+    data-section="sections-nav"
+  >
     <button
       class="shrink-0 px-3 font-mono text-sm text-[#6f6b62] transition hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-25 disabled:hover:bg-transparent"
       type="button"
@@ -283,15 +286,23 @@
                   {@const isLatest = index === (defaultView.financialTrends?.rows.length ?? 0) - 1}
                   {@const [periodLabel, periodFiled] = splitPeriod(row.period)}
                   <tr class={isLatest ? "font-bold text-foreground" : "text-[#26241f]"}>
-                    <td class="py-2.25 pr-4 {isLatest ? '' : 'border-b border-[#e9e5db] text-[#6f6b62]'}">
+                    <td
+                      class="py-2.25 pr-4 {isLatest
+                        ? ''
+                        : 'border-b border-[#e9e5db] text-[#6f6b62]'}"
+                    >
                       <div class="whitespace-nowrap">{periodLabel}</div>
                       {#if periodFiled !== undefined}
-                        <div class="mt-0.5 whitespace-nowrap text-[10px] font-normal text-[#a09a8d]">
+                        <div
+                          class="mt-0.5 whitespace-nowrap text-[10px] font-normal text-[#a09a8d]"
+                        >
                           {periodFiled}
                         </div>
                       {/if}
                     </td>
-                    {#each [row.revenue, row.netIncome, row.operatingMargin, row.freeCashFlow] as cell}
+                    {#each
+                      [row.revenue, row.netIncome, row.operatingMargin, row.freeCashFlow] as cell
+                    }
                       <td
                         class="whitespace-nowrap py-2.25 pl-5 text-right align-top {isLatest
                           ? ''
@@ -335,14 +346,21 @@
                     {metric.dateBasis}
                   </div>
                   {#if metric.proof !== undefined}
-                    <p class="mt-1.5 block font-sans text-[10px] leading-snug text-muted-foreground">0 per the filing's tagged fact: {metric.proof}</p>
+                    <p
+                      class="mt-1.5 block font-sans text-[10px] leading-snug text-muted-foreground"
+                    >
+                      0 per the filing's tagged fact: {metric.proof}
+                    </p>
                   {/if}
                   {@render citeChips(metric.sourceIds)}
                 </div>
               {/each}
             </div>
           {/if}
-          {#if defaultView.financialPosition.notes !== undefined && defaultView.financialPosition.notes.length > 0}
+          {#if
+            defaultView.financialPosition.notes !== undefined &&
+            defaultView.financialPosition.notes.length > 0
+          }
             <p class="mt-2 font-sans text-[11px] text-muted-foreground">
               {defaultView.financialPosition.notes.map((note) => note.message).join(" ")}
             </p>
@@ -395,13 +413,20 @@
     <div class="bg-secondary">
       {#if isAdvanced}
         <div class="border-b border-[#e4e0d6] px-5.5 pb-4.5 pt-5.5">
-          {@render railHeading(presentation.advanced.financialLensDrivers.postures.label, "#8b8579", "")}
+          {@render railHeading(
+            presentation.advanced.financialLensDrivers.postures.label,
+            "#8b8579",
+            "",
+          )}
           <div class="flex flex-col gap-2.5">
             {#each presentation.advanced.financialLensDrivers.postures.items as posture}
               <div>
                 <div class="flex items-center justify-between gap-2.5">
                   <span class="font-serif text-sm text-[#26241f]">{posture.lens}</span>
-                  <span class="font-mono text-[10px]" style="color: {POSTURE_TONES[posture.posture]}">
+                  <span
+                    class="font-mono text-[10px]"
+                    style="color: {POSTURE_TONES[posture.posture]}"
+                  >
                     {posture.postureLabel.toLowerCase()}
                   </span>
                 </div>
@@ -452,7 +477,9 @@
           {/each}
           <div class="flex justify-between gap-3 border-t border-[#dfdbd1] pt-2">
             <span>Material gaps</span>
-            <span class={defaultView.materialGaps.length === 0 ? "text-foreground" : "text-[#a86b1f]"}>
+            <span
+              class={defaultView.materialGaps.length === 0 ? "text-foreground" : "text-[#a86b1f]"}
+            >
               {defaultView.materialGaps.length}
             </span>
           </div>
@@ -475,10 +502,13 @@
 
   <!-- Colophon: run and quote provenance closes the sheet instead of crowding
        the verdict bar. -->
-  <div class="border-t border-border bg-secondary px-4 sm:px-7 py-2.5 font-mono text-[10px] text-[#a09a8d]">
+  <div
+    class="border-t border-border bg-secondary px-4 sm:px-7 py-2.5 font-mono text-[10px] text-[#a09a8d]"
+  >
     run {formatDate(summary.generatedAt)} ·
     {#if price.priceAsOf !== undefined}
-      {price.priceAsOf.kind === "quote-time" ? "Quote time" : "Fetch time"} · {price.priceAsOf.instant}
+      {price.priceAsOf.kind === "quote-time" ? "Quote time" : "Fetch time"} ·
+      {price.priceAsOf.instant}
     {:else}
       Price time unavailable
     {/if}

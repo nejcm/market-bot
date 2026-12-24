@@ -11,13 +11,8 @@
     readonly bindSection: BindSection;
   }
 
-  let {
-    snapshot,
-    snapshotTradingViewUrl,
-    forecastHorizons,
-    sectionKey,
-    bindSection,
-  }: Props = $props();
+  let { snapshot, snapshotTradingViewUrl, forecastHorizons, sectionKey, bindSection }: Props =
+    $props();
 </script>
 
 <section {@attach bindSection(sectionKey)} class="mt-8.5 scroll-mt-5">

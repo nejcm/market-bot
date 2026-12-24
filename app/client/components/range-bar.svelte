@@ -17,7 +17,12 @@
 </script>
 
 <div>
-  <svg class="block h-15 w-full overflow-visible" viewBox="0 0 100 54" role="img" aria-label={label}>
+  <svg
+    class="block h-15 w-full overflow-visible"
+    viewBox="0 0 100 54"
+    role="img"
+    aria-label={label}
+  >
     <title>{label}</title>
     <line x1={LEFT} x2={LEFT + WIDTH} y1="28" y2="28" stroke="#c4d8dc" stroke-width="5" />
     <line

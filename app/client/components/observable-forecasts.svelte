@@ -77,8 +77,8 @@
         {targetHealth.count} / {targetHealth.target} target ·
       {/if}
       {#if forecastStats.resolved > 0}
-        scored {forecastStats.resolved}/{forecastStats.total} ·
-        {forecastStats.hits} event true · {forecastStats.misses} event false ·
+        scored {forecastStats.resolved}/{forecastStats.total} · {forecastStats.hits} event true ·
+        {forecastStats.misses} event false ·
       {/if}
       {#if forecastStats.voided > 0}
         {forecastStats.voided} voided ·
@@ -110,7 +110,12 @@
         <div class="font-serif text-sm leading-normal text-[#1f2225]">
           {forecast.claim}
           {@render citeChips(forecast.sourceIds)}
-          {#if !compact && (forecast.score?.status === "resolved" || forecast.score?.status === "voided") && forecast.score.close0 !== undefined && forecast.score.closeN !== undefined}
+          {#if
+            !compact &&
+            (forecast.score?.status === "resolved" || forecast.score?.status === "voided") &&
+            forecast.score.close0 !== undefined &&
+            forecast.score.closeN !== undefined
+          }
             <span class="mt-1 block font-mono text-[10.5px] text-[#8a8f96]">
               close {formatClose(forecast.score.close0)} → {formatClose(forecast.score.closeN)}
               {#if forecast.score.changePct !== undefined}
@@ -255,12 +260,17 @@
               PENDING
             </span>
           {/if}
-          {#if !compact && forecast.forecastDisagreement !== undefined && forecast.forecastDisagreement.band !== "unavailable"}
+          {#if
+            !compact &&
+            forecast.forecastDisagreement !== undefined &&
+            forecast.forecastDisagreement.band !== "unavailable"
+          }
             <span
               class="rounded border px-1.75 py-0.5 font-mono text-[10px] {DISAGREEMENT_BADGE_CLASSES[
                 forecast.forecastDisagreement.band
               ]}"
-              title="Forecast Disagreement: {forecast.forecastDisagreement.band} spread; mean {percent(
+              title="Forecast Disagreement: {forecast.forecastDisagreement
+                .band} spread; mean {percent(
                 forecast.forecastDisagreement.meanProbability,
               )}; spread {spreadPoints(forecast.forecastDisagreement.probabilitySpread)}; {forecast
                 .forecastDisagreement.participantCount} model probabilities"
@@ -280,7 +290,9 @@
           {#if !compact && forecast.missAutopsy !== undefined}
             <span
               class="rounded border border-[#d9c89a] bg-[#fbf6ea] px-1.75 py-0.5 font-mono text-[10px] text-[#8a6116]"
-              title={forecast.missAutopsy.supportingSignals.join("; ") || forecast.missAutopsy.rationale}
+              title={
+                forecast.missAutopsy.supportingSignals.join("; ") || forecast.missAutopsy.rationale
+              }
             >
               AUTOPSY {forecast.missAutopsy.cause}
             </span>

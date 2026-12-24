@@ -287,17 +287,15 @@ export async function indexRowsForRun(dataDir: string, runDirName: string): Prom
             loaded.artifact.malformedScores,
             loaded.artifact.missAutopsies,
           ),
-    outcomes: outcomes.outcomes.map(
-      (outcome): SubsystemOutcomeRow => ({
-        run_id: outcome.runId,
-        subsystem: outcome.subsystem,
-        expectation: outcome.expectation,
-        outcome: outcome.outcome,
-        code: outcome.code,
-        stage: outcome.stage ?? null,
-        count: outcome.count ?? null,
-        detail_json: outcome.detail === undefined ? null : JSON.stringify(outcome.detail),
-      }),
-    ),
+    outcomes: outcomes.outcomes.map((outcome): SubsystemOutcomeRow => ({
+      run_id: outcome.runId,
+      subsystem: outcome.subsystem,
+      expectation: outcome.expectation,
+      outcome: outcome.outcome,
+      code: outcome.code,
+      stage: outcome.stage ?? null,
+      count: outcome.count ?? null,
+      detail_json: outcome.detail === undefined ? null : JSON.stringify(outcome.detail),
+    })),
   };
 }

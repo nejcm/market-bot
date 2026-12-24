@@ -18,8 +18,14 @@
     readonly size?: "default" | "header";
   }
 
-  let { symbol, watchlists, watchlistLoadError, onChanged, onOpenWatchlists, size = "default" }: Props =
-    $props();
+  let {
+    symbol,
+    watchlists,
+    watchlistLoadError,
+    onChanged,
+    onOpenWatchlists,
+    size = "default",
+  }: Props = $props();
 
   let open = $state(false);
   let memberIds = $state<readonly number[]>([]);
@@ -113,7 +119,9 @@
     title="Watchlists for {symbol}{memberIds.length > 0 ? ` (${membershipLabel})` : ''}"
   >
     <Bookmark
-      class="{size === 'header' ? 'size-4' : 'size-3.5'} {memberIds.length > 0 ? 'fill-current text-[#c9a24b]' : ''}"
+      class="{size === 'header' ? 'size-4' : 'size-3.5'} {memberIds.length > 0
+        ? 'fill-current text-[#c9a24b]'
+        : ''}"
     />
     {#if size !== "header"}
       {memberIds.length > 0 ? membershipLabel : "Watchlists"}
@@ -138,7 +146,9 @@
         <ul class="mt-2 max-h-60 space-y-0.5 overflow-y-auto">
           {#each watchlists as list (list.id)}
             <li>
-              <label class="flex items-center gap-2 rounded px-1.5 py-1 text-[12.5px] hover:bg-accent">
+              <label
+                class="flex items-center gap-2 rounded px-1.5 py-1 text-[12.5px] hover:bg-accent"
+              >
                 <input
                   class="accent-primary"
                   type="checkbox"

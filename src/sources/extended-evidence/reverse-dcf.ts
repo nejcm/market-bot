@@ -329,19 +329,17 @@ export function buildReverseDcf(input: BuildReverseDcfInput): ReverseDcfArtifact
     );
   }
   const sourceIds = unique([...startingFcf.sourceIds, ...target.sourceIds]);
-  const rows = REVERSE_DCF_DISCOUNT_RATES_PCT.map(
-    (discountRatePct): ReverseDcfGridRow => ({
-      discountRatePct,
-      cells: REVERSE_DCF_TERMINAL_GROWTH_RATES_PCT.map((terminalGrowthRatePct) =>
-        gridCell({
-          startingFcf: startingFcf.value,
-          enterpriseValue,
-          discountRatePct,
-          terminalGrowthRatePct,
-        }),
-      ),
-    }),
-  );
+  const rows = REVERSE_DCF_DISCOUNT_RATES_PCT.map((discountRatePct): ReverseDcfGridRow => ({
+    discountRatePct,
+    cells: REVERSE_DCF_TERMINAL_GROWTH_RATES_PCT.map((terminalGrowthRatePct) =>
+      gridCell({
+        startingFcf: startingFcf.value,
+        enterpriseValue,
+        discountRatePct,
+        terminalGrowthRatePct,
+      }),
+    ),
+  }));
   return {
     version: 1,
     generatedAt: input.generatedAt,

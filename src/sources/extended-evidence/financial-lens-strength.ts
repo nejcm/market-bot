@@ -695,7 +695,7 @@ function cumulativePayoutOutcome(ctx: MetricContext): MetricOutcome {
   const shortHistory = calendar.length < PAYOUT_WINDOW_YEARS;
   const windowYears = shortHistory ? 1 : PAYOUT_WINDOW_YEARS;
   const window = [anchor];
-  for (let later = anchor; window.length < windowYears; ) {
+  for (let later = anchor; window.length < windowYears;) {
     const prior = calendar.findLast((year) => isYearAligned(year.periodEnd, later.periodEnd));
     if (prior === undefined) {
       break;

@@ -578,7 +578,7 @@ function placedFiguresIn(text: string, cell = false): readonly PlacedFigure[] {
     (gluedAfter(row) && !row.scaled && row.figure.unit === "") ||
     RANGE_TAIL_START.test(blanked.slice(row.rawEnd));
   const placed: PlacedFigure[] = [];
-  for (let index = 0; index < rows.length; ) {
+  for (let index = 0; index < rows.length;) {
     let end = index + 1;
     const compound = (link: ParsedRow | undefined) =>
       link !== undefined && isBare(link, link.figure) && countWordAfter(link);

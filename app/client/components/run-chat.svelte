@@ -9,7 +9,11 @@
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
   import Globe2Icon from "@lucide/svelte/icons/globe-2";
   import { Button } from "$lib/components/ui/button";
-  import { loadRunChatMessages, saveRunChatMessages, stampRunChatMessages } from "./run-chat-storage";
+  import {
+    loadRunChatMessages,
+    saveRunChatMessages,
+    stampRunChatMessages,
+  } from "./run-chat-storage";
   import { renderMarkdown } from "./markdown";
   import { formatChatTimestamp, messageCreatedAt, textFromParts } from "./run-chat-message-utils";
   import {
@@ -27,7 +31,9 @@
 
   let inputText = $state("");
   let messagesEndEl: HTMLElement | undefined = $state();
-  let copyFeedback: { readonly messageId: string; readonly status: "copied" | "failed" } | undefined = $state();
+  let copyFeedback:
+    | { readonly messageId: string; readonly status: "copied" | "failed" }
+    | undefined = $state();
   let searchCapability: RunChatSearchCapability | undefined = $state();
   let copyFeedbackTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -168,7 +174,9 @@
         <MessageSquareIcon class="h-4 w-4 text-muted-foreground" />
         <div>
           <div class="text-sm font-semibold">Run chat</div>
-          <div class="text-xs text-muted-foreground">Ask questions grounded in this run's artifacts</div>
+          <div class="text-xs text-muted-foreground">
+            Ask questions grounded in this run's artifacts
+          </div>
         </div>
       </div>
       <Button
@@ -186,7 +194,11 @@
 
   <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
     <div class="sr-only" aria-live="polite" role="status">
-      {copyFeedback?.status === "copied" ? "Message copied" : copyFeedback?.status === "failed" ? "Copy failed" : ""}
+      {copyFeedback?.status === "copied"
+        ? "Message copied"
+        : copyFeedback?.status === "failed"
+          ? "Copy failed"
+          : ""}
     </div>
 
     {#if chat.messages.length === 0}
@@ -230,15 +242,24 @@
             {/if}
             <button
               type="button"
-              class="inline-flex h-5 items-center gap-1 rounded px-1.5 transition-colors {message.role === 'user'
+              class="inline-flex h-5 items-center gap-1 rounded px-1.5 transition-colors {message.role ===
+              'user'
                 ? 'hover:bg-white/15 focus-visible:outline-1 focus-visible:outline-primary-foreground/80'
                 : 'hover:bg-background focus-visible:outline-1 focus-visible:outline-ring'}"
-              aria-label={feedback === "copied"
-                ? "Message copied"
-                : feedback === "failed"
-                  ? "Copy failed"
-                  : "Copy message"}
-              title={feedback === "copied" ? "Copied" : feedback === "failed" ? "Copy failed" : "Copy message"}
+              aria-label={
+                feedback === "copied"
+                  ? "Message copied"
+                  : feedback === "failed"
+                    ? "Copy failed"
+                    : "Copy message"
+              }
+              title={
+                feedback === "copied"
+                  ? "Copied"
+                  : feedback === "failed"
+                    ? "Copy failed"
+                    : "Copy message"
+              }
               onclick={() => void handleCopy(message.id, messageText)}
             >
               {#if feedback === "copied"}
@@ -254,7 +275,10 @@
       {/if}
     {/each}
 
-    {#if isBusy && (chat.messages.length === 0 || chat.messages[chat.messages.length - 1]?.role === "user")}
+    {#if
+      isBusy &&
+      (chat.messages.length === 0 || chat.messages[chat.messages.length - 1]?.role === "user")
+    }
       <div
         class="mb-3 w-auto mr-auto flex items-center gap-2 rounded-lg border border-border bg-secondary px-3.5 py-2.5"
       >
@@ -264,7 +288,9 @@
     {/if}
 
     {#if chat.error !== undefined}
-      <div class="mb-3 rounded-lg border border-[#d9c89a] bg-[#fbf6ea] px-3 py-2 text-[12px] text-[#8a6116]">
+      <div
+        class="mb-3 rounded-lg border border-[#d9c89a] bg-[#fbf6ea] px-3 py-2 text-[12px] text-[#8a6116]"
+      >
         {chat.error.message}
       </div>
     {/if}
@@ -281,7 +307,8 @@
         rows={2}
         bind:value={inputText}
         onkeydown={handleKeyDown}
-        disabled={isBusy}></textarea>
+        disabled={isBusy}
+      ></textarea>
       <Button
         class="self-end"
         size="icon"

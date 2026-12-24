@@ -70,7 +70,9 @@
   </div>
   {#if framework.gaps.length > 0}
     <div class="mt-3 rounded-lg border border-dashed border-[#d9c89a] bg-[#fbf6ea] px-4 py-3">
-      <div class="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8a6116]">
+      <div
+        class="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8a6116]"
+      >
         Framework data gaps
       </div>
       <div class="space-y-1 text-[12.5px] text-[#5c6066]">

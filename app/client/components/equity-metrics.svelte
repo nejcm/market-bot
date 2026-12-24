@@ -29,7 +29,9 @@
 </script>
 
 <section {@attach bindSection(sectionKey)} class="mt-5 scroll-mt-5">
-  <div class="border-b border-[#cfe0e3] pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-primary">
+  <div
+    class="border-b border-[#cfe0e3] pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] text-primary"
+  >
     Detailed equity metrics
   </div>
   <div class="mt-3 rounded-lg border border-border bg-card px-3.5 py-3">

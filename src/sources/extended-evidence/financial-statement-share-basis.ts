@@ -178,14 +178,12 @@ export function mixedShareBasisNotes(
           seriesKey: item.key,
           message: `SEC ${lowerFirst(item.label)} periods ending ${earlier[0]!.periodEnd} to ${earlier.at(-1)!.periodEnd} (${String(earlier.length)} retained) were last filed before ${change.at}, the latest filing to restate share-based history; filings restate ${lowerFirst(citedLabel)} for periods ending ${cited[0]!} to ${cited.at(-1)!} by ~${shareFactorLabel(citedKey, change.factor)}, so those periods are on an earlier or unconfirmed share basis and are not adjusted`,
         },
-        ...earlier.map(
-          (fact): FinancialStatementNote => ({
-            code: "earlier-share-basis",
-            seriesKey: item.key,
-            periodKey: fact.periodKey,
-            message: `${item.label} ${fact.periodKey} is on an earlier or unconfirmed share basis`,
-          }),
-        ),
+        ...earlier.map((fact): FinancialStatementNote => ({
+          code: "earlier-share-basis",
+          seriesKey: item.key,
+          periodKey: fact.periodKey,
+          message: `${item.label} ${fact.periodKey} is on an earlier or unconfirmed share basis`,
+        })),
       ];
     });
 }

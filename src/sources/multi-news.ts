@@ -487,8 +487,9 @@ async function collectProviderNews(
       const [generic, thematic] = await Promise.all([
         adapter.collect(ctx),
         ctx.thematicNewsQuery !== undefined && adapter.searchThematic !== undefined
-          ? adapter.searchThematic(ctx, ctx.thematicNewsQuery).catch(
-              (error: unknown): NewsCollectionResult => ({
+          ? adapter
+              .searchThematic(ctx, ctx.thematicNewsQuery)
+              .catch((error: unknown): NewsCollectionResult => ({
                 rawSnapshots: [],
                 newsSources: [],
                 sourceGaps: [
@@ -501,8 +502,7 @@ async function collectProviderNews(
                     message: error instanceof Error ? error.message : "Thematic news search failed",
                   }),
                 ],
-              }),
-            )
+              }))
           : undefined,
       ]);
       return [

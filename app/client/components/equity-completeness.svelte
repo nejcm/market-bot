@@ -25,9 +25,7 @@
     <span class="text-[11px] font-semibold uppercase tracking-[0.09em] text-primary">
       Completeness diagnostics
     </span>
-    <span class="font-mono text-[10px] text-[#8a8f96]">
-      as of {completeness.asOf}
-    </span>
+    <span class="font-mono text-[10px] text-[#8a8f96]">as of {completeness.asOf}</span>
   </div>
   <div class="mt-3 flex flex-wrap gap-2 font-mono text-[10px]">
     <span class="rounded border border-border bg-secondary px-2 py-1 text-foreground">
@@ -41,7 +39,11 @@
           <div class="text-[10px] font-semibold uppercase tracking-wider text-[#5c6066]">
             {dimension.label}
           </div>
-          <span class="rounded border px-1.5 py-0.5 font-mono text-[9px] {COMPLETENESS_STATUS_CLASSES[dimension.status]}">
+          <span
+            class="rounded border px-1.5 py-0.5 font-mono text-[9px] {COMPLETENESS_STATUS_CLASSES[
+              dimension.status
+            ]}"
+          >
             {dimension.status.replaceAll("-", " ")}
           </span>
         </div>

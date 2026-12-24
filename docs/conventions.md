@@ -35,7 +35,7 @@ and fixture recording.
   otherwise the test proves only that the reader accepts what the test author believes the writer
   emits. A focused unit test of a reader's own logic may construct its input.
 - `tests/web-subject-profile-reuse.test.ts`, test `reuses an FPI profile from the filing evidence
-collection path`, is the model: it calls `executeEvidenceRequestTool` with a raw SEC submissions
+  collection path`, is the model: it calls `executeEvidenceRequestTool` with a raw SEC submissions
   payload and asserts on what the tool actually returns.
 - Builders in `tests/support/fixtures.ts` remain correct for inputs the system does not produce
   (commands, config, provider payloads); they are not a licence to synthesize an artifact the system

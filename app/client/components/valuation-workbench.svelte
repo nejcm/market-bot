@@ -34,8 +34,11 @@
     </span>
   </div>
   <div class="mt-2 text-[10px] leading-snug text-muted-foreground">
-    {valuationWorkbench.priceSelectionRule}. {valuationWorkbench.trailingDisclosure}.{#if valuationWorkbench.scopeDisclosure !== undefined}
-      {valuationWorkbench.scopeDisclosure}.{/if}
+    {valuationWorkbench.priceSelectionRule}. {valuationWorkbench.trailingDisclosure}.{#if
+      valuationWorkbench.scopeDisclosure !== undefined
+    }
+      {valuationWorkbench.scopeDisclosure}.
+    {/if}
   </div>
   {#if valuationWorkbench.rows.length > 0}
     <div class="mt-3 overflow-x-auto rounded-lg border border-border">
@@ -60,7 +63,14 @@
               <td class="px-2.5 py-2">{row.periodEnd}</td>
               <td class="px-2.5 py-2">{row.publicAt}</td>
               <td class="px-2.5 py-2">{row.price}</td>
-              {#each [row.priceToEarnings, row.priceToSales, row.enterpriseValueToRevenue, row.priceToFreeCashFlow] as metric}
+              {#each
+                [
+                  row.priceToEarnings,
+                  row.priceToSales,
+                  row.enterpriseValueToRevenue,
+                  row.priceToFreeCashFlow,
+                ] as metric
+              }
                 <td
                   class="px-2.5 py-2 text-right {metric.status === 'value'
                     ? 'text-foreground'
@@ -81,20 +91,23 @@
   {/if}
   {#if valuationWorkbench.unpricedPeriods.length > 0}
     <div class="mt-2 text-[10px] leading-snug text-muted-foreground">
-      {valuationWorkbench.unpricedPeriods.length} period{valuationWorkbench.unpricedPeriods.length === 1
+      {valuationWorkbench.unpricedPeriods.length} period{valuationWorkbench.unpricedPeriods
+        .length === 1
         ? ""
-        : "s"} without price history: {valuationWorkbench.unpricedPeriods.join(", ")}.
+        : "s"}
+      without price history: {valuationWorkbench.unpricedPeriods.join(", ")}.
     </div>
   {/if}
   {#if valuationWorkbench.rows.length === 0 && valuationWorkbench.unpricedPeriods.length === 0}
-    <div class="mt-3 rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-muted-foreground">
-      Historical multiples suppressed: {valuationWorkbench.suppressionReasons.join("; ") || "no compatible inputs"}.
+    <div
+      class="mt-3 rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-muted-foreground"
+    >
+      Historical multiples suppressed:
+      {valuationWorkbench.suppressionReasons.join("; ") || "no compatible inputs"}.
     </div>
   {/if}
   <div class="mt-4 flex flex-wrap items-baseline justify-between gap-2">
-    <div class="text-[10px] font-semibold uppercase tracking-wider text-[#5c6066]">
-      Peer table
-    </div>
+    <div class="text-[10px] font-semibold uppercase tracking-wider text-[#5c6066]">Peer table</div>
     <div class="font-mono text-[10px] text-primary">
       supportability · {valuationWorkbench.peerSupportability}
     </div>
@@ -129,7 +142,9 @@
       </table>
     </div>
   {:else if valuationWorkbench.peerSuppression !== undefined}
-    <div class="mt-2 rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-muted-foreground">
+    <div
+      class="mt-2 rounded-lg border border-border bg-secondary px-4 py-3 text-sm text-muted-foreground"
+    >
       {valuationWorkbench.peerSuppression}
     </div>
   {/if}
@@ -139,7 +154,9 @@
     </div>
     <div class="mt-2 space-y-2">
       {#each excludedPeerRows as peer}
-        <div class="rounded-lg border border-dashed border-border bg-secondary px-3 py-2 text-[10px]">
+        <div
+          class="rounded-lg border border-dashed border-border bg-secondary px-3 py-2 text-[10px]"
+        >
           <span class="font-mono font-semibold">{peer.symbol}</span>
           · {peer.role} · {peer.reason}
           {@render citeChips(peer.sourceIds)}

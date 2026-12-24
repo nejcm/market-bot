@@ -1,6 +1,10 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { RunWorkspaceCapitalReturnHistoryView, BindSection, RunWorkspaceSectionKey } from "../run-workspace-view";
+  import type {
+    RunWorkspaceCapitalReturnHistoryView,
+    BindSection,
+    RunWorkspaceSectionKey,
+  } from "../run-workspace-view";
 
   interface Props {
     readonly history: RunWorkspaceCapitalReturnHistoryView;
@@ -22,7 +26,8 @@
     </span>
   </div>
   <p class="mt-2 text-[11px] text-muted-foreground">
-    Dividends paid and share repurchases, {history.basis}. Payout is dividends paid / net income of the same fiscal year.
+    Dividends paid and share repurchases, {history.basis}. Payout is dividends paid / net income of
+    the same fiscal year.
   </p>
   <div class="mt-3 overflow-x-auto rounded-lg border border-border">
     <table class="w-full min-w-[580px] border-collapse text-left">

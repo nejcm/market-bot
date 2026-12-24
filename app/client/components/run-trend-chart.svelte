@@ -10,7 +10,9 @@
   let chartWidth = $state(0);
 
   const maxRuns = $derived(Math.max(1, ...points.map((point) => point.runs)));
-  const labelStep = $derived(Math.max(1, Math.ceil((points.length * 44) / Math.max(1, chartWidth))));
+  const labelStep = $derived(
+    Math.max(1, Math.ceil((points.length * 44) / Math.max(1, chartWidth))),
+  );
 </script>
 
 {#if points.length === 0}
@@ -18,12 +20,19 @@
     No dated runs yet.
   </div>
 {:else}
-  <div class="mt-3 flex h-[220px] flex-col" role="img" aria-label="Runs per day" bind:clientWidth={chartWidth}>
+  <div
+    class="mt-3 flex h-[220px] flex-col"
+    role="img"
+    aria-label="Runs per day"
+    bind:clientWidth={chartWidth}
+  >
     <div
       class="relative flex min-h-0 flex-1 items-end gap-1.5 border-b border-border pt-6 sm:gap-2"
     >
       <div class="pointer-events-none absolute inset-x-0 top-6 border-t border-border/40"></div>
-      <div class="pointer-events-none absolute inset-x-0 top-[calc(50%+12px)] border-t border-border/60"></div>
+      <div
+        class="pointer-events-none absolute inset-x-0 top-[calc(50%+12px)] border-t border-border/60"
+      ></div>
       {#each points as point, index}
         {@const isLatest = index === points.length - 1}
         <div
@@ -39,17 +48,21 @@
             <span
               class="absolute inset-x-0 -top-5 text-center font-mono text-[10.5px] {isLatest
                 ? 'text-foreground'
-                : 'text-muted-foreground'}">{point.runs}</span
+                : 'text-muted-foreground'}"
             >
+              {point.runs}
+            </span>
           </div>
         </div>
       {/each}
     </div>
     <div class="flex gap-1.5 pt-2 sm:gap-2">
       {#each points as point, index}
-        <span class="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center font-mono text-[10px] text-muted-foreground"
-          >{(points.length - 1 - index) % labelStep === 0 ? point.date.slice(5) : ""}</span
+        <span
+          class="min-w-0 flex-1 overflow-visible whitespace-nowrap text-center font-mono text-[10px] text-muted-foreground"
         >
+          {(points.length - 1 - index) % labelStep === 0 ? point.date.slice(5) : ""}
+        </span>
       {/each}
     </div>
   </div>

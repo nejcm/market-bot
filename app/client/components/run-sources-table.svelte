@@ -9,7 +9,10 @@
   let { sourceItems, highlightSourceId }: Props = $props();
 </script>
 
-<div class="mt-6 overflow-hidden rounded-lg border border-border bg-card" data-section="sourcesTable">
+<div
+  class="mt-6 overflow-hidden rounded-lg border border-border bg-card"
+  data-section="sourcesTable"
+>
   <div class="sm:overflow-x-auto">
     <div class="sm:min-w-160">
       <div
@@ -22,7 +25,9 @@
         <div>LINK</div>
       </div>
       {#if sourceItems.length === 0}
-        <div class="px-4.5 py-6 text-sm text-muted-foreground">This run cites no normalized sources.</div>
+        <div class="px-4.5 py-6 text-sm text-muted-foreground">
+          This run cites no normalized sources.
+        </div>
       {/if}
       {#each sourceItems as source}
         <div
@@ -39,7 +44,10 @@
           <div class="truncate font-mono text-[11.5px] font-medium text-primary" title={source.id}>
             {source.id}
           </div>
-          <div class="order-3 col-span-2 truncate text-[12.5px] text-[#1f2225] sm:order-none sm:col-span-1" title={source.title}>
+          <div
+            class="order-3 col-span-2 truncate text-[12.5px] text-[#1f2225] sm:order-none sm:col-span-1"
+            title={source.title}
+          >
             {source.title}
           </div>
           <div class="order-2 sm:order-none">

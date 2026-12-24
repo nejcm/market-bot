@@ -1,11 +1,5 @@
-// US equity exchange (NYSE/Nasdaq) trading calendar.
-// Forecast horizons are counted in trading days, not raw weekdays.
-// The resolver previously treated every weekday as a session, over-counting across holidays.
-// That let the close-window due-date check fire before the Nth real session printed.
-// It also pointed point-forecast (`macro`/`iv`) target dates at a closed market.
-// This module supplies the missing closure set so a trading day is an open weekday.
-// Closures derive deterministically from the published NYSE holiday rules: no year tables, no dependency.
-// All date math is UTC to match the YYYY-MM-DD instants used elsewhere in scoring.
+// Why: horizons count open sessions; closures derive from the published NYSE rules, so there is
+// No year table. All dates are UTC.
 
 function ymd(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -26,7 +20,6 @@ function nthWeekdayOfMonth(year: number, month: number, weekday: number, n: numb
   return utcDate(year, month, 1 + offset + (n - 1) * 7);
 }
 
-// Last occurrence of a weekday within a month.
 function lastWeekdayOfMonth(year: number, month: number, weekday: number): Date {
   const last = new Date(Date.UTC(year, month, 0));
   const offset = (last.getUTCDay() - weekday + 7) % 7;

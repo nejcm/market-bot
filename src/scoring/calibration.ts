@@ -36,7 +36,6 @@ export interface ResolvedPair {
   readonly runId: string;
   readonly generatedAt: string;
   readonly missAutopsyCause?: MissAutopsyCause;
-  /** Market Regime label in effect at forecast time; undefined when absent/unparseable. */
   readonly marketRegimeLabel?: MarketRegimeLabel;
 }
 
@@ -69,9 +68,7 @@ function meanBrierLoss(pairs: readonly ResolvedPair[]): number {
   return pairs.reduce((total, pair) => total + brierLoss(pair), 0) / pairs.length;
 }
 
-// Overall Brier for the corpus. Undefined when nothing has resolved: a Brier of
-// 0 means a perfect forecaster, so publishing it for an empty corpus would
-// Assert exactly the opposite of what is known. See src/scoring/types.ts.
+// Why: undefined, never 0, because a Brier of 0 means a perfect forecaster (ADR 0003).
 function overallBrierScore(pairs: readonly ResolvedPair[]): number | undefined {
   return pairs.length === 0 ? undefined : meanBrierLoss(pairs);
 }
@@ -473,7 +470,6 @@ export function buildCalibrationSummary(
     generatedAt: now.toISOString(),
     resolvedCount: currentPairs.length,
     duplicateForecastCount: issuedPairs.length - currentPairs.length,
-    // Omitted, never 0, when nothing has resolved — see CalibrationSummary.
     ...(currentPairs.length === 0 ? {} : { hitRate: hitCount / currentPairs.length }),
     missAutopsyCount: currentPairs.filter(({ missAutopsyCause }) => missAutopsyCause !== undefined)
       .length,

@@ -79,15 +79,7 @@ import { listRunDirNames } from "./data-paths";
 export { readReportMarketRegimeLabel, readSourceGapAttempts } from "./run-artifact-report-reader";
 export { isMissAutopsyCause } from "./run-artifact-score-reader";
 
-// ---------------------------------------------------------------------------
-// Run Artifact reader — the single read seam for persisted research runs under
-// MARKET_BOT_DATA_DIR/<run-id>/. Parses report.json, score.json, and normalized
-// Market snapshots once, leniently, at full fidelity. Callers project down to
-// What they need. Reading is intentionally tolerant: older artifacts predate the
-// Current schema, and report/schema.ts only validates on write. See ADR 0002.
-// The per-artifact shape readers live in the run-artifact-*-reader leaves; this
-// Module owns the file IO, the run directory layout, and assembly.
-// ---------------------------------------------------------------------------
+// Why: reads are tolerant because older artifacts predate the schema, which validates only writes (ADR 0002).
 
 interface RunArtifactStatus {
   readonly report: ArtifactFileStatus;
@@ -137,9 +129,7 @@ interface RunScanEntry {
 }
 
 export interface RunArtifactScan {
-  // Report-"ok" runs only.
   readonly artifacts: readonly RunArtifact[];
-  // One entry per scanned directory.
   readonly entries: readonly RunScanEntry[];
 }
 
@@ -460,8 +450,6 @@ export async function loadRunArtifact(runDir: string): Promise<LoadedRunArtifact
   };
 }
 
-// Scans every run directory under dataDir in one pass. A missing dataDir yields
-// An empty scan.
 async function scanRunArtifactsFromDisk(dataDir: string): Promise<RunArtifactScan> {
   const runDirNames = await listRunDirNames(dataDir);
 

@@ -18,47 +18,7 @@ export const EMPTY_ANSWER: WebSubjectProfileAnswer = { answer: "", sourceIds: []
 // Profile assembly never resolves references, so a raw token would publish verbatim.
 const METRIC_TOKEN = /<<\s*metric\s*:/iu;
 
-/*
- * Research-only screen for model-authored Web Subject Profile fields.
- *
- * `webSubjectProfileExtra` projects the artifact as a `codeAssembledDigest`: the artifact always
- * wins over the model's own extras, so every scanned field reaches `assertSafeReportLanguage`
- * (schema.ts:335-371) with no draft that any repair reprompt could rewrite. A deep AAPL run
- * (`2026-09-07T09-51-24-783Z-a23bf02b`) died on `openGaps`; the same gate also scans
- * `subjectSummary.answer`, `questions.<key>.answer`, `recentMaterialEvents[].claim`, and
- * `factLedger[].claim`.
- *
- * The screen runs at the source instead of in the gate. Deciding, from wording alone, whether a
- * match names a declared absence or an authored assertion is exactly what a narrowed pattern could
- * not do: an assertion sits on either side of the term, or inside the subject enumeration, and
- * three separate attempts each left a hole. So tripping model-authored text is dropped or replaced
- * rather than reworded, and its absence is declared instead of laundered.
- *
- * Origin decides the disposition, which is why the screen is applied per call site rather than to
- * a merged structure:
- * - `subjectSummary` and `questions.<key>` are required, fixed-shape answers. A tripping answer is
- *   replaced by a code-generated withheld notice; removing the field would break the shape.
- *   Keeping the original sourceIds is a choice, not a schema necessity: `EMPTY_ANSWER` is the
- *   sanctioned unusable-answer sentinel (citation rejections already use it at parse), which makes
- *   `requireAny` false and which markdown and the Console both suppress. Inheritance is kept so
- *   the notice stays visible and so `profileSourceIds` / `artifact.sourceIds` still list the
- *   sources that produced the withheld text — those IDs gate framework reconciliation and reuse.
- *   Partial-acceptance impact is computed from the pre-screen `parsed.profile`, so inheritance does
- *   not reach it. The attribution cost is that a withheld answer still carries those citations;
- *   `citedAnswer`, `companyDescription`, and `substantiveAnswerSourceIds` must not treat the notice
- *   as a real answer.
- * - `recentMaterialEvents`, `factLedger`, and `openGaps` are arrays, so they take drop-plus-count:
- *   tripping entries are dropped and one code-generated notice carrying the count is appended.
- *   Inheritance of withheld sourceIds on those notice facts is forced: the extras reader drops
- *   zero-sourceId facts, and an emptied `factLedger` then fails sidecar reuse reads.
- * - model-authored entries (and entries read back off disk, whose origin is no longer knowable)
- *   are dropped or replaced, and the run declares what it withheld: the notice plus a matching
- *   SourceGap. The original wording stays in the run's raw `stages.json` stage output.
- * - the code-generated summaries below are asserted, not dropped: wording the generator produced
- *   is a bug in the generator, and laundering it would hide that.
- * - externally-derived failure detail interpolated into an empty artifact is replaced wholesale
- *   (see `emptyArtifact`); a provider error string is neither ours to assert on nor safe to keep.
- */
+// Why: no draft can rewrite this digest, so it is screened where it is produced, by origin (ADR 0001).
 // SubjectLabel and companyName are model-authored but out of scope: webSubjectProfileSegments
 // Does not scan them, so they cannot fail the gate. This screen covers every scanned string.
 export interface ScreenableProfileFields {
@@ -290,7 +250,7 @@ function readFacts(
       disallowedSourceIds.length > 0
     ) {
       // Per-item rejection: this fact is dropped, but siblings in the same
-      // Array are still evaluated (B1.1). The allowlist check above still
+      // Array are still evaluated. The allowlist check above still
       // Rejects the whole item if any cited id is disallowed — no partial
       // Admission of a mixed valid/invalid sourceIds list (non-negotiable).
       rejections.push({

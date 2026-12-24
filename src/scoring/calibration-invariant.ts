@@ -1,16 +1,4 @@
-/**
- * The zero-resolution invariant for Calibration summaries: with no resolved
- * Predictions there is no hit rate and no Brier score, so neither field is
- * Published, and neither is the legacy skill score derived from them. A Brier
- * Score of 0 describes a perfect forecaster, which is the opposite of what an
- * Empty corpus knows.
- *
- * `buildCalibrationSummary` enforces this when writing, but summaries already on
- * Disk were written before it existed and still carry the zeros. Every disk
- * Boundary therefore normalizes on read rather than trusting the stored file:
- * `parseCalibrationContext` for the prompt path, `readCalibrationSummary` for
- * The Research Console, and `calibrationHeadline` for the Console view model.
- */
+// Why: summaries written before this invariant hold zeros, so every disk read normalizes too (ADR 0003).
 
 /** Rendered wherever an unmeasured headline metric would otherwise print. */
 export const NO_RESOLVED_METRIC_TEXT = "not yet measured (no resolved Predictions)";

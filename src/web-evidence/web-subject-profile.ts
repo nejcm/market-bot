@@ -60,7 +60,7 @@ export function normalizedSubjectId(subject: string): string {
 // SEC filing Sources (10-K/10-Q text) are high-trust primary evidence that the
 // Company Web Subject Profile may cite alongside gathered web Sources. They live
 // In `extendedSources` with provider `sec-edgar`. `snippet` must be present: a
-// Filing whose text failed to ingest (see A1 in the run-quality remediation plan)
+// Filing whose text failed to ingest
 // Still surfaces a metadata-only source/item so the filing-basis date and
 // FilingPackets keep working, but that source carries no filing text and must
 // Never become citable evidence for a text-grounded stage — a model instructed
@@ -517,7 +517,7 @@ function evidenceScopeForSubject(
   };
 }
 
-// Finding 2: a surviving factLedger entry alone does not make a heavily
+// A surviving factLedger entry alone does not make a heavily
 // Gutted profile safe to disclose at the lowest severity. "no-cap" is only
 // Warranted when the surviving content is substantively usable:
 // - A majority of the subject's questions were answered (>= 50%) — below
@@ -556,7 +556,6 @@ function partialAcceptanceImpact(
 // Bound the safe field-path disclosure duplicated into gap and report surfaces.
 const MAX_DETAILED_REJECTIONS = 5;
 
-// Joins safe field paths and appends an "and N more" overflow note when needed.
 function withOverflowSuffix(shown: readonly string[], totalCount: number, joiner: string): string {
   const remaining = totalCount - shown.length;
   const base = shown.join(joiner);

@@ -79,7 +79,7 @@ export function computeWebSourceUsage(
   );
   // Web sources cited only in authored extras count as real usage, so fold them into the
   // Usage union (keeps `unused` and usageWarning from flagging genuinely used sources) while
-  // Reporting them separately from primary reportCited (run-review finding #1).
+  // Reporting them separately from primary reportCited.
   const extrasCitedIds = new Set(
     [...collectExtrasSourceIds(report.extras)].filter((id) => acceptedIds.has(id)),
   );

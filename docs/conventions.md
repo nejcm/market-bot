@@ -9,7 +9,17 @@
 - **Custom runtime validation at boundaries.** Validate untrusted reads with type guards (`isRecord`, `readString`, `readNumber`); see `src/report/schema.ts` and `src/guards.ts`. No Zod dependency.
 - **Early returns** over deep nesting (>4 levels is a smell).
 - **Name your magic numbers.** Pattern in repo: `MAX_SCORE_ATTEMPTS`, `SCORE_FILE`.
-- **No comments unless the "why" is non-obvious.**
+- **No new comments** (lint-enforced by `market-bot/no-new-comments`). Delete a comment that repeats the code, and
+  record a decision in an [ADR](./adr/README.md). The rule still allows:
+  - tool directives (`oxlint-disable`, `eslint-disable`, `@ts-*`, `svelte-ignore`, `/// <reference`) and shebangs,
+    because tools read them;
+  - `Why:` for a non-obvious reason or trap at one place in the code, too local for an ADR, at most two lines;
+  - `Shortcut:` for a known limit and when to fix it, at most two lines;
+  - a comment line that starts with a link.
+
+  Older comments are counted per file in `scripts/lint/comment-baseline.json`. A file may not exceed its count,
+  and when it drops, lint asks you to lower the number. The rule counts lines, so it cannot see one old comment
+  swapped for a new one, and it does not see `.css` or `.html` files.
 
 ## Testing
 

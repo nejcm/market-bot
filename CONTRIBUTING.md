@@ -21,7 +21,7 @@ The Bun version is the `packageManager` field in `package.json`; CI reads it fro
 | ------------------- | ------------------------------------------------------------------------------- |
 | `bun test`          | Run all tests                                                                   |
 | `bun run typecheck` | TypeScript type-check (no emit)                                                 |
-| `bun run lint`      | Lint with oxlint (errors only block)                                            |
+| `bun run lint`      | Lint with oxlint (errors only block), including the ban on new comments         |
 | `bun run lint:fix`  | Lint and auto-fix                                                               |
 | `bun run fmt`       | Format with oxfmt                                                               |
 | `bun run fmt:check` | Check formatting without writing                                                |

@@ -49,6 +49,11 @@ The CLI, Research Console, orchestration, and durable Run Artifacts share one pl
   and Verified Market Snapshots. Distinguish absent from malformed data; keep single-consumer sidecars with
   their owner. Deep-equity readers project the bundle only, with no production legacy-sidecar fallback.
   Legacy sidecars may remain for audit but have no production authority.
+- `report.extras` readers are structural, not validating: a row drops only when it is not a record or a value has
+  the wrong primitive type. An absent collection stays absent, since it renders differently from an empty one. A
+  row with empty or malformed text is kept, because source-ID traversal still cites it. Whether a row is worth
+  showing is each renderer's decision. For a mixed source-ID array the reader keeps the valid entries plus a
+  completeness flag: Markdown rejects the whole array, the Console shows the valid entries.
 - Use the Run Artifact Index only after schema/freshness checks; otherwise warn and read disk. Research,
   alpha-search, and score mutations write through existing index rows; index failures are non-fatal.
 - Preserve outcome-ledger state as `ok`, `absent`, or `malformed`, plus valid child rows. Enable SQLite foreign

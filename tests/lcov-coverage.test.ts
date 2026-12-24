@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { aggregateLcov, coveragePercent, evaluateCoverage } from "../scripts/lcov-coverage";
+import {
+  aggregateLcov,
+  coveragePercent,
+  evaluateCoverage,
+  mergeLcov,
+} from "../scripts/lcov-coverage";
 
 const THRESHOLDS = { minLinePercent: 80, minFunctionPercent: 80 } as const;
 
@@ -123,5 +128,22 @@ describe("evaluateCoverage", () => {
     expect(evaluation.linePercent).toBe(100);
     expect(evaluation.functionPercent).toBe(0);
     expect(evaluation.failures).toEqual(["Function coverage 0.00% is below 80%"]);
+  });
+});
+
+function shard(hits: readonly [number, number], functionsHit: number): string {
+  return `SF:src/a.ts\nFNF:3\nFNH:${functionsHit}\nDA:1,${hits[0]}\nDA:2,${hits[1]}\nLF:2\nLH:1\nend_of_record\n`;
+}
+
+describe("mergeLcov", () => {
+  test("unions lines per file and takes the best shard's function hits", () => {
+    const other = "SF:src/b.ts\nFNF:1\nFNH:0\nDA:9,0\nLF:1\nLH:0\nend_of_record\n";
+
+    expect(mergeLcov([shard([4, 0], 1), shard([0, 2], 2) + other])).toEqual({
+      linesFound: 3,
+      linesHit: 2,
+      functionsFound: 4,
+      functionsHit: 2,
+    });
   });
 });

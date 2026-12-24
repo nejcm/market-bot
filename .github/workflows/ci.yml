@@ -43,16 +43,46 @@ jobs:
       - run: bun run typecheck
       - run: bun run app:build
 
-  test:
-    name: Test
+  test-shard:
+    name: Test shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
-      - run: bun run test:coverage
+      - run: bun run test:coverage --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: shard-${{ matrix.shard }}
+          path: coverage/shard-${{ matrix.shard }}
+          retention-days: 7
+
+  test:
+    name: Test
+    needs: test-shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: shard-*
+          path: coverage
+      - run: bun run scripts/merge-test-shards.ts coverage
+      - run: test "${{ needs.test-shard.result }}" = success
+        if: ${{ !cancelled() }}
 
   knip:
     name: Knip

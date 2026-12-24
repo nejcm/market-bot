@@ -37,15 +37,13 @@
     "lint:staged": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check src tests scripts app/*.ts app/*.js app/client",
-    "commitlint": "commitlint",
+    "commitlint": "bun run scripts/commit-msg.ts",
     "knip": "knip",
     "audit": "bun audit --audit-level=high",
     "check": "bun run fmt && bun run lint && bun run fmt:check && bun run typecheck && bun run knip && bun run app:build && bun run test:coverage"
   },
   "devDependencies": {
     "@ai-sdk/svelte": "4.0.208",
-    "@commitlint/cli": "21.0.1",
-    "@commitlint/config-conventional": "21.0.1",
     "@lucide/svelte": "1.17.0",
     "@sveltejs/vite-plugin-svelte": "7.1.2",
     "@tailwindcss/vite": "4.3.0",

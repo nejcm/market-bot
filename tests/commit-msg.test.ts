@@ -34,6 +34,7 @@ describe("commit message rules", () => {
     ["chore: a.", "full stop"],
     ["chore: a ", "whitespace"],
     [`chore: ${"a".repeat(66)}`, "72 characters"],
+    ["docs: a\nbody", "blank line"],
     [`docs: a\n\n${"b".repeat(101)}`, "100 characters"],
     [`docs: a\n\nbody\n\n${TRAILER}\n`, "Co-authored-by"],
     [`docs: a\r\n\r\n${TRAILER.toLowerCase()}\r\n`, "Co-authored-by"],

@@ -42,6 +42,8 @@ export function commitMessageErrors(raw: string): readonly string[] {
       header.length <= HEADER_MAX,
       `header must not exceed ${String(HEADER_MAX)} characters, it has ${String(header.length)}`,
     ],
+    // Git folds lines up to the first blank one into the subject, and release.ts puts that in the changelog.
+    [(body[0] ?? "").trim() === "", "a blank line must follow the header"],
     [
       body.every((line) => line.length <= BODY_LINE_MAX || /\bhttps?:\/\/\S/u.test(line)),
       `body lines must not exceed ${String(BODY_LINE_MAX)} characters, except lines with a URL`,

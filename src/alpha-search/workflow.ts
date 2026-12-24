@@ -103,9 +103,8 @@ export interface AlphaSearchRunAnalytics {
   readonly alphaSearch: {
     readonly socialCandidateCount: number;
     readonly secCandidateCount: number;
-    /** All Yahoo-validated leads before the display limit is applied. */
     readonly validLeadCount: number;
-    /** Equals validLeadCount; retained for analytics-shape compatibility. */
+    // Shortcut: equals validLeadCount, kept for the analytics shape; drop it at the next shape change.
     readonly researchLeadCount: number;
     readonly rejectedCandidateCount: number;
     readonly fundamentalGapCount: number;
@@ -427,7 +426,6 @@ function buildAlphaSearchAnalytics(input: {
   readonly rankedCandidates: readonly SocialMomentumRankedCandidate[];
   readonly secCandidates: readonly SecDiscoveryCandidate[];
   readonly validLeads: readonly YahooValidatedLead[];
-  /** Number of Yahoo-validated leads evaluated by downstream consumers. */
   readonly researchLeadCount: number;
   readonly rejectedCandidates: readonly (
     | YahooRejectedCandidate

@@ -199,13 +199,9 @@ export function isResponseSizeRejectionGap(gap: SourceGap): boolean {
   return Array.isArray(failures) && failures.at(-1)?.classification === "response-too-large";
 }
 
-// Matches unmapped SEC filing messages produced by the alpha-search SEC discovery path.
-// Each such gap has source "sec-alpha-search" and a message of the form
-// "SEC filing <FORM> <YYYY-MM-DD> did not map to a ticker".
 const UNMAPPED_SEC_FILING_RE =
   /^SEC filing (?<form>[A-Z0-9/-]+) (?<date>\d{4}-\d{2}-\d{2}) did not map to a ticker$/u;
 
-// Returns true for unmapped-SEC-filing source gaps.
 export function isUnmappedSecFilingGap(gap: SourceGap): boolean {
   return gap.source === "sec-alpha-search" && UNMAPPED_SEC_FILING_RE.test(gap.message);
 }
@@ -242,8 +238,6 @@ export function compactUnmappedSecFilingGaps(gaps: readonly SourceGap[]): readon
 // Listing the first-seen union of fact names.
 const SEC_COMPANY_FACTS_PREFIX = "Missing SEC company facts: ";
 
-// Parses the ordered fact list from a sec-edgar company-facts gap. Returns undefined
-// For any other gap (non-SEC source, different message, or an empty fact list).
 function secCompanyFactNames(gap: SourceGap): readonly string[] | undefined {
   if (gap.source !== "sec-edgar") {
     return undefined;

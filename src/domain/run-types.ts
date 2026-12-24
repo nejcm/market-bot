@@ -8,11 +8,8 @@ export type ResearchJobType = JobType;
 type RunTypeAssetArg = "none" | "required" | { readonly fixed: AssetClass };
 
 export interface RunTypeMeta {
-  // CLI asset argument mode.
   readonly assetArg: RunTypeAssetArg;
-  // Takes --deep.
   readonly supportsDepth: boolean;
-  // Single-symbol run (equity/crypto).
   readonly isInstrument: boolean;
   // Eligible for the live web-gather loop (still gated at runtime on --deep,
   // An Exa key, and positive budgets).
@@ -26,10 +23,6 @@ export interface RunTypeMeta {
   readonly producesSynthesisReport: boolean;
 }
 
-// Single source of truth for the two CLI capability predicates
-// (jobSupportsAsset / jobSupportsDepth) and the instrument-run guard. Keyed by
-// Every research job type; an exhaustive Record so a new run type cannot be
-// Added without declaring its capabilities here.
 export const RUN_TYPE_REGISTRY: Record<ResearchJobType, RunTypeMeta> = {
   "market-overview": {
     assetArg: "required",
@@ -97,9 +90,6 @@ export const RUN_TYPE_REGISTRY: Record<ResearchJobType, RunTypeMeta> = {
   },
 };
 
-// Membership guard for the eight research job types. Returns false for
-// Operational job types (score, calibration, cache-prune, provider-health,
-// History-*) and any other string, narrowing to ResearchJobType when true.
 export function isResearchJobType(value: string): value is ResearchJobType {
   return runTypeMeta(value) !== undefined;
 }
@@ -108,8 +98,6 @@ function runTypeMeta(jobType: string): RunTypeMeta | undefined {
   return (RUN_TYPE_REGISTRY as Record<string, RunTypeMeta | undefined>)[jobType];
 }
 
-// Capability lookups return false for unknown/operational job types (score,
-// Calibration, cache-prune, provider-health, history-*), which carry no entry.
 export function runTypeSupportsAsset(jobType: string): boolean {
   return runTypeMeta(jobType)?.assetArg === "required";
 }

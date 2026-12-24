@@ -21,14 +21,8 @@ export interface MarketSnapshot {
   // At the single normalize point. Optional: absent for Massive fallback quotes,
   // ETFs/ADRs, or any payload lacking these fields. See ADR 0004.
   readonly fundamentals?: MarketFundamentals;
-  // The observedAt field records when this snapshot was fetched, not when the quote was struck.
-  // An upstream-cached prior-session price still carries a fresh fetch time in observedAt.
-  // Judge price age from quoteTimeUtc when present; only Yahoo populates it today.
+  // Why: observedAt is the fetch time; judge price age from quoteTimeUtc (ADR 0004).
   readonly observedAt: string;
-  // The quoteTimeUtc field records the provider's quote timestamp in ISO 8601 UTC.
-  // The field is optional and is emitted only for payloads with a Yahoo regularMarketTime.
-  // The quoteTimeUtc field is not interchangeable with observedAt and is never a fetch time.
-  // Deterministic artifact renderers consume it through resolveMarketSnapshotPriceAsOf; see ADR 0004.
   readonly quoteTimeUtc?: string;
 }
 
@@ -130,10 +124,6 @@ interface MarketContextItem {
   readonly metrics?: Record<string, number | string>;
 }
 
-// ---------------------------------------------------------------------------
-// Verified Market Snapshot (ADR 0004)
-// ---------------------------------------------------------------------------
-
 export interface OhlcvBar {
   /** YYYY-MM-DD (UTC calendar date) */
   readonly date: string;
@@ -144,7 +134,7 @@ export interface OhlcvBar {
   readonly volume: number;
 }
 
-/** Canonical indicator key schema, locked in ADR 0004. Phase A.2 matches these keys. */
+// Why: numeric verification matches these keys by name.
 export interface IndicatorMap {
   readonly ema10: number | null;
   readonly sma50: number | null;
@@ -167,10 +157,8 @@ export interface VerifiedMarketSnapshot {
   readonly analysisDate: string;
   /** ISO timestamp of the underlying payload fetch — original fetch time when served from cache (provenance for the report Source) */
   readonly fetchedAt: string;
-  /** Date of last bar used */
   readonly latestSessionDate: string;
   readonly latestSessionStatus?: "unverified";
-  /** Latest session bar */
   readonly ohlcv: OhlcvBar;
   readonly indicators: IndicatorMap;
   /** Last ~30 sessions */

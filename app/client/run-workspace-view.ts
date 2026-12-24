@@ -213,8 +213,6 @@ export type RunWorkspaceSectionKey =
   | "equityCompleteness"
   | "rawMarkdown";
 
-/* Section components take this to register their element for the nav and to
-   stamp `data-section`. Named once so the callback shape stays a single edit. */
 export type BindSection = (key: RunWorkspaceSectionKey) => (el: HTMLElement) => void;
 
 export interface RunWorkspaceTableOfContentsEntry {
@@ -223,7 +221,6 @@ export interface RunWorkspaceTableOfContentsEntry {
   readonly advancedOnly: boolean;
 }
 
-/* A table-of-contents entry before the visibility filter drops it. */
 type TableOfContentsDraft = RunWorkspaceTableOfContentsEntry & { readonly visible: boolean };
 
 interface RunWorkspaceMarketRegimeView {

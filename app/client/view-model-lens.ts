@@ -152,12 +152,7 @@ function formatPosture(value: string): string {
   return value.replaceAll("-", " ");
 }
 
-// Renders financial-lens tiles dynamically from the structured artifact's
-// Lenses[].metrics[] (label/value/unit) instead of a hardcoded key list. For each
-// Lens a posture tile is emitted first, then every metric the artifact carries,
-// Formatted via the shared value-format module so server summary and client tiles
-// Stay identical. Metrics absent from the artifact are absent from the grid
-// (sparse for non-US, rich for US). See plan Q7 / revision 5.
+// Why: tiles come from the artifact, so a metric it lacks (non-US listings) is simply absent.
 export function financialLensMetricTiles(
   artifact?: FinancialLensArtifact,
 ): readonly ValuationMetricTile[] {

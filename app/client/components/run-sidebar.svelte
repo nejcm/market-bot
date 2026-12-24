@@ -1,16 +1,14 @@
 <script lang="ts">
-  import {
-    Activity,
-    Bookmark,
-    LayoutGrid,
-    ListFilter,
-    Menu,
-    Pin,
-    PinOff,
-    Play,
-    Search,
-    Target,
-  } from "@lucide/svelte";
+  import Activity from "@lucide/svelte/icons/activity";
+  import Bookmark from "@lucide/svelte/icons/bookmark";
+  import LayoutGrid from "@lucide/svelte/icons/layout-grid";
+  import ListFilter from "@lucide/svelte/icons/list-filter";
+  import Menu from "@lucide/svelte/icons/menu";
+  import Pin from "@lucide/svelte/icons/pin";
+  import PinOff from "@lucide/svelte/icons/pin-off";
+  import Play from "@lucide/svelte/icons/play";
+  import Search from "@lucide/svelte/icons/search";
+  import Target from "@lucide/svelte/icons/target";
   import { Button } from "$lib/components/ui/button";
   import { Input } from "$lib/components/ui/input";
   import { Sheet, SheetContent, SheetTrigger } from "$lib/components/ui/sheet";

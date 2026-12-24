@@ -240,7 +240,7 @@ Everything outside `runs/` is derived and rebuildable (`index rebuild`, `history
 
 ```sh
 bun run check    # fmt + lint + fmt:check + typecheck + knip + app:build + test:coverage — must pass before merge
-bun test
+bun run test
 bun run typecheck
 bun run lint
 bun run fmt

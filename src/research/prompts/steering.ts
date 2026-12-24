@@ -4,7 +4,7 @@ import type { CollectedSources } from "../../sources/types";
 import { substantiveProfileSourceIds } from "../../web-evidence/contract";
 
 // Bounded steering field shared by the spotlight-selection and final-synthesis
-// Stages so an optional market-overview prompt steers both (A3) without
+// Stages so an optional market-overview prompt steers both without
 // Replacing the deterministic market overview evidence.
 export function userSteeringField(command: ResearchCommand): Record<string, unknown> {
   if (command.jobType !== "market-overview" || command.prompt === undefined) {
@@ -30,7 +30,7 @@ export function isFreshWebSource(source: Source, profileCoveredIds: ReadonlySet<
 // True when this run gathered web sources beyond the reused/current profile that carry
 // Model-visible text at final synthesis. Mirrors the includeFreshWebText projection gate so
 // The steering only advertises fresh sources the model can actually read. Drives the fresh-web
-// Preference in buildPrimaryPredictionInstruction (run-review finding #1).
+// Preference in buildPrimaryPredictionInstruction.
 export function hasFreshWebEvidence(collectedSources: CollectedSources): boolean {
   const profileCoveredIds = substantiveProfileSourceIds(collectedSources.webSubjectProfile);
   return collectedSources.extendedSources.some(
@@ -40,7 +40,7 @@ export function hasFreshWebEvidence(collectedSources: CollectedSources): boolean
   );
 }
 
-// Bounded fresh-web steering (run-review finding #1): prefer relevant current-run web sources for
+// Bounded fresh-web steering: prefer relevant current-run web sources for
 // Genuinely recent claims over the older pre-cited profile digest, while keeping the low-trust
 // Boundary and allowing zero fresh citations. Relevance-based, never a source quota.
 export function buildFreshWebSteering(collectedSources: CollectedSources): string {

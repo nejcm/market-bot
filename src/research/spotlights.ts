@@ -206,8 +206,6 @@ export function buildSpotlightCandidates(input: {
   readonly marketSnapshots: readonly MarketSnapshot[];
   readonly historicalContext?: HistoricalResearchContext;
   readonly alphaWatchlist?: SpotlightAlphaWatchlist;
-  // Keep only the top-N ranked candidates (after dedupe) for the selector prompt.
-  // Undefined/0 keeps every candidate; ranking order is preserved either way.
   readonly candidateLimit?: number;
 }): readonly SpotlightCandidate[] {
   const alphaBySymbol = new Map(

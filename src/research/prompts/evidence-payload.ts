@@ -42,19 +42,12 @@ function normalizedSymbol(symbol: string): string {
   return symbol.trim().toUpperCase();
 }
 
-// Resolve the analysis cutoff stamped into evidence payloads and selection prompts.
-// Real entry points (runResearchJob, alpha-search workflow) always set context.analysisAsOf
-// To the run's generatedAt/startedAt, so the wall-clock branch is an unreachable defensive
-// Fallback kept only to satisfy the optional type; reaching it would reintroduce
-// Nondeterminism into prompts, so it must never fire on a real run.
+// Shortcut: unreachable wall-clock fallback for an optional type; make analysisAsOf required.
 export function resolveAnalysisAsOf(context: ResearchContext): string {
   return context.analysisAsOf ?? new Date().toISOString();
 }
 
-// Stage-specific projection knobs supplied by each stage module, so this shared payload
-// Builder carries no stage conditionals.
 export interface EvidencePayloadOptions {
-  // Final-synthesis attaches the prior-calibration block.
   readonly includePriorCalibration: boolean;
   // Which Source Gaps the stage may see. "web-gather" drops gaps no web search
   // Can close; only buildWebGatherStagePrompt sets it. Everything else: "all".
@@ -327,7 +320,7 @@ export function buildEvidencePayload(
   );
 
   // Research subject: surface registry representatives + provenance in the evidence payload
-  // So the model quotes named representatives instead of generic movers (Phase 2.2).
+  // So the model quotes named representatives instead of generic movers.
   const registrySubjectBlock: Record<string, unknown> = {};
   if (command.jobType === "research") {
     const resolvedSubject = context.resolvedSubject ?? collectedSources.resolvedSubject;

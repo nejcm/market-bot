@@ -27,10 +27,6 @@ export interface LoadedPrompt {
   readonly goal: string;
 }
 
-// ---------------------------------------------------------------------------
-// Override file key — matches the prompt file name for a given command
-// ---------------------------------------------------------------------------
-
 function overrideKey(command: ResearchCommand): string {
   if (isInstrumentCommand(command)) {
     return command.jobType;
@@ -40,10 +36,6 @@ function overrideKey(command: ResearchCommand): string {
   }
   return `${command.jobType}-${command.assetClass}`;
 }
-
-// ---------------------------------------------------------------------------
-// Default prompt directory — resolved relative to this source file
-// ---------------------------------------------------------------------------
 
 function defaultPromptDir(): string {
   return join(import.meta.dir, "../../prompts");
@@ -71,10 +63,6 @@ function rejectUnsupportedOverrideSections(
     }
   }
 }
-
-// ---------------------------------------------------------------------------
-// Loader
-// ---------------------------------------------------------------------------
 
 export async function loadStagePrompt(
   stage: StageLabel,

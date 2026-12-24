@@ -201,7 +201,6 @@ function hasAffirmativeListing(
   );
 }
 
-// Runs the structured-JSON model call; null when the provider throws (network/timeout).
 async function generatePeerProposal(
   deps: ProposerDeps,
   target: string,
@@ -249,7 +248,6 @@ export function createPeerUniverseProposer(
   return async (targetSymbol, targetInputs, exclusions) => {
     const target = targetSymbol.trim().toUpperCase();
 
-    // Fetch SEC company_tickers.json — reused (cached) from the peer fetch pipeline
     const secInit: RequestInit | undefined =
       deps.secUserAgent !== undefined
         ? { headers: { accept: "application/json", "user-agent": deps.secUserAgent } }
@@ -268,7 +266,6 @@ export function createPeerUniverseProposer(
     }
     const tickersPayload = tickersResult.payload;
 
-    // Model call: structured JSON, temperature:0 for reproducibility
     const modelContent = await generatePeerProposal(deps, target, targetInputs, exclusions);
     if (modelContent === null) {
       return { audit: emptyAudit(deps.model), unavailable: true };
@@ -276,7 +273,6 @@ export function createPeerUniverseProposer(
     const rawPeers = parseProposedPeers(modelContent);
     const modelId = deps.model;
 
-    // Deterministic per-candidate validation
     let rejectedByDirectory = 0;
     let rejectedByEtf = 0;
     let rejectedByListing = 0;
@@ -287,17 +283,14 @@ export function createPeerUniverseProposer(
     for (const raw of rawPeers) {
       const symbol = raw.symbol.trim().toUpperCase();
 
-      // Symbol shape
       if (!RESEARCH_SUBJECT_SYMBOL_RE.test(symbol)) {
         continue;
       }
-      // Skip target and duplicates
       if (symbol === target || seen.has(symbol)) {
         continue;
       }
       seen.add(symbol);
 
-      // Unsupported security-type exclusion on proposed name
       if (UNSUPPORTED_SECURITY_NAME_RE.test(raw.name)) {
         rejectedByEtf++;
         continue;
@@ -318,7 +311,6 @@ export function createPeerUniverseProposer(
         continue;
       }
 
-      // Unsupported security-type exclusion on SEC title (secondary guard)
       const secTitle = secMatch.name ?? raw.name;
       if (UNSUPPORTED_SECURITY_NAME_RE.test(secTitle)) {
         rejectedByEtf++;

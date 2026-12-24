@@ -252,8 +252,6 @@ function playbookMatchesSubject(
   return command.subjectKey !== undefined && playbook.subjectKeys.includes(command.subjectKey);
 }
 
-// Thread the resolved research subject key onto a playbook command scope so
-// Subject-keyed playbooks can be gated and mandatorily seated.
 export function playbookScopeWithSubjectKey(
   command: PlaybookCommandScope,
   subjectKey: string | undefined,

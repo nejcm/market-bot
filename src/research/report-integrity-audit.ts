@@ -634,7 +634,6 @@ function sentenceEnd(text: string, rest: string): "hard" | "ambiguous" | undefin
   return /^(?:[A-Z\d"'(“‘]|[a-z]+[A-Z])/u.test(rest) ? "ambiguous" : undefined;
 }
 
-// Blank lines always separate.
 export function summarySentenceTexts(summary: string): readonly string[] {
   return splitSummarySentences(summary).map(({ text }) => text.trim());
 }
@@ -669,7 +668,6 @@ function lineBreakCount(separator: string): number {
   return separator.split("\n").length;
 }
 
-// Drops blocked sentences, keeping the surviving text's original separators.
 export function pruneSentences(
   text: string,
   isBlocked: (sentence: string, index: number) => boolean,

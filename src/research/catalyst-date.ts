@@ -1,13 +1,3 @@
-/**
- * Deterministic catalyst date extraction.
- *
- * The model writes dated catalysts (PDUFA dates, readouts, deal closes) in prose.
- * This pure parser recovers an ISO `YYYY-MM-DD` date from the forms it actually
- * emits — ISO, month-name day-year, and calendar-quarter — so the Theme Catalyst
- * Calendar can render them as dated items. Undated or unparseable text yields
- * undefined; the calendar keeps such items without a date. No external deps.
- */
-
 const MONTHS: Readonly<Record<string, number>> = {
   jan: 1,
   january: 1,
@@ -35,7 +25,6 @@ const MONTHS: Readonly<Record<string, number>> = {
   december: 12,
 };
 
-// Quarter → the quarter-end month (calendar quarters).
 const QUARTER_END_MONTH: Readonly<Record<string, number>> = { "1": 3, "2": 6, "3": 9, "4": 12 };
 
 const ISO_RE = /\b(\d{4})-(\d{2})-(\d{2})\b/u;
@@ -56,9 +45,6 @@ function toIso(year: number, month: number, day: number): string {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-// Extracts an ISO `YYYY-MM-DD` date from catalyst prose, or undefined when none
-// Is present or parseable. ISO dates win, then explicit month-name dates, then
-// Calendar quarters (mapped to the quarter-end date).
 export function extractCatalystDate(text: string): string | undefined {
   const iso = ISO_RE.exec(text);
   if (iso !== null) {

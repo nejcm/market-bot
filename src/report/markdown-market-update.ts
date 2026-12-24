@@ -61,8 +61,6 @@ function deltaResolvedLines(delta: Record<string, unknown>): readonly string[] {
   return rows.length === 0 ? [] : ["", "Predictions resolved since last run:", ...rows];
 }
 
-// Market Update Delta — deterministic "what changed since the last comparable run".
-// Pure render of report.extras.marketUpdateDelta; market-update jobs only. Research-only.
 export function renderMarketUpdateDelta(report: ResearchReport): string {
   if (
     report.jobType !== "market-overview" &&

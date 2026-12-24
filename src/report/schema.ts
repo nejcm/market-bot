@@ -128,30 +128,7 @@ function validateScenarios(
   }
 }
 
-/*
- * Research-only validation covers model-authored report prose only (ADR 0001,
- * 2026-08-26 amendment). Collector-derived and deterministic assembly text is out of
- * scope: the boundary governs what market-bot asserts, not what its sources say, and a
- * violation the model never wrote is unfixable by a repair reprompt. Deliberately not
- * scanned, with the producer that proves each classification:
- *   extendedEvidence         collector-derived filing/news text
- *   *.figureQuotes[].quote   verbatim source spans checked against stored text (ADR 0006); never rendered as prose
- *   *.figureQuotes[].unitQuote  verbatim unit header cell of the quoted table column, checked the same way
- *   researchQualityDriver    deterministic (research/quality-driver.ts)
- *   coverageLabel            deterministic constant (sources/identity-gate.ts:NON_SEC_COVERAGE_LABEL)
- *   extras.historicalContext code-built in research/report-assembly.ts:historicalContextExtra;
- *                            items[].text quotes a prior run summary already gated on its own run
- *   extras.catalystCalendar  research/report-assembly.ts:catalystCalendarExtra; catalyst labels
- *                            duplicate report.catalysts (scanned below), macro labels are
- *                            collector titles, prediction labels are code templates
- *   extras.*.gaps            Source Gap strings emitted by code, never by the model
- *   extras.metricSections    research/extended-evidence-projections.ts; engine labels, values,
- *                            basis, reasons and causes. Assembly always strips a draft's copy
- * One model-authored surface stays unscanned, unchanged by this scoping: report.dataGaps,
- * which merges model payload.dataGaps with deterministic text (report-assembly.ts:761).
- * Predictions need no scan -- claim is rendered from the parsed expression
- * (observable-candidates.ts:172) and measurableAs is DSL, not prose.
- */
+// Why: only model-authored prose is scanned; ADR 0001 holds the closed exempt list.
 /** Thrown by {@link assertSafeReportLanguage} so callers can tell a research-only rejection apart
  *  from every other report validation error without matching on message text. `path` names the
  *  model-authored field the wording was found in; it is undefined when no single field reproduces
@@ -171,13 +148,8 @@ export class ReportLanguageViolationError extends Error {
 
 export function assertSafeReportLanguage(report: ResearchReport): void {
   const segments = modelAuthoredReportSegments(report);
-  /*
-   * Joined with newlines rather than JSON.stringify: the sentence-initial pattern needs
-   * `^` or one of `.!?;:\n` before the verb, and a JSON blob puts a quote there instead,
-   * so a field opening with "Buy the dip ..." went undetected. JSON.stringify also escapes
-   * real newlines to a literal backslash-n, which defeats that branch a second time. The
-   * delimiter matters, so keep this a newline join.
-   */
+  // Why: joined with newlines, never JSON.stringify, whose quotes and escapes defeat the
+  // Sentence-initial pattern (ADR 0001).
   const violation = violatesResearchOnly(segments.map((segment) => segment.text).join("\n"));
   if (violation !== null) {
     throw new ReportLanguageViolationError(
@@ -381,7 +353,6 @@ function validateEarningsSetupExtra(
   if (extra === undefined || !isRecord(extra)) {
     return;
   }
-  // Validate source IDs on event.
   const event = isRecord(extra.event) ? extra.event : undefined;
   if (event !== undefined) {
     if (event.eventDateStatus !== undefined && !isEarningsEventDateStatus(event.eventDateStatus)) {
@@ -450,7 +421,6 @@ function validateEarningsSetupExtra(
       throw new Error("Earnings Setup dateConflict must cite a known source and a different date");
     }
   }
-  // Validate source IDs on the deterministic implied move.
   const impliedMove = isRecord(extra.impliedMove) ? extra.impliedMove : undefined;
   if (impliedMove !== undefined) {
     validateKnownSourceIds(
@@ -461,7 +431,6 @@ function validateEarningsSetupExtra(
       errors,
     );
   }
-  // Validate source IDs on model-authored bullet sections.
   for (const key of ["expectationBar", "qualityLandmines", "guidanceCredibility"] as const) {
     const bullets = extra[key];
     if (!Array.isArray(bullets)) {
@@ -797,10 +766,7 @@ export function validateResearchReport(report: ResearchReport): ResearchReport {
     throw new Error("Research report evidenceQuality conflicts with legacy confidence");
   }
   assertEvidenceQuality(evidenceQuality);
-  /*
-   * Report Integrity / Research Quality are optional at tolerant read
-   * boundaries (historical reports predate them) but must be valid when set.
-   */
+  // Why: optional because historical reports predate them, but valid when set.
   for (const [field, value] of [
     ["reportIntegrity", report.reportIntegrity],
     ["researchQuality", report.researchQuality],

@@ -149,9 +149,6 @@ function profileAnswerSourceIds(profile: WebSubjectProfileExtraValue): ReadonlyS
   ]);
 }
 
-// Renders the SEC filing basis/verification line for company profiles from the
-// 10-K/10-Q filing items actually cited by the accepted profile, plus a
-// Disclosure when only the annual 10-K is cited.
 function companyFilingBasisLine(
   report: ResearchReport,
   profile: WebSubjectProfileExtraValue,

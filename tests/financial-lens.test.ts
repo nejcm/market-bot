@@ -850,11 +850,6 @@ describe("addFinancialLensEvidence", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Forbes/Investopedia ratio expansion: SEC + Yahoo two-tier provenance.
-// See plan: financial-lens-ratio-expansion. ADR 0004.
-// ---------------------------------------------------------------------------
-
 const CASH_FLOW_LENS_IDS = [
   "freeCashFlowProxy",
   "cashConversion",
@@ -2992,7 +2987,7 @@ describe("addFinancialLensEvidence — Forbes ratio expansion", () => {
       sourceIds: ["market-yahoo-equity-aapl"],
     });
     // No SEC -> all strength criteria undefined -> insufficient-data, even with a
-    // Yahoo-sourced payout present (revision 3).
+    // Yahoo-sourced payout present.
     expect(lensByName(result, "Financial Strength")?.posture).toBe("insufficient-data");
   });
 

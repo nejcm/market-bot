@@ -350,7 +350,7 @@ describe("frozen historical artifacts", () => {
 
   test("reads valuation workbench version 1 with a retired price-selection rule", async () => {
     // This real on-disk artifact is a historical record. Never regenerate it.
-    // The rule string it carries was retired in 6f45873, unrelated to plan 0008.
+    // The rule string it carries was retired in 6f45873.
     const artifact: unknown = await Bun.file(
       new URL(
         "fixtures/artifacts/valuation-workbench-aapl-retired-price-rule.json",

@@ -1085,7 +1085,6 @@ describe("runCli", () => {
     ]);
     expect(staleRebuildArgs).toHaveLength(2);
     expect(staleRebuildArgs[0]?.dataDir).toBe(dataDir);
-    // The CLI forwards the resolved index dbPath (config defaults it from dataDir).
     expect(staleRebuildArgs[0]?.options).toEqual({ dbPath: join(dataDir, "index.sqlite") });
   });
 
@@ -1136,7 +1135,6 @@ describe("runCli", () => {
         now: () => new Date("2026-06-01T00:00:00.000Z"),
       });
 
-      // Run must succeed despite the repair error.
       expect(result).toBe(runDir);
       expect(stderrChunks.join("")).toContain("stale-rebuild failed");
       expect(stderrChunks.join("")).toContain("simulated repair failure");

@@ -171,7 +171,6 @@ describe("reconcileBusinessFramework", () => {
     expect(result.artifact.reconciliation?.profileSourceIds).not.toContain("segment");
     expect(result.artifact.reconciliation?.profileSourceIds).not.toContain("customers");
     expect(result.artifact.reconciliation?.profileSourceIds).not.toContain("geo");
-    // Substantive answers still clear their own gaps.
     expect(result.artifact.reconciliation?.resolvedGaps).toContain("purchase-recurrence");
   });
 

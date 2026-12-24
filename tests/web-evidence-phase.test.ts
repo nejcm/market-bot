@@ -438,7 +438,7 @@ describe("Web Evidence phase", () => {
   });
 
   test("skips the SEC-only company profile when the only SEC filing source is metadata-only (A1)", async () => {
-    // A1's metadata-only fallback (evidence-request-tools.ts) surfaces a 10-K/10-Q
+    // The metadata-only fallback (evidence-request-tools.ts) surfaces a 10-K/10-Q
     // Source with no snippet whenever filing-text ingestion fails, so filingPackets
     // And latestSecFilingDate keep working. It must never make the SEC-only profile
     // Stage run against zero content: isCompanyProfileSecSource requires a snippet.

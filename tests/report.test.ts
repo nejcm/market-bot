@@ -5021,7 +5021,7 @@ describe("researchPredictionGate gap text (phase 2.4)", () => {
   });
 
   test("omits resolved-subject gap when subjectKey is set but subject string does not resolve in registry", () => {
-    // Guards the HIGH fix: identity.subjectKey is caller-provided and not proof of registry
+    // Identity.subjectKey is caller-provided and not proof of registry
     // Resolution. The gate must use resolveResearchSubjectProxy(command.subject) instead.
     const depthProfile = assemblyDepthProfile("SPY");
     const assembled = assembleResearchReport({

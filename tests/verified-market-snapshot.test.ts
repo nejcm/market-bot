@@ -26,10 +26,6 @@ import {
 } from "../src/sources/source-request";
 import { collectedSources, marketSnapshot } from "./support/fixtures";
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
 function yahooChartPayload(
   timestamps: number[],
   quote: {
@@ -134,10 +130,6 @@ function verifiedSnapshotFixture(): VerifiedMarketSnapshot {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Contract — locked indicator key schema (ADR 0004)
-// ---------------------------------------------------------------------------
-
 describe("verified-snapshot contract", () => {
   test("INDICATOR_KEYS covers every IndicatorMap key", () => {
     // `satisfies` proves the keys are valid; this proves the enumeration is complete
@@ -154,10 +146,6 @@ describe("verified-snapshot contract", () => {
     expect(rule).toContain("Never mix bar-close indicators with live quote price");
   });
 });
-
-// ---------------------------------------------------------------------------
-// ParseYahooChartOhlcv
-// ---------------------------------------------------------------------------
 
 describe("parseYahooChartOhlcv", () => {
   test("returns empty bars and dropped bars for non-object payload", () => {
@@ -245,10 +233,6 @@ describe("parseYahooChartOhlcv", () => {
     expect(droppedBars).toEqual([]);
   });
 });
-
-// ---------------------------------------------------------------------------
-// ReadYahooRegularSessionWindow — the only exchange-schedule metadata in a chart payload
-// ---------------------------------------------------------------------------
 
 /*
  * An absurd bar timestamp reaches the shared date conversion, which the session-window range check
@@ -409,10 +393,6 @@ describe("readYahooRegularSession", () => {
     ).toMatchObject({ status: "unusable", detail: expect.stringContaining("duration") });
   });
 });
-
-// ---------------------------------------------------------------------------
-// CollectVerifiedMarketSnapshot
-// ---------------------------------------------------------------------------
 
 describe("collectVerifiedMarketSnapshot", () => {
   const analysisDate = "2024-06-15";
@@ -768,10 +748,6 @@ describe("collectVerifiedMarketSnapshot", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// DeriveCanonicalInstrumentIdentity
-// ---------------------------------------------------------------------------
-
 describe("deriveCanonicalInstrumentIdentity", () => {
   const identity: InstrumentIdentity = {
     exchange: "NASDAQ",
@@ -821,10 +797,6 @@ describe("deriveCanonicalInstrumentIdentity", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// DeterministicSourceGaps: verified snapshot gap
-// ---------------------------------------------------------------------------
-
 describe("deterministicSourceGaps — verified snapshot gap", () => {
   test("adds missing-snapshot gap for equity ticker run when snapshot absent", () => {
     const gaps = deterministicSourceGaps(
@@ -863,10 +835,6 @@ describe("deterministicSourceGaps — verified snapshot gap", () => {
     expect(gaps.some((g) => g.includes("Verified Market Snapshot"))).toBe(false);
   });
 });
-
-// ---------------------------------------------------------------------------
-// BuildSourceList: verified snapshot source
-// ---------------------------------------------------------------------------
 
 describe("buildSourceList — verified snapshot source", () => {
   const snapshot = verifiedSnapshotFixture();
@@ -953,10 +921,6 @@ describe("buildSourceList — verified snapshot source", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Prediction validation against allowedSourceIds (final-synthesis seam)
-// ---------------------------------------------------------------------------
-
 function rawPrediction(sourceIds: readonly string[]): unknown {
   return {
     id: "pred-1",
@@ -985,10 +949,6 @@ describe("readPredictions — verified snapshot citations", () => {
     expect(result.errors.length).toBeGreaterThan(0);
   });
 });
-
-// ---------------------------------------------------------------------------
-// Evidence payload injection (via buildStagePrompt)
-// ---------------------------------------------------------------------------
 
 describe("buildStagePrompt — verified snapshot + identity injection", () => {
   const config: AppConfig = {
@@ -1115,10 +1075,6 @@ describe("buildStagePrompt — verified snapshot + identity injection", () => {
     );
   });
 });
-
-// ---------------------------------------------------------------------------
-// CollectSources wiring (equity ticker gate)
-// ---------------------------------------------------------------------------
 
 function wiringChartPayload(): unknown {
   const timestamps = Array.from({ length: 80 }, (_, i) => {

@@ -42,7 +42,7 @@ function gap(source: string, message = "fetch failed"): SourceGap {
   return { source, message };
 }
 
-// SEC_SECTION_MIN_SELECTED_ALPHA_CHARS (A2.5) requires 300+ alpha characters for a section to
+// SEC_SECTION_MIN_SELECTED_ALPHA_CHARS requires 300+ alpha characters for a section to
 // Be selected at all. Repeats `sentence` until the alpha-character count clears `minAlpha`, so
 // Fixtures can express "this section has substantive content" without hand-counting letters.
 function repeatToMinAlpha(sentence: string, minAlpha = 320): string {
@@ -53,7 +53,7 @@ function repeatToMinAlpha(sentence: string, minAlpha = 320): string {
   return out.trim();
 }
 
-// Matches a `secSectionOmissionGap` (A2.3): the packet built, but not every section the
+// Matches a `secSectionOmissionGap`: the packet built, but not every section the
 // 10-K (5-way) or 10-Q (4-way, no Business) model expected was extracted. `missingLabels`
 // Takes plain labels for sections whose anchor never matched at all ("absent").
 function sectionOmissionGap(
@@ -1616,13 +1616,13 @@ describe("SEC latest filing evidence tool", () => {
   });
 
   test("resolves a filing-basis date when filing text exceeds the SEC-scoped ceiling for every filing (A1/A2)", async () => {
-    // Reproduces the MSFT defect at the scale that genuinely still fails closed after A2:
+    // Reproduces the MSFT defect at the scale that genuinely still fails closed:
     // A response above the SEC-scoped ceiling (SEC_FILING_TEXT_MAX_RESPONSE_BYTES, 16MB) is a
-    // Total failure distinguishable from A2.3's partial-extraction omission gap. This is the
+    // Total failure distinguishable from the partial-extraction omission gap. This is the
     // Canary for scope creep: the message must name the SEC-scoped limit, not the unrelated
     // Global 5MB default that still applies to every other adapter. sec-submissions metadata
     // Still resolves regardless, so a filing-basis date must remain derivable from evidence
-    // Items alone (A1's metadata-only path, unchanged by A2).
+    // Items alone (the metadata-only path).
     const submissions = {
       filings: {
         recent: {
@@ -1937,7 +1937,7 @@ describe("SEC latest filing evidence tool", () => {
 
   test("golden: a normal, non-drop-cap 10-K packet is byte-identical to today's extraction", async () => {
     // Pins the exact packet text for an ordinary filing (no drop-cap typography) so a future
-    // Change to A2.5's whitespace-tolerant anchors or the 300-char selection floor cannot
+    // Change to the whitespace-tolerant anchors or the 300-char selection floor cannot
     // Silently alter output for the overwhelmingly common case. Regenerate deliberately (not
     // By loosening the assertion) if the extraction algorithm changes on purpose.
     const businessText = repeatToMinAlpha(
@@ -1988,7 +1988,7 @@ describe("SEC latest filing evidence tool", () => {
 
   test("a table-of-contents-only Business entry is omitted, never emitted as a TOC line", async () => {
     // No real Business section body exists anywhere in this document — only the TOC line
-    // Referencing it. A2.5's raised selection floor must omit Business entirely rather than
+    // Referencing it. The raised selection floor must omit Business entirely rather than
     // Let the short TOC line stand in for real section content.
     const body = [
       "Table of Contents ITEM 1. BUSINESS 5 ITEM 1A. RISK FACTORS 12 ITEM 7. MANAGEMENT'S DISCUSSION 30",
@@ -2018,7 +2018,7 @@ describe("SEC latest filing evidence tool", () => {
     expect(snippet).toContain("[Risk Factors]");
     expect(snippet).toContain("[MD&A]");
     // Business was found (the TOC line matched the anchor) but discarded as too short — distinct
-    // From Segments/Notes, which never matched an anchor at all (A2.3's "absent" case).
+    // From Segments/Notes, which never matched an anchor at all (the "absent" case).
     expect(result.gaps).toContainEqual(
       expect.objectContaining({
         source: "sec-edgar",
@@ -2059,7 +2059,7 @@ describe("SEC latest filing evidence tool", () => {
   });
 
   test("a whitespace-tolerant anchor does not match letters separated by non-whitespace", async () => {
-    // Negative test for A2.5: whitespaceTolerantLiteral only inserts `\s*` between characters,
+    // Negative test: whitespaceTolerantLiteral only inserts `\s*` between characters,
     // Which matches actual whitespace splits (drop caps, iXBRL tag boundaries) but not a digit
     // Or other non-whitespace noise splitting the literal. "B1USINESS" must not anchor Business.
     const body = [

@@ -90,7 +90,7 @@ function secSubmissions(): unknown {
   };
 }
 
-// SEC_SECTION_MIN_SELECTED_ALPHA_CHARS (A2.5) requires 300+ alpha characters for a section to
+// SEC_SECTION_MIN_SELECTED_ALPHA_CHARS requires 300+ alpha characters for a section to
 // Be selected at all. Repeats `sentence` until the alpha-character count clears `minAlpha`.
 function repeatToMinAlpha(sentence: string, minAlpha = 320): string {
   let out = "";

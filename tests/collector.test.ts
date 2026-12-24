@@ -383,7 +383,7 @@ describe("collectSources", () => {
     );
   });
 
-  // Guards A2.2: SEC_FILING_TEXT_MAX_RESPONSE_BYTES only relaxes the ceiling for the
+  // SEC_FILING_TEXT_MAX_RESPONSE_BYTES only relaxes the ceiling for the
   // `sec-filing-text` adapter's own request (set at its call site in
   // Evidence-request-tools.ts). Every other adapter, including one whose actual streamed body
   // (not just its content-length header) exceeds 5MB, must still fail at the unmodified global
@@ -3752,10 +3752,6 @@ describe("collectSources", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Phase 2.3 — researchNewsRelevanceTargets
-// ---------------------------------------------------------------------------
-
 describe("researchNewsRelevanceTargets", () => {
   test("returns proxy + non-proxy representatives for a resolved registry subject", () => {
     const command = {
@@ -3779,7 +3775,6 @@ describe("researchNewsRelevanceTargets", () => {
     const proxyTarget = targets.find((t) => t.symbol === "SMH");
     expect(proxyTarget?.name).toContain("Semiconductors");
 
-    // Proxy symbol should not appear twice
     expect(symbols.filter((s) => s === "SMH")).toHaveLength(1);
   });
 
@@ -3793,7 +3788,6 @@ describe("researchNewsRelevanceTargets", () => {
     } as const;
     const targets = researchNewsRelevanceTargets(command, resolveResearchSubject(command));
 
-    // Ai-infrastructure has no proxy; all three representatives should be returned
     const symbols = targets.map((t) => t.symbol);
     expect(symbols).toContain("NVDA");
     expect(symbols).toContain("ANET");

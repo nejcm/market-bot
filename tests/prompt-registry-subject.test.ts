@@ -4,9 +4,6 @@ import { resolveResearchSubject } from "../src/research/research-subject-identit
 import { collectedSources, marketSnapshot, newsSource } from "./support/fixtures";
 import { config, researchContext, stagePromptFromArgs } from "./support/research-context-helpers";
 
-// ---------------------------------------------------------------------------
-// Phase 2.2 — registry subject in evidence payload and missing-snapshot gaps
-// ---------------------------------------------------------------------------
 describe("phase 2.2 — registrySubject in evidence payload", () => {
   test("includes registrySubject block for resolved research subject", () => {
     const command: ResearchCommand = {

@@ -377,7 +377,6 @@ describe("buildValidation synthetic issues", () => {
       true,
       NOW,
     );
-    // Fail because coverage lanes are all missing (blocking).
     expect(summary.status).toBe("fail");
     const classes = summary.routeClassifications.map((item) => item.classification);
     // "blocking" sorts before "expected".

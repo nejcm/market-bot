@@ -894,7 +894,7 @@ describe("isCompanyProfileSecSource", () => {
     ).toBe(true);
   });
 
-  // A1's metadata-only fallback reuses the same id shape and provider so
+  // The metadata-only fallback reuses the same id shape and provider so
   // FilingPackets/latestSecFilingDate keep working when filing-text ingestion
   // Fails, but it carries no snippet. It must never become citable evidence for
   // A text-grounded stage merely because its id matches the 10-K/10-Q pattern.
@@ -917,7 +917,7 @@ describe("isCompanyProfileSecSource", () => {
 });
 
 /*
- * F3: the profile stage's own gap prose reaches `assertSafeReportLanguage` through the
+ * The profile stage's own gap prose reaches `assertSafeReportLanguage` through the
  * `codeAssembledDigest` projection, where no synthesis draft can rewrite it. Deep AAPL run
  * 2026-09-07T09-51-24-783Z-a23bf02b died that way. The screen runs where the wording is produced.
  */

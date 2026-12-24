@@ -12,7 +12,7 @@ import {
 } from "../src/research/source-plan";
 import type { CollectedSources } from "../src/sources/types";
 // Internal seam: exercises real salvage output end-to-end through the lane
-// Coverage/evidence-quality pipeline (finding 6).
+// Coverage/evidence-quality pipeline.
 import { buildWebSubjectProfileEvidence } from "../src/web-evidence/web-subject-profile";
 import {
   collectedSources,

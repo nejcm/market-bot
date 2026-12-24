@@ -1,11 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
   "entry": ["scripts/**/*.ts", "tests/**/*.ts"],
-  "project": ["src/**/*.ts", "scripts/**/*.ts", "app/**/*.ts", "app/client/**/*.{ts,svelte}"],
+  "project": ["src/**/*.ts", "scripts/**/*.ts", "app/**/*.ts", "app/client/**/*.{ts,svelte,css}"],
   "vite": {
     "config": ["app/vite.config.ts"],
     "entry": ["app/index.html"]
   },
   "ignoreExportsUsedInFile": false,
-  "ignoreDependencies": ["bun-types", "tw-animate-css"]
+  "ignoreDependencies": ["bun-types"]
 }

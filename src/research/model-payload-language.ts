@@ -7,14 +7,8 @@ export interface ModelPayloadLanguageViolation {
   readonly match: string;
 }
 
-/*
- * Every string the field holds, in traversal order. The scan below joins these with newlines
- * rather than scanning `JSON.stringify` output, matching assertSafeReportLanguage exactly: the
- * sentence-initial pattern needs `^` or one of `.!?;:\n` before the verb, and a JSON blob puts a
- * quote there instead, so a draft whose summary opens "Buy the dip" scanned clean under the blob.
- * JSON.stringify also escapes real newlines to a literal backslash-n, defeating that branch a
- * second time. The delimiter matters, so keep this a newline join.
- */
+// Why: must match assertSafeReportLanguage's newline join, or sentence-initial verbs go
+// Undetected (ADR 0001).
 function payloadStrings(value: unknown): readonly string[] {
   if (typeof value === "string") {
     return [value];

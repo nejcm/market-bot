@@ -1,31 +1,4 @@
-// Shared contract for the three `report.extras` payloads that have a single producer
-// In src/research/extended-evidence-projections.ts and several independent readers:
-// The markdown renderers, the source-id traversal, and the Research Console.
-//
-// Two type families, on purpose:
-//
-//   *Extra      — what the producer emits. Narrow, artifact-derived, used as the
-//                 Producer's return annotation so an unsupported phase, section
-//                 Name, posture, or subject kind is a compile error at the source.
-//   *ExtraValue — what the readers return. STRUCTURAL, not validating. It admits
-//                 Everything the markdown renderers accepted before this module
-//                 Existed, because the readers replaced ad-hoc `isRecord` walks
-//                 And constraint 5 of the plan makes those walks the spec.
-//
-// So the readers do not decide what is renderable. They drop a row only where the
-// Old walks dropped it — a non-record, or a value of the wrong primitive type —
-// And every "is this worth showing" question (empty text, unknown subject kind,
-// Missing phase, equity trims) stays in the renderer that asks it. Two rules
-// Follow from that and are easy to get wrong:
-//
-//   - An absent collection stays absent. `sections: undefined` and `sections: []`
-//     Render differently (omitted section vs a bare header), so the reader must
-//     Not default one to the other.
-//   - A row whose text is empty or malformed is KEPT, because the source-id
-//     Traversal still cites it. Only the renderer skips it.
-//
-// The leaf readers shared back into src/run-artifacts.ts (readWebSubjectProfileAnswer,
-// ReadWebSubjectProfileFacts) are the strict artifact ones, moved here unchanged.
+// Why: *Extra types are what producers emit; *ExtraValue readers are structural, not validating (ADR 0002).
 
 import type { SubjectKind } from "../domain/evidence";
 import type { FigureQuote, RenderedMetric } from "../domain/report";
@@ -51,10 +24,6 @@ import {
 } from "../web-evidence/contract";
 import { isRecord, readString, readStringArray, readStringVerbatim } from "../guards";
 import { readFigureQuotes } from "./figure-quotes";
-
-// ---------------------------------------------------------------------------
-// Producer contract
-// ---------------------------------------------------------------------------
 
 // The model may attach a narrative `text` to a section; everything else is the
 // Deterministic artifact section verbatim.
@@ -111,10 +80,6 @@ function isReconcilableGapTopic(value: unknown): value is ReconcilableGapTopic {
 }
 
 export type MetricSectionsExtra = readonly MetricSection[];
-
-// ---------------------------------------------------------------------------
-// Reader results
-// ---------------------------------------------------------------------------
 
 // A gap is a bare text, or a text with a code when the code is recognized.
 // Choosing which part to display is render policy.
@@ -219,10 +184,6 @@ interface MetricSectionValue {
   readonly metrics: readonly MetricResultValue[];
 }
 
-// ---------------------------------------------------------------------------
-// Shared helpers
-// ---------------------------------------------------------------------------
-
 const LENS_VALUE_UNITS: ReadonlySet<string> = new Set<LensValueUnit>([
   "ratio",
   "ratio-percent",
@@ -239,11 +200,7 @@ function isSubjectKind(value: unknown): value is SubjectKind {
   return value === "company" || value === "crypto-asset" || value === "theme";
 }
 
-// The two consumers genuinely disagreed at HEAD: markdown treated an array with
-// Any non-string member as wholly malformed, the Console kept the valid entries.
-// No single array can satisfy both, so the reader keeps the more informative
-// Half — the valid entries — plus a `*Complete` flag, and markdown re-applies
-// Its all-or-nothing rule at the point of use.
+// Why: Markdown rejects a mixed array, the Console keeps its valid entries, so return both facts (ADR 0002).
 function stringList(
   value: Record<string, unknown>,
   key = "sourceIds",
@@ -274,10 +231,6 @@ export function webSubjectProfileQuestionKeys(
     ? WEB_SUBJECT_PROFILE_QUESTION_KEYS[subjectKind]
     : WEB_SUBJECT_PROFILE_QUESTION_KEYS.company;
 }
-
-// ---------------------------------------------------------------------------
-// Business framework
-// ---------------------------------------------------------------------------
 
 function readBusinessFrameworkMetric(value: unknown): BusinessFrameworkMetric | undefined {
   if (!isRecord(value)) {
@@ -469,10 +422,6 @@ export function readPhaseMetric(metricSections: unknown): MetricResultValue | un
     ?.find(({ id }) => id === "business-framework-phase")
     ?.metrics.find(({ id }) => id === "phase");
 }
-
-// ---------------------------------------------------------------------------
-// Web subject profile
-// ---------------------------------------------------------------------------
 
 // Artifact leaves stay strict except for empty text: the uncited sentinel or a stripped marker-only answer.
 export function readWebSubjectProfileAnswer(value: unknown): WebSubjectProfileAnswer | undefined {
@@ -720,7 +669,6 @@ export function businessFrameworkSourceRows(value: unknown): readonly ExtraSourc
           : {}),
       })),
     ),
-    // Master only reached reconciliation when `sections` was an array.
     ...(Array.isArray(value.sections) && isRecord(value.reconciliation)
       ? [
           {

@@ -89,7 +89,7 @@ function finalReportShape(
   // Build the model-visible kind string from the same gated logic that steers the prose
   // (supportedPredictionKinds), so the required shape never advertises volatility/iv/conditional
   // When the prompt correctly omits them (no ^VIX subject, no citeable options-iv evidence,
-  // Or a non-deep run). See the 2026-07-05 review: an ungated shape burned the ^VIX candidate.
+  // Or a non-deep run). An ungated shape burned the ^VIX candidate.
   const predictionKinds = supportedPredictionKinds(
     command,
     collectedSources,
@@ -400,8 +400,6 @@ function buildKindMixGuidance(mix: ForecastKindMix): string {
   return ` Favor more informative forecast kinds in this priority order where the evidence supports them: ${favored}. Use bare \`direction\` only when no better-measured kind fits the available evidence — its short-horizon base rate sits near a coin flip. Favoring a kind reflects measurement quality, not conviction: a better-measured kind still earns its place only when its probability moves off its applicable base rate.${floor}`;
 }
 
-// Repair-pass steering for the validator's disallowed-subject and broad-US-index redundancy
-// Rejections (observable.ts resolveCandidate/redundancyKey).
 function buildAllowedSubjectSteering(
   command: ResearchCommand,
   predictionSubjects: readonly string[],

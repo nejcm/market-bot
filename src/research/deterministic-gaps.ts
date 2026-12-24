@@ -6,8 +6,6 @@ import type { CollectedSources } from "../sources/types";
 import { rangeVolatilityReference } from "./range-volatility-reference";
 import { missingVerifiedSnapshotGapText } from "../sources/verified-snapshot-contract";
 
-// Deterministic source gaps — disclosed in the prompt and in the final report.
-
 function normalizedSymbol(symbol: string): string {
   return symbol.trim().toUpperCase();
 }
@@ -65,7 +63,7 @@ export function deterministicSourceGapEntries(
       : [];
 
   // Research subject: flag representative instruments with no live or verified snapshot so the
-  // Model can cite the gap instead of silently substituting a mover (Phase 2.2).
+  // Model can cite the gap instead of silently substituting a mover.
   const researchRepresentativeGaps: DataGapEntry[] = [];
   if (command.jobType === "research") {
     const { resolvedSubject } = collectedSources;

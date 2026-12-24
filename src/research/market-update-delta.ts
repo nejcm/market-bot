@@ -60,7 +60,6 @@ export interface BuildMarketUpdateDeltaInput {
   readonly moverLimit: number;
 }
 
-// Reads movers.json, which is not part of the shared core Run Artifact bundle.
 async function readJson(path: string): Promise<unknown> {
   try {
     return JSON.parse(await readFile(path, "utf8")) as unknown;
@@ -76,7 +75,6 @@ function timeValue(value: string): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
-// Maps predictionId → claim/probability from the run's parsed report predictions.
 function predictionClaims(
   artifact: RunArtifact,
 ): ReadonlyMap<string, { readonly claim: string; readonly probability: number }> {
@@ -152,7 +150,6 @@ function flippedDrivers(
   for (const category of categories) {
     const priorDir = prior.get(category) ?? "neutral";
     const currentDir = current.get(category) ?? "neutral";
-    // A flip is a directional sense change; two "neutral" reads are not a flip.
     if (priorDir !== currentDir && (priorDir !== "neutral" || currentDir !== "neutral")) {
       flipped.push(category);
     }
@@ -180,10 +177,6 @@ function regimeFromExtras(extras: Record<string, unknown> | undefined): {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Mover membership diff
-// ---------------------------------------------------------------------------
-
 function moverSymbols(movers: readonly Mover[]): readonly string[] {
   return [...new Set(movers.map((mover) => mover.snapshot.symbol.toUpperCase()))];
 }
@@ -196,7 +189,6 @@ async function baselineMoverSymbols(
 ): Promise<readonly string[]> {
   const persisted = await readJson(join(dataDir, baseline.runDirName, "normalized", "movers.json"));
   if (Array.isArray(persisted) && persisted.length > 0) {
-    // Persisted movers.json holds full Mover objects: snapshot.symbol.
     return [
       ...new Set(
         persisted.flatMap((mover) => {
@@ -226,10 +218,6 @@ function membershipDiff(
   const exited = prior.filter((symbol) => !currentSet.has(symbol)).slice(0, MAX_MOVER_DIFF);
   return { entered, exited };
 }
-
-// ---------------------------------------------------------------------------
-// Resolved-since window
-// ---------------------------------------------------------------------------
 
 function resolvedSince(
   runs: readonly RunArtifact[],
@@ -269,10 +257,6 @@ function resolvedSince(
     .toSorted((left, right) => timeValue(right.observedAt) - timeValue(left.observedAt))
     .slice(0, MAX_RESOLVED_SINCE);
 }
-
-// ---------------------------------------------------------------------------
-// Entry point — deterministic given disk state + now.
-// ---------------------------------------------------------------------------
 
 export async function buildMarketUpdateDelta(
   input: BuildMarketUpdateDeltaInput,

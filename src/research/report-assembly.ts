@@ -65,10 +65,6 @@ import {
   resolveMetricReferences,
 } from "./metric-references";
 
-// ---------------------------------------------------------------------------
-// Raw model payload
-// ---------------------------------------------------------------------------
-
 export interface ModelReportPayload {
   readonly rawResponseContent?: string;
   readonly summary?: unknown;
@@ -96,10 +92,6 @@ export function parseModelPayload(content: string): ModelReportPayload {
 
   return parsed;
 }
-
-// ---------------------------------------------------------------------------
-// Field readers — narrow unknown model output to domain types
-// ---------------------------------------------------------------------------
 
 function readArray(value: unknown): readonly unknown[] {
   return Array.isArray(value) ? value : [];
@@ -259,10 +251,6 @@ function readScenarios(value: unknown): readonly Scenario[] {
     .filter((item): item is Scenario => item !== undefined);
 }
 
-// ---------------------------------------------------------------------------
-// Source list — normalized Sources the report attaches
-// ---------------------------------------------------------------------------
-
 // Primary mover/market snapshots come from the asset-class market-data provider.
 // Equity uses Yahoo and crypto uses CoinGecko; a resolved identity alias wins.
 // Stamping the provider keeps these Sources out of the analytics "unknown" bucket.
@@ -275,7 +263,7 @@ function marketSnapshotProvider(snapshot: MarketSnapshot): string {
 
 // Build registry provenance sources for research commands. Registry sources
 // Are static reference entries (kind "reference") so findings and predictions can
-// Cite them instead of leaning on generic mover fallback (Phase 2.1).
+// Cite them instead of leaning on generic mover fallback.
 function registryProvenanceSources(
   command: ResearchCommand,
   collectedSources: CollectedSources,
@@ -365,7 +353,6 @@ export function buildSourceList(
     (source) => !marketSourceIds.has(source.id),
   );
 
-  // Verified Market Snapshot — citeable Source for exact numeric technical claims (ADR 0004)
   const verifiedSnapshotSources: Source[] = [
     ...(isInstrumentCommand(command) && collectedSources.verifiedMarketSnapshot !== undefined
       ? [verifiedSnapshotSource(collectedSources.verifiedMarketSnapshot)]
@@ -377,8 +364,6 @@ export function buildSourceList(
       : []),
   ];
 
-  // Registry provenance sources for research — kind:"reference" so the model can cite
-  // Checked-in subject registry entries in findings/predictions (Phase 2.1).
   const registrySources =
     command.jobType === "research"
       ? registryProvenanceSources(
@@ -448,10 +433,6 @@ export function buildSourceList(
     ...registrySources,
   ];
 }
-
-// ---------------------------------------------------------------------------
-// Prediction reader — validate and collect errors
-// ---------------------------------------------------------------------------
 
 export function readPredictions(
   value: unknown,
@@ -689,10 +670,6 @@ function preferSnapshotCitationsForScenarios(
   });
 }
 
-// ---------------------------------------------------------------------------
-// Report assembly — combine parsed payload + context into a validated report
-// ---------------------------------------------------------------------------
-
 export interface AssembleResearchReportInput {
   readonly runId: string;
   readonly generatedAt: string;
@@ -841,11 +818,7 @@ export function assembleResearchReportWithRelocations(
           depthProfile.targetPredictions,
         );
 
-  // The orchestrator assesses evidence quality once, before synthesis, and stamps the
-  // Result onto context.evidenceQualityAssessment, so the real flow always takes the
-  // First arm. The fallbacks below exist only for direct callers (unit tests) that
-  // Assemble a report without pre-running the assessment; reaching them recomputes
-  // The same deterministic label from the source plan.
+  // Shortcut: the fallbacks serve only tests that skip the assessment; make it a required input.
   const evidenceQuality =
     context.evidenceQualityAssessment?.label ??
     assessEvidenceQuality(

@@ -85,9 +85,7 @@ export function parseCalibrationContext(value: unknown): CalibrationContext | un
     "duplicateForecastCount",
     isCalibrationCount,
   );
-  // Zero-resolution invariant, enforced at the disk boundary rather than assumed:
-  // Summaries written before the producer omitted these still hold zeros, and a
-  // Stored Brier of 0 would reach synthesis as perfect calibration.
+  // Why: a stored zero Brier would reach synthesis as perfect calibration (ADR 0003).
   const unmeasured = hasNoResolvedPredictions(resolvedCount);
   const brierScore = unmeasured ? undefined : readNumberWhere(value, "brierScore", isUnitInterval);
   const hitRate = unmeasured ? undefined : readNumberWhere(value, "hitRate", isUnitInterval);

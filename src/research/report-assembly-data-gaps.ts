@@ -75,7 +75,7 @@ export function researchPredictionGate(input: {
   const proxy = identity.predictionProxySymbol;
   if (proxy === undefined) {
     // Resolved subject with no proxy (e.g. ai-infrastructure): always emit an explicit gap.
-    // So the absence of predictions is disclosed, not implicit (Phase 2.4).
+    // So the absence of predictions is disclosed, not implicit.
     // Use registry resolution as the discriminator — identity.subjectKey is caller-provided
     // And not proof that the subject actually matched a registry entry.
     const { resolvedSubject } = input.collectedSources;

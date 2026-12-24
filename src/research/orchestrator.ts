@@ -82,7 +82,6 @@ function matchingMarketSnapshot(
   );
 }
 
-// The constant job plus the per-stage evidence, context, prior stages, and reprompt.
 interface ModelStageInput {
   readonly job: RunResearchJobInput;
   readonly collectedSources: CollectedSources;

@@ -346,25 +346,8 @@ async function validateBaseReport(
   );
 }
 
-/*
- * A research-only rejection is unrepairable only when the rejected wording sits in a report field
- * the next draft cannot change. assertSafeReportLanguage scans model-authored prose that assembly
- * merges in from earlier stages (ADR 0001), and most of it a draft can still overwrite: a
- * synthesis draft replaces the spotlight selection rationale and each item rationale
- * (mergeSpotlightsExtra), the Business Framework section text, and the Earnings Setup bullets, so
- * those keep the full repair budget even when the current draft is clean. What a draft cannot
- * touch is a code-assembled digest -- projectExtendedEvidenceReportExtras ignores model extras for
- * every codeAssembledDigest projector, today the Web Subject Profile -- and there every repair
- * reprompt asks the model to rewrite text it never wrote and cannot reach: deep AAPL run
- * 2026-09-07T09-51-24-783Z-a23bf02b burned three of them on a "price targets" phrase the profile
- * stage wrote into openGaps. (Deep AMD run 2026-08-26T10-22-14-230Z-52aac308 burned three the same
- * way on a quoted 10-Q risk factor; that origin is now exempt from the gate under ADR 0001 rather
- * than stopped here.) Stop at the first such rejection and record where the wording came from, so
- * the next action is fixing the producing stage or the gate rather than the synthesis prompt.
- * Re-running the producing stage is deliberately not attempted here. An unattributed rejection (`path === undefined`, the match straddles two scanned fields)
- * is not proof of anything, so it keeps repairing. Assembly drops a draft's own copy of a
- * code-assembled key, so a rejection under one always comes from the collected digest.
- */
+// Why: no draft can change a code-assembled digest, so stop at the first rejection there; an
+// Unattributed rejection proves nothing and keeps repairing (ADR 0001).
 function codeAssembledExtraKey(path: string | undefined): string | undefined {
   const key = path === undefined ? undefined : /^extras\.([^.[]+)/u.exec(path)?.[1];
   return key !== undefined && CODE_ASSEMBLED_EXTENDED_EVIDENCE_EXTRA_KEYS.has(key)

@@ -20,7 +20,7 @@ export function hasCiteableOptionsIvEvidence(collectedSources: CollectedSources)
 
 // `volatility` forecasts measure against ^VIX, so the prompt should advertise the kind only when
 // ^VIX is an allowed prediction subject for the run; otherwise the subject gate rejects the
-// Candidate the prompt just nudged (the burned ^VIX candidate in the 2026-07-05 review).
+// Candidate the prompt just nudged (the burned ^VIX candidate).
 export function isVixAllowedSubject(predictionSubjects: readonly string[]): boolean {
   return predictionSubjects.includes("^VIX");
 }

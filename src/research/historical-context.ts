@@ -175,8 +175,6 @@ export interface HistoricalContextReader {
 
 const SNAPSHOT_LIMIT = 8;
 
-// Project the reader's full MarketSnapshot down to the compact numeric shape the
-// Historical context exposes, keeping only the benchmark fields it surfaces.
 function toHistoricalSnapshot(snapshot: MarketSnapshot): HistoricalNumericSnapshot {
   const benchmarkSymbol = snapshot.benchmark?.symbol;
   const benchmarkChange = snapshot.benchmark?.changePercent24h;
@@ -658,7 +656,6 @@ function comparableRunKey(run: HistoricalRunContext): string | undefined {
     : [withoutDay, run.generatedAt.slice(0, 10)].join("|");
 }
 
-// Newest prior run with the same identity and known depth, including zero-prediction runs.
 function findForecastPersistenceBaseline(
   scan: ScanResult,
   report: ResearchReport,

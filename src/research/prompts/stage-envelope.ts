@@ -5,7 +5,6 @@ import type { LoadedPlaybook } from "../playbooks";
 import type { DepthProfile, ResearchContext } from "../research-context-types";
 import type { SourceIdRepair } from "./source-id-guidance";
 
-// Everything buildStagePrompt needs: the evidence payload plus the per-stage steering inputs.
 export interface StageInput {
   readonly command: ResearchCommand;
   readonly collectedSources: CollectedSources;

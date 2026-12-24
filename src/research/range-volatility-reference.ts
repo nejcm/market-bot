@@ -13,7 +13,7 @@ const RANGE_REFERENCE_MIN_CLOSES = 11;
 export const RANGE_REFERENCE_OUTSIDE_PROBABILITY = 0.32;
 export const RANGE_REFERENCE_HORIZONS = [1, 5, 10, 20] as const;
 
-// Range-band probabilities ran ~1.6x above realized outcomes (F6); volatility supplies a band reference.
+// Range-band probabilities ran ~1.6x above realized outcomes; volatility supplies a band reference.
 export function rangeVolatilityReference(
   snapshot: VerifiedMarketSnapshot | undefined,
 ):

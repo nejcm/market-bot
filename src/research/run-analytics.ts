@@ -186,13 +186,10 @@ export interface RunAnalytics {
       readonly errorCount: number;
       readonly highDisagreementCount: number;
     };
-    /** Count of emitted predictions whose probability is within NEAR_BASE_RATE_BAND of its applicable reference. */
     readonly nearBaseRateCount: number;
-    /** Count of emitted predictions outside the near-base-rate band (more informative). */
     readonly informativeCount: number;
     /** True when informativeCount meets the SIGNAL_INFORMATIVE_FLOOR relative to emitted count; null (not applicable) at 0 model predictions. */
     readonly signalTargetMet: boolean | null;
-    /** Non-blocking warnings about prediction-mix quality (direction-only, all near base rate, same horizon, single kind on one subject). */
     readonly mixWarnings: readonly string[];
   };
   readonly earningsForecasts?: EarningsForecastTelemetry;
@@ -298,10 +295,6 @@ function sanitizedPredictionTargetCount(targetCount: number): number {
 // Forecast-quality telemetry constants (analytics-only, never rejection gates)
 // ---------------------------------------------------------------------------
 
-/**
- * Minimum fraction of emitted predictions that must be outside the near-base-rate
- * band for `signalTargetMet` to be true.
- */
 const SIGNAL_INFORMATIVE_FLOOR = 0.5;
 
 function predictionReferenceProbability(

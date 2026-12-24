@@ -29,6 +29,7 @@ import {
   overheadDisclosure,
   readJudgeTelemetry,
 } from "../src/replay/judge-telemetry";
+import { subjectFactsFetch } from "./support/run-fixtures/subject-facts";
 
 const FIXTURE = "equity-web-fallback-deep";
 const roots: string[] = [];
@@ -299,6 +300,7 @@ describe("final-synthesis-only live provider", () => {
         llm: "replay",
         dataDir: join(root, "runs"),
         keepDataDir: true,
+        fetchImpl: await subjectFactsFetch("equity-earnings-release-deep", "0000320193"),
         provider: makeReplayProvider(
           { entries },
           {
@@ -764,6 +766,7 @@ describe("frozen-input eval replay", () => {
         fixture: fixture.name,
         sample: "1",
         llm: "replay",
+        fetchImpl: await subjectFactsFetch(fixture.name, "0000320193"),
         provider: synthesisLive
           ? makeReplayProvider(
               { entries },

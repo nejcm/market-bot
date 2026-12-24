@@ -21,6 +21,7 @@ import {
   collectFinancialStatementInvariants,
   financialStatementDurationProjection,
 } from "../src/corpus/financial-statement-invariants";
+import { subjectFactsFetch } from "./support/run-fixtures/subject-facts";
 
 function financialStatements(result: RunFixtureResult): FinancialStatementsArtifact {
   const artifact = result.deepEquityEvidenceBundle?.derived.financialStatements;
@@ -72,9 +73,13 @@ describe("live financial invariant negative controls", () => {
   let results: readonly RunFixtureResult[] = [];
 
   beforeAll(async () => {
+    const fetchImpl = await subjectFactsFetch("equity-nbis-deep", "0001513845");
     results = await Promise.all([
       runFixture("equity-aapl-deep", { llm: "replay" }),
-      runFixture("equity-nbis-deep", { llm: "replay" }),
+      runFixture("equity-nbis-deep", {
+        llm: "replay",
+        fetchImpl,
+      }),
     ]);
   });
 
@@ -570,7 +575,10 @@ describe("C15 earnings-release exhibit provenance", () => {
   const ex10Row = `<tr><td>3</td><td>EX-10.1</td><td><a href="/Archives/edgar/data/320193/000032019326000024/contract-ex10.htm">contract-ex10.htm</a></td><td>EX-10.1</td><td>1</td></tr>`;
 
   beforeAll(async () => {
-    result = await runFixture("equity-earnings-release-deep", { llm: "replay" });
+    result = await runFixture("equity-earnings-release-deep", {
+      llm: "replay",
+      fetchImpl: await subjectFactsFetch("equity-earnings-release-deep", "0000320193"),
+    });
   });
 
   afterAll(async () => {

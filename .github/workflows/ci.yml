@@ -6,23 +6,21 @@ on:
   pull_request:
 
 jobs:
-  lint:
-    name: Lint
+  checks:
+    name: Checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run lint
-
-  format:
-    name: Format
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
+      # !cancelled() runs every check, so one failure does not hide the next.
       - run: bun run fmt:check
+        if: ${{ !cancelled() }}
+      - run: bun run knip
+        if: ${{ !cancelled() }}
+      - run: bun run audit
+        if: ${{ !cancelled() }}
 
   typecheck:
     name: Typecheck
@@ -70,21 +68,3 @@ jobs:
       - run: bun run scripts/merge-test-shards.ts coverage
       - run: test "${{ needs.test-shard.result }}" = success
         if: ${{ !cancelled() }}
-
-  knip:
-    name: Knip
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun run knip
-
-  audit:
-    name: Audit
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
-      - run: bun run audit

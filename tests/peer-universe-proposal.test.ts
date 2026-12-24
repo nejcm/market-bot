@@ -432,7 +432,6 @@ describe("createPeerUniverseProposer", () => {
 
     expect(universe).toBeUndefined();
     expect(unavailable).toBe(true);
-    // Model is never called when the SEC directory is unavailable.
     expect(generateMock).not.toHaveBeenCalled();
   });
 

@@ -423,7 +423,6 @@ describe("chat endpoint", () => {
     const url = new URL(request.url);
     await handleRunChat(request, url, chatDeps(dataDir, { provider: capturingProvider }));
 
-    // System + 1 user message
     expect(capturedMessages.length).toBe(2);
     expect(capturedMessages[1]!.content).toBe("Hello world");
   });

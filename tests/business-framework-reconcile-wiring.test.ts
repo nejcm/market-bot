@@ -125,7 +125,7 @@ describe("reconcileBusinessFrameworkEvidence wiring", () => {
   });
 
   test("reconciles normally against a partial (salvaged) profile as long as sourceIds survived (B2.3)", () => {
-    // A partially-accepted profile (e.g. Workstream B salvage: some facts/
+    // A partially-accepted profile (e.g. some facts/
     // Questions rejected but sourceIds non-empty) must not be treated as the
     // Profile.sourceIds.length === 0 skip case.
     const partialProfile: WebSubjectProfileArtifact = {

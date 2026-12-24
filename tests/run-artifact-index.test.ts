@@ -1322,7 +1322,6 @@ describe("rebuildRunArtifactIndexIfStale", () => {
     expect(stderrText).toContain("stale, rebuilding");
     expect(stderrText).not.toContain("falling back to disk scan");
 
-    // Index is fresh after repair and includes the new directory.
     const summaries = await listRunSummariesFromIndex(dataDir);
     expect(summaries).toBeDefined();
     expect(summaries?.map((s) => s.runId)).toContain("run-new");
@@ -1345,7 +1344,6 @@ describe("rebuildRunArtifactIndexIfStale", () => {
 
     expect(result).toEqual({ rebuilt: true });
 
-    // The sidecar row is now reflected.
     const summaries = await listRunSummariesFromIndex(dataDir);
     expect(summaries?.[0]?.availableFiles).toContain("miss-autopsy.json");
   });

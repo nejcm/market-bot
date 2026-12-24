@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { promptBaselineCases } from "./support/prompt-baseline-matrix";
 
-// Prompt byte-identity contract for the deepen-modules refactor: emitted prompt strings
+// Prompt byte-identity contract: emitted prompt strings
 // Must stay byte-identical across structure-only moves. The LLM cassette is keyed
 // Stage|model and the content tests assert substrings, so neither can catch prompt drift;
 // This golden map of SHA-256 hashes can. A deliberate prompt change refreshes the goldens

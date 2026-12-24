@@ -127,8 +127,8 @@ describe("business framework extra", () => {
     expect(parsed?.sections?.[2]?.posture).toBeUndefined();
   });
 
-  // The renderer needs a name, the source traversal does not. HEAD's traversal
-  // Walked every record section, so dropping a nameless row here would quietly
+  // The renderer needs a name, the source traversal does not. The traversal
+  // Walks every record section, so dropping a nameless row here would quietly
   // Move its source into the "uncited" inventory line.
   test("keeps a nameless section so its sources stay cited", () => {
     const parsed = readBusinessFrameworkExtra({
@@ -175,8 +175,8 @@ describe("business framework extra", () => {
     expect(parsed?.sections?.[0]?.posture).toBe("nonsense");
   });
 
-  // HEAD's markdown treated a mixed array as wholly malformed; HEAD's Console
-  // Kept the valid entries. The reader keeps both facts so each consumer decides.
+  // Markdown treats a mixed array as wholly malformed; the Console
+  // Keeps the valid entries. The reader keeps both facts so each consumer decides.
   test("keeps the valid entries of a mixed sourceIds array and flags it", async () => {
     const extra = await replayedExtra("equity-aapl-deep", "businessFramework");
     const parsed = readBusinessFrameworkExtra({
@@ -424,7 +424,7 @@ describe("web subject profile extra", () => {
     expect(markdown).toContain("**What It Does:** Sells devices.");
     expect(markdown).toContain("- A fact.");
     expect(markdown).not.toContain("[web-mixed]");
-    // Mixed openGaps means HEAD rendered no Profile Gaps section at all.
+    // Mixed openGaps means Markdown renders no Profile Gaps section at all.
     expect(markdown).not.toContain("### Profile Gaps");
     expect(markdown).not.toContain("- A gap");
   });

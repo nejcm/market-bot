@@ -23,10 +23,6 @@ import type { CollectContext } from "../src/sources/types";
 import { prediction, researchReport, verifiedMarketSnapshot } from "./support/fixtures";
 import { verifiedSnapshotSource } from "../src/sources/verified-snapshot-contract";
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
 function forecastFor(expression: ObservableExpression): ObservableForecast {
   return {
     prediction: {
@@ -101,10 +97,6 @@ function observationRepository(observations: readonly Observation[]): Observatio
     },
   };
 }
-
-// ---------------------------------------------------------------------------
-// 1. Parser/render tests for both new DSL forms
-// ---------------------------------------------------------------------------
 
 describe("parseObservableExpression — earnings", () => {
   describe("earnings-direction", () => {
@@ -304,10 +296,6 @@ describe("resolveObservableForecast — earnings", () => {
     });
   });
 });
-
-// ---------------------------------------------------------------------------
-// 2. Resolver tests for BMO, AMC, unknown timing, missing closes
-// ---------------------------------------------------------------------------
 
 function earningsDirectionPrediction(eventDate: string): Prediction {
   return prediction({
@@ -677,10 +665,6 @@ describe("resolveOutcome — earnings scoring", () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// 3. Report schema tests for extras.earningsSetup validation
-// ---------------------------------------------------------------------------
-
 describe("validateResearchReport — earningsSetup extras", () => {
   const baseReport: ResearchReport = researchReport({
     jobType: "equity",
@@ -880,10 +864,6 @@ describe("validateResearchReport — earningsSetup extras", () => {
     expect(() => validateResearchReport(report)).toThrow("trade-action language");
   });
 });
-
-// ---------------------------------------------------------------------------
-// 4. Markdown renderer tests for Earnings Setup
-// ---------------------------------------------------------------------------
 
 describe("renderMarkdownReport — earnings setup section", () => {
   const baseReport: ResearchReport = researchReport({
@@ -1118,10 +1098,6 @@ describe("renderMarkdownReport — earnings setup section", () => {
     expect(violatesResearchOnly(earningsSection)).toBeNull();
   });
 });
-
-// ---------------------------------------------------------------------------
-// 5. Source tests — Finnhub trigger window and Tradier ATM straddle
-// ---------------------------------------------------------------------------
 
 describe("parseNearEarningsEvent", () => {
   const today = "2026-06-01T00:00:00.000Z";

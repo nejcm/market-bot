@@ -256,7 +256,7 @@ export function secEvidenceFetch(input: string | URL | Request): Promise<Respons
     );
   }
   if (url.includes("Archives")) {
-    // The MD&A body clears both the packet-level floor and A2.5's higher per-section
+    // The MD&A body clears both the packet-level floor and the higher per-section
     // Selection floor (SEC_SECTION_MIN_SELECTED_ALPHA_CHARS), so the filing keeps a
     // Real snippet and remains citable company-profile evidence (isCompanyProfileSecSource).
     const filler = "Additional discussion continues to provide sufficient section context. ".repeat(

@@ -545,7 +545,6 @@ describe("multi-news", () => {
     expect(result.newsSources.map((item) => item.title)).toContain("AAPL supplier demand rises");
     expect(result.newsAnalytics?.selectedRelevantTickerNewsSourceCount).toBeGreaterThanOrEqual(1);
     expect(result.newsAnalytics?.relevantRepeatKeptCount).toBeGreaterThanOrEqual(1);
-    // A repeat-fallback gap is emitted for the re-added relevant source.
     expect(result.sourceGaps.some((gap) => gap.cause === "repeat-fallback")).toBe(true);
     // The relevant article was suppressed by the seen filter, then re-added by the keep guarantee.
     expect(result.newsAnalytics?.relevantSuppressedBySeenFilterCount).toBe(1);

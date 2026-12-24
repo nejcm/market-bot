@@ -575,7 +575,6 @@ describe("loadCalibrationContext", () => {
 
     expect(context?.brierScore).toBeUndefined();
     expect(context?.bins).toEqual([]);
-    // Untouched valid fields still load.
     expect(context?.resolvedCount).toBe(2);
     expect(context?.byKind).toEqual({ direction: { brierScore: 0.25, count: 2 } });
   });

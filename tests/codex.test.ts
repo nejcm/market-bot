@@ -697,13 +697,11 @@ describe("createCodexProvider — generate", () => {
       return { stdout: agentMessageStream("ok"), stderr: "", exitCode: 0 };
     };
     const provider = createCodexProvider(baseConfig, spawn);
-    // Explicit false
     await provider.generate({
       model: "gpt-5.4-mini",
       messages: [{ role: "user", content: "hi" }],
       webSearch: false,
     });
-    // Unset (undefined)
     await provider.generate({
       model: "gpt-5.4-mini",
       messages: [{ role: "user", content: "hi" }],

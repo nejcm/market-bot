@@ -710,7 +710,6 @@ describe("allowedSubjects enforcement (3.1 — context-aware subject gate)", () 
   const tickerAllowed = new Set(["AAPL"]);
 
   test("rejects a market-overview prediction whose subject is not in the allowed set", () => {
-    // BTC is not an equity market-overview subject
     const result = validatePredictions(
       [
         {
@@ -729,7 +728,6 @@ describe("allowedSubjects enforcement (3.1 — context-aware subject gate)", () 
   });
 
   test("accepts a prediction whose subject is in the allowed set", () => {
-    // SPY is an allowed market-overview subject
     const result = validatePredictions([validPrediction], knownIds, marketOverviewAllowed);
     expect(result.valid).toHaveLength(1);
     expect(result.errors).toHaveLength(0);

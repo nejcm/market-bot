@@ -225,7 +225,7 @@ describe("violatesResearchOnly", () => {
 });
 
 /*
- * The price-target branch matches unconditionally, and F3 is fixed by screening the wording at
+ * The price-target branch matches unconditionally, and the wording is screened at
  * the source (`src/web-evidence/web-subject-profile.ts`) rather than by narrowing the gate. This
  * corpus pins that: it is the set of shapes an abandoned absence-exemption attempt had to spare or
  * catch, and three independent review rounds each found a different assertion that slipped through
@@ -234,8 +234,8 @@ describe("violatesResearchOnly", () => {
  */
 describe("price-target wording is rejected unconditionally", () => {
   const rejected = [
-    // The live deep-AAPL gap sentence, and other absence declarations. Route 2 screens these at
-    // The source; the gate itself is not asked to tell an absence from an assertion.
+    // The live deep-AAPL gap sentence, and other absence declarations. The profile stage
+    // Screens these at the source; the gate itself is not asked to tell an absence from an assertion.
     "Analyst consensus, price targets, options data, dividend history, and split history are not available in the supplied web sources.",
     "Price targets are not available.",
     "Price targets were not available in the supplied web sources.",
@@ -259,7 +259,7 @@ describe("price-target wording is rejected unconditionally", () => {
     "Price targets are not available. The model states a fair value of 125 USD.",
     "Price targets are not currently available.",
     "Price targets are not the focus of this section.",
-    // Review round 1: an assertion before the term, an unrelated absence after it.
+    // An assertion before the term, an unrelated absence after it.
     "Our price target is above spot, but analyst coverage is not available.",
     "Analyst coverage is not available, but our price target is above spot.",
     "Our price target, well above spot, is not disclosed.",
@@ -269,7 +269,7 @@ describe("price-target wording is rejected unconditionally", () => {
     "Our price target exceeds peer levels, options data are not available.",
     "The consensus price target is above spot.",
     "Management price target is well supported by peers.",
-    // Review round 2: a numeric assertion before the term.
+    // A numeric assertion before the term.
     "We maintain our $240 price target, and estimates are not available.",
     "We maintain our price target, and estimates are not available.",
     "We reiterate the price target, and guidance is not disclosed.",
@@ -278,7 +278,7 @@ describe("price-target wording is rejected unconditionally", () => {
     "We raised the price target, though guidance is not disclosed.",
     "The desk raised the price target, guidance is not disclosed.",
     "Analysts publish a price target, options data are not available.",
-    // Review round 3: a short affirmative "subject" that a clause predicate read as an enumeration.
+    // A short affirmative "subject" that a clause predicate read as an enumeration.
     "Price target stands, guidance is not disclosed.",
     "Price targets are not available. The consensus price target is 240 USD.",
     "Price targets are not available. Peer multiples imply a fair value of $214.",

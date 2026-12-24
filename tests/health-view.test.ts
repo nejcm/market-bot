@@ -115,8 +115,8 @@ describe("provider health console view", () => {
     expect(html).toContain("FAIL");
     expect(html).toMatch(/4\s+blocking issues in the last validation pass/u);
     expect(html).toMatch(/Of these,\s+3\s+are validation checks, not provider routes/u);
-    expect(html).toMatch(/with no row in the provider\s+table/u);
-    expect(html).toMatch(/Route classifications table of the health\s+report/u);
+    expect(html).toContain("with no row in the provider table");
+    expect(html).toContain("Route classifications table of the health report");
     expect(html).not.toContain("WARN");
   });
 
@@ -139,7 +139,7 @@ describe("provider health console view", () => {
     expect(html).toMatch(/Of these,\s+1\s+is a validation check, not a provider route/u);
     expect(html).toContain("pending Calibration");
     // No health report rendered, so the banner must not point at one.
-    expect(html).not.toMatch(/Route classifications table of the health\s+report/u);
+    expect(html).not.toContain("Route classifications table of the health report");
   });
 
   test("shows zero in the degraded-runs column on a gap-only route", async () => {

@@ -43,7 +43,8 @@ function throughJson<T>(value: T): T {
 
 async function renderComponent(path: string, props: Record<string, unknown>): Promise<string> {
   const module = (await import(path)) as { readonly default: Component<Record<string, unknown>> };
-  return render(module.default, { props }).body;
+  // Browsers collapse whitespace, and the formatter moves line breaks inside template text.
+  return render(module.default, { props }).body.replaceAll(/\s+/gu, " ");
 }
 
 export function renderHealthView(providerHealth: ProviderHealthDetail): Promise<string> {

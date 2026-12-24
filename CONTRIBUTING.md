@@ -32,7 +32,7 @@ bunx lefthook install
 | Hook         | What runs                                         |
 | ------------ | ------------------------------------------------- |
 | `pre-commit` | oxlint --fix and oxfmt on staged files, re-staged |
-| `commit-msg` | commitlint (conventional commits)                 |
+| `commit-msg` | `scripts/commit-msg.ts` (conventional commits)    |
 | `pre-push`   | typecheck + bun test                              |
 
 ## Commit message format

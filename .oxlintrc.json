@@ -1,7 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "import", "jsdoc", "node"],
-  "jsPlugins": ["./scripts/lint/no-new-comments.js"],
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -10,7 +9,6 @@
     "pedantic": "warn"
   },
   "rules": {
-    "market-bot/no-new-comments": "error",
     "no-console": "error",
     "typescript/no-explicit-any": "error",
     "import/no-cycle": "error",

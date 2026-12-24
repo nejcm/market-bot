@@ -14,5 +14,6 @@
       "$lib/*": ["./app/client/lib/*"]
     }
   },
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper", "include": ["app/client/**/*"] }],
   "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "app/**/*.ts", "app/**/*.d.ts"]
 }

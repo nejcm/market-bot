@@ -40,7 +40,8 @@ Ephemeral Run Chat has a deliberately different boundary.
   - Attributed `sources[].title`, `.summary`, and `.snippet`, including rendered source titles and
     source-labelled search entries.
   - Collector-derived `extendedEvidence[].title` and `.summary` containing filing/news text.
-  - Deterministic `researchQualityDriver`.
+  - Deterministic `researchQualityDriver`, and `coverageLabel`, a deterministic constant
+    ([ADR 0006](./0006-non-sec-issuer-coverage.md)).
   - Code-built `extras.historicalContext` and `extras.catalystCalendar`. Historical summaries are sanitized
     external ingress, not trusted because an older run passed an older matcher; calendar catalyst labels
     duplicate scanned catalysts.
@@ -54,6 +55,23 @@ Ephemeral Run Chat has a deliberately different boundary.
     re-verification and never render as report prose in Markdown or the Console.
 - Lead Theses in the opt-in `lead-export.json` sidecar follow [ADR 0007](./0007-lead-thesis-export.md)
   (amended 2026-12-09); no other surface carries them.
+- Model-authored Web Subject Profile text is screened where it is produced, not by narrowing the matcher: wording
+  alone cannot separate a declared absence from an authored assertion, and three absence exemptions each let an
+  assertion through. Tripping text is withheld and its absence declared, never reworded. Origin decides how:
+  - `subjectSummary` and `questions.<key>` have a fixed shape, so a tripping answer becomes a code-generated
+    withheld notice. It keeps its source IDs, which gate framework reconciliation and reuse; readers that
+    treat an answer as substantive must skip the notice.
+  - `recentMaterialEvents`, `factLedger`, and `openGaps` drop tripping entries and append one notice with the
+    count. A fact notice keeps the withheld source IDs, because the extras reader drops facts without any and
+    an emptied `factLedger` fails reuse.
+  - Entries read back from disk have no knowable origin and are treated as model-authored.
+  - Each withholding also emits a Source Gap; the original wording survives only in `stages.json`.
+  - Code-generated summaries are asserted, not dropped: a match there is a generator bug.
+  - Provider failure detail is replaced whole: it is neither ours to assert on nor safe to publish.
+- A final-synthesis rejection inside a code-assembled digest (today the Web Subject Profile) is unrepairable: no
+  draft can change that text, so stop at the first one and record its origin. Prose that a draft can overwrite
+  (spotlight rationales, Business Framework text, Earnings Setup bullets) keeps the full repair budget even when
+  the current draft is clean, and so does a match that no single scanned field accounts for.
 - `report.dataGaps` remains an existing unscanned mixed-authorship surface, not an added exemption.
   Relocation of uncited findings/Business Framework text into it can bypass the screen; closing that gap is
   separate work, not a change authorized by consolidation.

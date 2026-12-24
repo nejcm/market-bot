@@ -72,7 +72,8 @@ authority boundaries. Deep equity retains the measured stronger specialist/Cover
   results, retain item/exhibit provenance, and gap absent substantive results. FPIs without 10-K/Q retain
   latest 20-F/40-F metadata and attempt two 6-Ks without earnings credentials; annual-section parsing remains
   unsupported. Domestic filers without 10-K/Q get no current-report packet.
-- Company profile freshness uses durable 10-K/Q or FPI 20-F/40-F, excluding 8-K/6-K. Current events can
+- Company profile freshness uses durable 10-K/Q or FPI 20-F/40-F, excluding 8-K/6-K: 6-Ks are frequent and mix
+  earnings, press releases, and AGM notices, so they would constantly invalidate profiles. Current events can
   therefore leave reused profiles valid until TTL; disclose age/filing basis. Title dedupe rejects incoming
   web candidates at maximum Jaccard/containment similarity 0.8 with at least three normalized tokens; audit
   `duplicate-headline`, never empty coverage or emit a gap.
@@ -516,6 +517,10 @@ authority boundaries. Deep equity retains the measured stronger specialist/Cover
   EV/revenue, and reverse DCF are inapplicable with rationale; never compute EV. Every Metric Section row on
   operating cash flow, capex, or FCF is inapplicable through one metric-engine gate (`cashFlowBased`, or any
   such input), and the fundamental-history FCF proxy carries the same reason with no points. P/E, P/S, P/B remain when supported.
+  Major group 60 is matched by prefix, so an unlisted 60xx code still classifies. 6120 (savings and loan) is the
+  one deposit-funded form outside it that live EDGAR registrants carry. 6712 (bank holding offices) stays out: no
+  registrant carries it, and the large holding companies file as 6021. The rest of group 61 and 6199 stay out,
+  because lenders funded in capital markets keep a meaningful enterprise value.
 - Cited structured Web Subject Profile answers may clear matching atomic Business Framework gaps, never
   postures or Evidence Quality. Official earnings dates require exact future date/issuer identity and retained
   Source ID, URL, basis, span. Issuer HTTPS hosts come only from SEC metadata or hand-verified CIK fallback

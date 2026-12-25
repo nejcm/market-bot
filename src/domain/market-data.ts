@@ -19,9 +19,9 @@ export interface MarketSnapshot {
   readonly fiftyDayAverage?: number;
   // Pre-computed issuer fundamentals captured once from the Yahoo quote payload
   // At the single normalize point. Optional: absent for Massive fallback quotes,
-  // ETFs/ADRs, or any payload lacking these fields. See ADR 0004.
+  // ETFs/ADRs, or any payload lacking these fields.
   readonly fundamentals?: MarketFundamentals;
-  // Why: observedAt is the fetch time; judge price age from quoteTimeUtc (ADR 0004).
+  // Why: observedAt is the fetch time; judge price age from quoteTimeUtc.
   readonly observedAt: string;
   readonly quoteTimeUtc?: string;
 }

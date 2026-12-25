@@ -54,7 +54,7 @@ export function earningsOriginDate(eventDate: Date, timing: EarningsEventTiming)
   return previousTradingDay(eventDate);
 }
 
-// Forecast Event origin (ADR 0003) on the report clock, for a window that was never recorded.
+// Forecast Event origin on the report clock, for a window that was never recorded.
 // Emits the same strings as the resolver's window origin, so equal origins give equal keys.
 export function clockForecastOrigin(
   strategy: ObservationStrategy,

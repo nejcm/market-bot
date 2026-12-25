@@ -1,6 +1,6 @@
 # Financial data rules
 
-Apply these when adding or fixing a metric, parser, or projection. They describe the target: where code falls short, the metric's `label` or `basis` says so. Close such a gap as its own change with its own tests, never as a side effect of an unrelated fix. Forecast scoring rules live in [ADR 0003](./adr/0003-forecasts-scoring-and-calibration.md); the verdict ban in [ADR 0001](./adr/0001-research-only-boundary.md).
+Apply these when adding or fixing a metric, parser, or projection. They describe the target: where code falls short, the metric's `label` or `basis` says so. Close such a gap as its own change with its own tests, never as a side effect of an unrelated fix. Forecast scoring rules live in [ADR 0003](./adr/0003-forecasts-scoring-and-calibration.md); the verdict ban in [ADR 0001](./adr/0001-research-only-boundary.md); which SEC tag, web quote or report cell a figure may come from in [filing figures](./filing-figures.md).
 
 ## Definitions
 

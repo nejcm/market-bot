@@ -44,7 +44,7 @@ export interface ScoreRows {
   readonly unidentified: readonly unknown[];
 }
 
-// A persisted `resolved` key is ignored: status alone carries the lifecycle (ADR 0003).
+// A persisted `resolved` key is ignored: status alone carries the lifecycle.
 function readScoreRow(
   item: Record<string, unknown>,
 ): PredictionScore | MalformedScoreRow | undefined {

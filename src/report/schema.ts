@@ -149,7 +149,7 @@ export class ReportLanguageViolationError extends Error {
 export function assertSafeReportLanguage(report: ResearchReport): void {
   const segments = modelAuthoredReportSegments(report);
   // Why: joined with newlines, never JSON.stringify, whose quotes and escapes defeat the
-  // Sentence-initial pattern (ADR 0001).
+  // Sentence-initial pattern.
   const violation = violatesResearchOnly(segments.map((segment) => segment.text).join("\n"));
   if (violation !== null) {
     throw new ReportLanguageViolationError(

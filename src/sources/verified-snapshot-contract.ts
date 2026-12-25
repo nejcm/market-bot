@@ -38,7 +38,7 @@ const ALLOWED_PROMPT_MARKET_SNAPSHOT_KEY_SET = new Set<string>(
 );
 
 // Why: an allowlist, so new snapshot fields stay hidden from the model, and key order changes
-// Prompt bytes (ADR 0004).
+// Prompt bytes.
 export function forPrompt(snapshots: readonly MarketSnapshot[]): readonly MarketSnapshot[] {
   return snapshots.map(
     (snapshot) =>

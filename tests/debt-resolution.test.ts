@@ -1889,7 +1889,7 @@ describe("ambiguous LongTermDebt", () => {
       "DebtLongtermAndShorttermCombinedAmount",
     ],
     [
-      "short-term borrowings at carrying value holding paper (ADR 0004 alias rule)",
+      "short-term borrowings at carrying value holding paper",
       {
         DebtCurrent: [at(201)],
         LongTermDebtCurrent: [at(10)],

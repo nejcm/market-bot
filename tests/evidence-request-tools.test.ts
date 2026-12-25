@@ -1652,7 +1652,7 @@ describe("SEC latest filing evidence tool", () => {
     expect(result.sources.every((source) => source.snippet === undefined)).toBe(true);
     // A byte-limit failure captures no raw snapshot of its own (source-request.ts
     // Throws before returning one), so the metadata-only source's replayable
-    // Provenance (ADR 0004) is the sec-submissions snapshot the filing metadata
+    // Provenance is the sec-submissions snapshot the filing metadata
     // Itself was read from.
     const submissionsRawSnapshot = result.rawSnapshots.find(
       (snapshot) => snapshot.adapter === "sec-submissions",

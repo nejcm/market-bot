@@ -242,7 +242,7 @@ export function runSearchResultFromIndexRow(
   };
 }
 
-// Why: app/report-artifact-view.ts re-exports these and keeps only score and analytics views (ADR 0002).
+// Why: app/report-artifact-view.ts re-exports these and keeps only score and analytics views.
 
 export interface ScenarioView {
   readonly name: string;

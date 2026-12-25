@@ -355,7 +355,7 @@ abs(earningsReturn(SUBJECT, DATE, +N)) > T
 if (<existing expression>) then (<existing expression>)
 ```
 
-The two `earningsReturn` forms (`earnings-direction` and `earnings-move`) are event-anchored: `+N` counts trading days after the named earnings `DATE`, not days from `generatedAt`, and they resolve against the post-event return ([ADR 0003](./adr/0003-forecasts-scoring-and-calibration.md)). They are emitted only from the deep-equity Earnings Setup.
+The two `earningsReturn` forms (`earnings-direction` and `earnings-move`) are event-anchored: `+N` counts trading days after the named earnings `DATE`, not days from `generatedAt`, and they resolve against the post-event return. They are emitted only from the deep-equity Earnings Setup.
 
 Prediction validation checks:
 

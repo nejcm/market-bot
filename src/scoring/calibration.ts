@@ -68,12 +68,12 @@ function meanBrierLoss(pairs: readonly ResolvedPair[]): number {
   return pairs.reduce((total, pair) => total + brierLoss(pair), 0) / pairs.length;
 }
 
-// Why: undefined, never 0, because a Brier of 0 means a perfect forecaster (ADR 0003).
+// Why: undefined, never 0, because a Brier of 0 means a perfect forecaster.
 function overallBrierScore(pairs: readonly ResolvedPair[]): number | undefined {
   return pairs.length === 0 ? undefined : meanBrierLoss(pairs);
 }
 
-// Subject and origin session (ADR 0003), so one grid run's subjects stay separate clusters.
+// Subject and origin session, so one grid run's subjects stay separate clusters.
 function standardErrorCluster(pair: ResolvedPair): string {
   const { assetClass, prediction, generatedAt, score } = pair;
   const origin =

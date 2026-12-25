@@ -520,7 +520,7 @@ export async function rebuildHistoryArtifacts(
       };
     }),
   );
-  // Stricter ADR 0002 counting: only report-present-but-broken dirs are "malformed";
+  // Stricter counting: only report-present-but-broken dirs are "malformed";
   // Report-absent dirs are not counted (the prior local reader conflated the two).
   const malformedRunCount = scan.entries.filter(
     (entry) => entry.status.report === "malformed",

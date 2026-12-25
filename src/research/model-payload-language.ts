@@ -27,7 +27,7 @@ function payloadStrings(value: unknown): readonly string[] {
  * straddling two strings joined for the scan is reported against the field that owns both.
  * An empty result means this draft had no detected match, so a report-level language rejection
  * came from somewhere else -- since assertSafeReportLanguage scans only model-authored prose
- * (ADR 0001, 2026-08-26), that is prose from an earlier model stage merged during assembly, such
+ * (ADR 0001), that is prose from an earlier model stage merged during assembly, such
  * as the Web Subject Profile. This is a failed-run diagnostic (run-artifact-writer.ts) only.
  * It does not decide whether repairs continue: absence from the draft does not make a rejection
  * unrepairable, because a draft can override most merged prose. Final synthesis decides that from

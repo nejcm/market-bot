@@ -570,7 +570,7 @@ export async function assertInvariants(
   );
   assertForecastBookInvariants(result, meta);
   expect(result.markdown.match(/Research-only note/gu)?.length).toBe(1);
-  // Two cassettes still return model spotlights; only market-update runs carry them (ADR 0003).
+  // Two cassettes still return model spotlights; only market-update runs carry them.
   expect(report.extras?.spotlights).toBeUndefined();
   expect(result.markdown).not.toContain("## Market Spotlights");
   expect(result.sourcePlan).toBeDefined();
@@ -3085,7 +3085,7 @@ export function assertDepositoryEnterpriseValueAbsent(result: RunFixtureResult):
   expect(historyFcf?.notes).toEqual([`not-applicable: ${depositoryCashFlowReason(String(sic))}`]);
 }
 
-// BNS conversions provide an independent oracle for inverted FX rates (ADR 0005).
+// BNS conversions provide an independent oracle for inverted FX rates.
 const CONVERTED_ROW = /converted at USD\/CAD /gu;
 const PINNED_CONVERSIONS = [
   { periodEnd: "2025-10-31", rate: 1.4, close: 70.55, pe: 98.77, ps: 123_264_963_232 },

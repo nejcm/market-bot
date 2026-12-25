@@ -9,7 +9,7 @@ import { exchangeSessionsAfter } from "../scoring/exchange-calendar";
 import { isUsListing } from "../sources/instrument-capability";
 
 const RANGE_REFERENCE_MIN_CLOSES = 11;
-// Gaussian P(|z| > 1); 5y AAPL/AMD/MSFT/SPY frequency was 0.285–0.334 (ADR 0003).
+// Gaussian P(|z| > 1); 5y AAPL/AMD/MSFT/SPY frequency was 0.285–0.334.
 export const RANGE_REFERENCE_OUTSIDE_PROBABILITY = 0.32;
 export const RANGE_REFERENCE_HORIZONS = [1, 5, 10, 20] as const;
 

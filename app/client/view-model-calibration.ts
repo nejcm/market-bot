@@ -120,7 +120,7 @@ const HORIZON_BUCKET_ORDER = ["1d", "2-5d", "6-10d", "11-15d", "16-20d"];
 
 export function calibrationHeadline(detail: CalibrationDetail): CalibrationHeadline {
   const summary = detail.summary ?? {};
-  // Why: this view also reads summaries the server did not normalize (ADR 0003).
+  // Why: this view also reads summaries the server did not normalize.
   const unmeasured = hasNoResolvedPredictions(summary.resolvedCount);
   // Both headline metrics are bounded to [0, 1], so both take the same guard:
   // A finite 1.5 is no more a Brier score than it is a hit rate.

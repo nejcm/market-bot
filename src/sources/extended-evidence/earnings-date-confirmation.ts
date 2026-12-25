@@ -51,7 +51,7 @@ const FUTURE_ANNOUNCEMENT_PATTERN =
 const EARNINGS_SUBJECT_PATTERN =
   /\b(?:earnings|financial\s+results|quarterly\s+results|annual\s+results|results\s+for\s+(?:the\s+)?(?:first|second|third|fourth|fiscal|quarter|year))\b/iu;
 const MAX_EVIDENCE_SPAN_CHARS = 600;
-// Hand-verified fallback for issuers whose SEC submissions omit website fields (ADR 0004).
+// Hand-verified fallback for issuers whose SEC submissions omit website fields.
 const ISSUER_IR_HOSTS_BY_CIK: ReadonlyMap<number, string> = new Map([[2488, "ir.amd.com"]]);
 const SEC_FILING_TEXT_ADAPTERS = ["sec-earnings-release-exhibit", "sec-filing-text"] as const;
 // ASCII-only token bounded by whitespace or ASCII punctuation, so no Unicode char ends a host early.

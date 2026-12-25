@@ -495,7 +495,7 @@ function priorThematicForecastErrorsFor(
   return parsed.evidence?.priorThematicForecastErrors;
 }
 
-describe("buildStagePrompt market-scoped forecast error correction (ADR 0003)", () => {
+describe("buildStagePrompt market-scoped forecast error correction", () => {
   const dailyCommand: ResearchCommand = legacyMarketOverviewCommand("daily", {
     assetClass: "equity",
     depth: "brief",

@@ -486,7 +486,7 @@ export async function readCalibrationSummary(dataDir: string): Promise<Calibrati
   if (summary === undefined) {
     return markdown === undefined ? {} : { markdown };
   }
-  // Why: stored summaries and Markdown that predate the zero-resolution rule still hold zeros (ADR 0003).
+  // Why: stored summaries and Markdown that predate the zero-resolution rule still hold zeros.
   const normalized = withoutUnmeasuredMetrics(summary);
   return {
     summary: normalized,

@@ -85,7 +85,7 @@ export function parseCalibrationContext(value: unknown): CalibrationContext | un
     "duplicateForecastCount",
     isCalibrationCount,
   );
-  // Why: a stored zero Brier would reach synthesis as perfect calibration (ADR 0003).
+  // Why: a stored zero Brier would reach synthesis as perfect calibration.
   const unmeasured = hasNoResolvedPredictions(resolvedCount);
   const brierScore = unmeasured ? undefined : readNumberWhere(value, "brierScore", isUnitInterval);
   const hitRate = unmeasured ? undefined : readNumberWhere(value, "hitRate", isUnitInterval);

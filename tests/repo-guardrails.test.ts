@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, normalize } from "node:path";
 import { RUN_TYPE_REGISTRY } from "../src/domain/run-types";
 import { EQUITY_RUN_FIXTURES } from "../src/replay/fixture-run";
@@ -39,6 +40,10 @@ describe("env vars", () => {
 test("every research run type is documented in docs/run-types.md", () => {
   const documented = tokens(read("docs/run-types.md"), /`([a-z-]+)`/gu);
   expect(Object.keys(RUN_TYPE_REGISTRY).filter((type) => !documented.has(type))).toEqual([]);
+});
+
+test("tests get a temp root that is removed after the file", () => {
+  expect(tmpdir()).toContain("market-bot-tests-");
 });
 
 test("every run fixture directory is replayed by bun run check", () => {

@@ -19,6 +19,9 @@ CI splits the suite into three shards, balanced by the per-file durations in `te
 file only unbalances them; refresh it with `bun run test:coverage --update-timings` when one shard runs much
 longer than the others.
 
+Tests may leave files under `tmpdir()`: the `tests/support/temp-root.ts` preload points it at one folder per
+test file and removes that folder when the file finishes. To keep output for a look, write it elsewhere.
+
 ## Choosing the iteration loop
 
 | Change to exercise                                       | Use                                                                                                                | Inputs and scope                                                                                                    |

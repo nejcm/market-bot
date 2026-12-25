@@ -1,6 +1,6 @@
 # Filing figures: selection rules and traps
 
-Read this before changing how a figure is chosen from SEC data, a web page or an issuer report. The principle is in [ADR 0004](./adr/0004-evidence-and-model-stage-pipeline.md) and [ADR 0006](./adr/0006-non-sec-issuer-coverage.md): withhold with a gap rather than guess. Each rule below exists because a real filing broke a simpler one. The code has the exact conditions, and the tests are named after the issuers.
+Read this before changing how a figure is chosen from SEC data, a web page or an issuer report. The principle is in [ADR 0004](./adr/0004-evidence-and-model-stage-pipeline.md) and [ADR 0006](./adr/0006-non-sec-issuer-coverage.md): withhold with a gap rather than guess. Each rule below exists because a real filing broke a simpler one. The code has the exact conditions, and many tests are named after the issuers.
 
 Three rules hold everywhere:
 
@@ -42,7 +42,7 @@ Code: `financial-statement-period-identity.ts`, `financial-statement-selection.t
 - The latest filing wins, but only if the period ends on one of that filing's own statement dates. Otherwise the tag may be shifted (CLSK tagged an EPS table a quarter early).
 - A roughly 12-month span off the filing's dates that overlaps a real fiscal year is not a fiscal year (CGNX dividends).
 - Known limits: a shift onto the prior year-end is not caught; an error repeated in the next filing confirms itself; a six-month change of year-end can drop an old year with no gap.
-- Do not join two concepts to extend a series. The one exception adds newer revenue periods when a filing proves both tags equal on a shared span (KEEL, TAYD).
+- Do not join two concepts to extend a series, with these exceptions. Newer revenue periods are added when a filing proves both tags equal on a shared span (KEEL, TAYD). A period without `NetIncomeLoss` takes `ProfitLoss` only when no nonzero noncontrolling-interest income is tagged for it, any zero is the total-attribution tag from a filing that also has the current `ProfitLoss`, and the newest filing that tags both agrees. Operating cash flow picks continuing or total period by period, as described below.
 - Never rescale for a split. Mark the older periods and withhold growth across them.
 - TTM is FY + YTD − prior YTD with matching periods. A partial period is never annualized for peers.
 
@@ -60,7 +60,7 @@ Code: `financial-statement-period-identity.ts`, `financial-statement-selection.t
 Code: `src/research/web-figure-verification.ts`. Tests: `tests/web-figure-verification.test.ts`.
 
 - The rules are allowlists that fail closed, because no list of excluded units or words is ever complete.
-- A quote needs three words besides its figures; a bare number matches almost any page. Table rows need one, since the row label is the context.
+- A quote needs three words besides its figures; a bare number matches almost any page. A table row quoted with its unit header (`unitQuote`) needs one, since the row label is the context.
 - A table cell takes its unit from the header only when every row between them is understood.
 - Signs, ranges, slashes, "points" and glued units are read only where they have one meaning. "M" and "B" alone may be a period ("9M FY2026").
 - Code-filled values are skipped only where they stand alone. Text glued to one fails, since no quote can prove it.

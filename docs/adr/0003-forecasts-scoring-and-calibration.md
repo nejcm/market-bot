@@ -17,7 +17,7 @@ A forecast is only useful if nobody can argue later about what it meant or how i
 
 ## Is the model better than a free baseline?
 
-The headline is Paired Skill: Brier(Forecast Baseline) − Brier(model) on the same events. The baseline is a frozen, versioned volatility formula; changing its math needs a new version. When it cannot be computed, it is left out with a gap, never set to 0.5. That includes exchanges whose session count is unknown: holiday tables were rejected, because one missed holiday would save a wrong baseline that is never rewritten.
+The headline is Paired Skill: Brier(Forecast Baseline) − Brier(model) on the same events. For range, the baseline is a frozen, versioned volatility formula. For direction and relative it is 0.5 by construction, so skill there is against a declared coin flip. Changing the math needs a new version. When its inputs are missing, the baseline is left out with a gap, never defaulted to 0.5. Range also needs a known session count: holiday tables were rejected, because one missed holiday would save a wrong baseline that is never rewritten.
 
 The test is pre-registered so nobody can tune it after seeing results. The values are in `PAIRED_SKILL_POLICY`; changing any of them means changing this record:
 
@@ -26,9 +26,11 @@ The test is pre-registered so nobody can tune it after seeing results. The value
 - `model-better` needs the interval above 0. Acting on it also needs a point estimate of at least 0.01. `baseline-better` needs only an interval below 0: the baseline is free, so the model has to earn its place.
 - The 0.01 applies to the point estimate, not the lower bound. The 784-block power figure (80% power at a true 0.01, SD 0.10) assumes this; using the lower bound would need a true effect near 0.02.
 
-Expect `not-yet-decidable` until about 784 independent blocks. Moves shared across subjects on one day are not modeled, so the interval is probably too narrow. Blocking across subjects was tried on 11 sessions and left 4–11 blocks, too few to resample; look again at about 30 sessions.
+Expect `not-yet-decidable` until about 784 independent blocks. Moves shared across subjects on one day are not modeled, so the interval is probably too narrow. Blocking across subjects was tried on 11 sessions and left 4–11 blocks, too few to resample; look again at about 30 sessions. Under strict cross-subject blocking, 784 blocks cannot be reached at a daily cadence.
 
-Decisions are made per kind, only on 2027-01-15 and then every 15 April, July, October and January:
+Forecasts issued before baselines existed stay out: the closes known at issue cannot be proven, so never backfill a baseline.
+
+Decisions are made per kind, from the summary as written that day and never on another slice, only on 2027-01-15 and then every 15 April, July, October and January:
 
 - `model-better` with at least 0.01: keep the model's probabilities and consider an out-of-sample mix.
 - `not-yet-decidable`: change nothing.

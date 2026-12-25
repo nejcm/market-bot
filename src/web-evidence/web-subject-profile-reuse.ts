@@ -56,7 +56,7 @@ interface PriorWebEvidenceUtilization {
 }
 
 export function latestSecFilingDate(evidence: ExtendedEvidence | undefined): string | undefined {
-  // Why: 6-Ks are omitted because they would constantly invalidate profiles (ADR 0004).
+  // Why: 6-Ks are frequent and mix earnings, press releases and AGM notices, so they would constantly invalidate profiles.
   const filingDates = (evidence?.items ?? [])
     .filter((item) => {
       const rawForm = item.metrics?.form;

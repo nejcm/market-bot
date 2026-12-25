@@ -350,7 +350,7 @@ function offExchangePredictions(
 }
 
 // Stamps origin and Forecast Baseline and appends priced Event Grid events; every omission is a gap.
-// A model prediction restating a grid event is folded into that event (ADR 0003, amended 2026-10-23).
+// A model prediction restating a grid event is folded into that event.
 export function issueForecastBook(input: {
   readonly command: ResearchCommand;
   readonly collectedSources: GridSources;

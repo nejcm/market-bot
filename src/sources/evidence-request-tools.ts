@@ -360,7 +360,7 @@ async function collectSecFiling(
     // No filing text at all. The fetch produced no raw snapshot (e.g. the byte-limit guard throws
     // Before any snapshot is captured), so the honest replayable provenance for this metadata-only
     // Item is the sec-submissions snapshot the form/filingDate/accessionNumber/primaryDocument were
-    // Themselves read from (ADR 0004: evidence must remain replayable through raw snapshots).
+    // Themselves read from (evidence must stay replayable through raw snapshots).
     const metadataOnly = buildSecFilingMetadataOnlyItem(
       command,
       match,

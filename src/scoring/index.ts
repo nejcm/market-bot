@@ -312,7 +312,7 @@ async function scoreRunDir(
       ];
       const scoreFile: ScoreFile = {
         runId: report.runId,
-        // Rows this pass did not rescore go back as read: orphans, duplicates, malformed, id-less (ADR 0003).
+        // Rows this pass did not rescore go back as read: orphans, duplicates, malformed, id-less.
         scores: [...mergedScores, ...malformedScores.map(({ raw }) => raw), ...unidentifiedRows],
         scoredAt: now.toISOString(),
       };

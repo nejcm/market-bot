@@ -835,7 +835,7 @@ export function assembleResearchReportWithRelocations(
       ([key]) => !CODE_ASSEMBLED_EXTENDED_EVIDENCE_EXTRA_KEYS.has(key),
     ),
   );
-  // Spotlights originate only in a market-update selection (ADR 0003); the model refines rationale.
+  // Spotlights originate only in a market-update selection; the model refines rationale.
   const resolvedSpotlights = isMarketUpdateJobType(command.jobType)
     ? mergeSpotlightsExtra(modelSpotlights, defaultSpotlights)
     : undefined;
@@ -858,7 +858,7 @@ export function assembleResearchReportWithRelocations(
       : undefined;
   const { equityAnalysisCompleteness } = input;
 
-  // Screen authored prose before substituting deterministic metric values (ADR 0004).
+  // Screen authored prose before substituting deterministic metric values.
   const report = validateResearchReport({
     runId,
     jobType: command.jobType,

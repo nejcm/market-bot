@@ -290,7 +290,7 @@ describe("deep-equity packet acquisition", () => {
     expect(packet.newer10Q?.accessionNumber).toBe("0000320193-26-000001");
     expect(packet.newer10Q?.source.snippet).toBeUndefined();
     // Its provenance links to the replayable sec-submissions raw snapshot the
-    // Metadata itself was read from (ADR 0004), not an unfetched filing document.
+    // Metadata itself was read from, not an unfetched filing document.
     const submissionsRawSnapshot = packet.rawSnapshots.find(
       (snapshot) => snapshot.adapter === "sec-submissions",
     );

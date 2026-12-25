@@ -312,7 +312,7 @@ export async function collectSources(
   const registryExtendedEvidenceAdapter = registry.extendedEvidenceFor(command.assetClass);
   const marketContextAdapter = registry.marketContextFor(command.assetClass);
 
-  // Verified Market Snapshot: equity ticker only (ADR 0004); joins the parallel batch
+  // Verified Market Snapshot: equity ticker only; joins the parallel batch
   const isEquityTicker = isInstrumentCommand(command) && command.assetClass === "equity";
   const isTicker = isInstrumentCommand(command);
   const isDeepEquity = isEquityTicker && command.depth === "deep";

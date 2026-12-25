@@ -119,7 +119,7 @@ const LABELS: Readonly<Record<EnterpriseValueBridgeKey, string>> = {
   temporaryEquity: "temporary equity (redeemable noncontrolling interest and redeemable preferred)",
 };
 
-// Same continuity window as composite debt (ADR 0004): a nonzero line this recent cannot vanish untagged.
+// Same continuity window as composite debt (docs/filing-figures.md): a nonzero line this recent cannot vanish untagged.
 const CONTINUITY_DAYS = 400;
 const NONE_TAGGED = "none tagged";
 const COMBINED_CONCEPT = "CashCashEquivalentsAndShortTermInvestments";

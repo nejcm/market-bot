@@ -10,7 +10,7 @@ import type { SecMetricKey } from "./financial-lens-canonical";
 // Value arrives as unknown — a report read back from disk is untyped.
 const SEC_SIC_METRIC_KEY = "sic" satisfies SecMetricKey;
 
-// Why: SIC group 60 is depository institutions, and 6120 is the one such form outside it (ADR 0004).
+// Why: SIC group 60 is depository institutions, and 6120 is the one such form outside it (docs/filing-figures.md).
 const DEPOSITORY_SIC_CODES_OUTSIDE_MAJOR_GROUP_60 = new Set(["6120"]);
 
 // A prefix rule is only safe on a well-formed code: "60", "60x" and "60000" all start with "60"

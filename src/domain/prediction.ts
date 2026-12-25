@@ -47,7 +47,7 @@ export interface Prediction {
   readonly subject: string;
   readonly measurableAs: string;
   // Under scoring policy v3 this is the horizon count whose clock the policy
-  // Defines per forecast family; the field name is legacy (ADR 0003).
+  // Defines per forecast family; the field name is legacy.
   readonly horizonTradingDays: number;
   readonly probability: number;
   readonly sourceIds: readonly string[];

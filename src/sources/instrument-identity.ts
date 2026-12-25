@@ -1,11 +1,11 @@
 /**
- * Canonical Instrument Identity derivation for equity ticker runs (ADR 0004).
+ * Canonical Instrument Identity derivation for equity ticker runs.
  *
  * No second quote fetch in the happy path — the ticker quote is already
  * fetched by collectEquity via requestJsonWithQuoteFallback. Derive identity
  * from the already-collected MarketSnapshot.
  *
- * ADR 0004 note: this is run-scoped canonicalization, not a global resolver.
+ * This is run-scoped canonicalization, not a global resolver.
  */
 
 import type { InstrumentIdentity } from "../domain/instrument";

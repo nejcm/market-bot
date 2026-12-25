@@ -207,7 +207,7 @@ Identical to `market-overview` except:
   artifacts into horizon buckets.
 - Horizon bucket is derived from the fixed horizon.
 
-This is the legacy alias path per ADR 0004 (market-overview fold).
+This is the legacy alias path from folding these commands into `market-overview`.
 
 ---
 
@@ -293,7 +293,7 @@ key). The web-gather audit records attempted providers, the served provider,
 and the fallback reason. Stage-1 gather also rejects `background` and `current-subject` searches
 that duplicate business-profile sections already covered by the deterministic SEC 10-K/10-Q
 packet unless a recency, corroboration, or explicit-gap rationale is given; `news` and `market`
-searches are exempt (see [ADR 0004](./adr/0004-evidence-and-model-stage-pipeline.md)).
+searches are exempt.
 
 ### Model Stages
 
@@ -545,7 +545,7 @@ a positive Yahoo price as a lead, with no ETF or market-cap filter, and the rest
 `<SYM>:social:apewisdom`, `<SYM>:news:<n>`). `coverage.secScanned` equals `secEligible` only when
 every index day was read.
 
-**Lead Theses** (`--theses <n>`, default 0; [ADR 0007](./adr/0007-lead-thesis-export.md),
+**Lead Theses** (`--theses <n>`, default 0; [ADR 0001](./adr/0001-research-only-boundary.md),
 `src/alpha-search/lead-theses.ts`): after collection, the first `n` leads with a citable SEC filing
 or press-wire release go to one batched Codex JSON call (read-only sandbox, no tools, 150 s deadline)
 with their sanitized evidence fenced as untrusted. Each returned thesis is checked: the three authored

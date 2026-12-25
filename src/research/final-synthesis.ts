@@ -347,7 +347,7 @@ async function validateBaseReport(
 }
 
 // Why: no draft can change a code-assembled digest, so stop at the first rejection there; an
-// Unattributed rejection proves nothing and keeps repairing (ADR 0001).
+// Unattributed rejection proves nothing and keeps repairing.
 function codeAssembledExtraKey(path: string | undefined): string | undefined {
   const key = path === undefined ? undefined : /^extras\.([^.[]+)/u.exec(path)?.[1];
   return key !== undefined && CODE_ASSEMBLED_EXTENDED_EVIDENCE_EXTRA_KEYS.has(key)

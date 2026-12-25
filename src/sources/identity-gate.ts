@@ -195,7 +195,7 @@ async function resolveBySearch(
   );
 }
 
-// Decisions 2–3 (ADR 0006): resolve the listing before any model stage, or stop.
+// ADR 0006: resolve the listing before any model stage, or stop.
 export async function runIdentityGate(
   ctx: CollectContext,
   command: InstrumentCommand,

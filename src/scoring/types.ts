@@ -183,7 +183,7 @@ export interface CalibrationSummary {
   readonly resolvedCount: number;
   /** Resolved issuances collapsed into an earlier issuance of the same Forecast Event. */
   readonly duplicateForecastCount: number;
-  // Why: absent, never 0 or null, while resolvedCount is 0 (ADR 0003).
+  // Why: absent, never 0 or null, while resolvedCount is 0.
   readonly hitRate?: number;
   readonly missAutopsyCount: number;
   readonly brierScore?: number;

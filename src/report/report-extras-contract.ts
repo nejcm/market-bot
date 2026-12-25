@@ -200,7 +200,7 @@ function isSubjectKind(value: unknown): value is SubjectKind {
   return value === "company" || value === "crypto-asset" || value === "theme";
 }
 
-// Why: Markdown rejects a mixed array, the Console keeps its valid entries, so return both facts (ADR 0002).
+// Why: Markdown rejects a mixed array, the Console keeps its valid entries, so return both facts.
 function stringList(
   value: Record<string, unknown>,
   key = "sourceIds",

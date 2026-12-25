@@ -1,89 +1,25 @@
-# ADR 0001: Research-only boundary
+# Saved output is research only
 
-## Status
+market-bot collects evidence and makes forecasts that public data can prove right or wrong. Saved reports, exports, history and other artifacts never tell anyone what to do: no buy, sell or hold call, sizing, execution or allocation. They also carry no verdict, even though comparable products do: no composite score, grade, quality rank, fair value, price target, or under/overvalued label. Show the checks one by one, never a number that sums them up. Providers never call account, order or portfolio endpoints.
 
-Accepted
+## What is allowed close to the line
 
-## Context
+- **Run Chat** may discuss positioning and trades. It is the only place that may: it is not validated and not stored on the server. Extending this beyond chat needs a new ADR.
+- **Peer-implied price range** may say the quote is below, within or above a disclosed range, never by what percentage.
+- **Reverse DCF** shows only which FCF growth the price implies across a grid of assumptions. It never compares that with an observed value.
+- **Lead Theses** exist only in the opt-in `lead-export.json` (`alpha-search --theses`), because its consumer needs a hypothesis it can test. A thesis is a public hypothesis with a confirming event, a price below which it is wrong, and a date. That price is not an order level. No other product surface carries a thesis; an opt-in Replay Capture does hold the raw model reply. The wording check cannot detect a disguised trade call, so this fixed set of fields is what holds the boundary; a new model-written field needs a change here.
 
-Persisted research must remain sourced analysis with Observable Predictions, separate from execution.
-Ephemeral Run Chat has a deliberately different boundary.
+## How it is enforced
 
-## Decision
+Wording rules (`src/domain/research-language.ts`) run over model-written prose only, field by field. Quoted filings and news use words like "buy" legitimately, and asking a model to reword a quote would falsify it. Every new report field must therefore be classed as model-written or collected.
 
-- Persisted reports, alpha-search output, history narratives, and generated artifacts must contain no
-  buy/sell/hold conclusions, sizing, execution instructions, allocation changes, or portfolio actions.
-  Predictions describe public observable quantities under [ADR 0003](./0003-forecasts-scoring-and-calibration.md).
-- Providers must never use account, order, portfolio, or execution endpoints.
-- No verdict surfaces, whatever comparable products ship: no composite score, grade, snowflake, rank of quality or attractiveness, Pass/Watch/Buy decision, fair value or DCF target, or under/overvalued label. Ordering by an observed quantity (movers by move size, peers by fit) is allowed; show component checks, never one number that sums them up.
-- Run Chat is the sole current exception: it may discuss positioning and trade ideas, is not report-validated,
-  and is not persisted server-side. Browser-local transcripts are not Run Artifacts. Documentation must
-  distinguish this exception; extending trade-oriented behavior beyond chat requires a new ADR.
-- Research prompts and persisted-report/history validation enforce the boundary. The exact matcher lives in
-  `src/domain/research-language.ts`: trade actions, ticker-directed and sentence-initial imperatives,
-  reader-directed advice, and valuation-certainty language are prohibited; neutral business prose is allowed.
-  Sanctioned valuation disclaimers remain the matcher's explicit exceptions.
-- Peer-implied price reference ranges may describe an observed quote as `below-range`, `within-range`, or
-  `above-range` against a disclosed peer-derived interval. Fair/intrinsic value, target prices, percentage or
-  valuation gaps, margin of safety, and under/overvalued conclusions remain prohibited.
-- Reverse DCF is only a solved-for five-year FCF-growth sensitivity grid across 8%–16% discount rates and
-  0%–4% terminal growth. Disclose starting FCF, enterprise value, both assumptions, and horizon. Emit no
-  derived price, target, fair-value label, observed-versus-derived comparison, percentage gap, margin of
-  safety, or under/overvalued conclusion. Keep this input-sensitivity artifact isolated and removable.
-- `assertSafeReportLanguage` scans model-authored `summary`, `keyFindings`, `bullCase`, `bearCase`, `risks`,
-  `catalysts`, `scenarios`, and model-authored fields within mixed extras. Classification is per field:
-  Business Framework section text, the three Earnings Setup bullet arrays, Spotlight rationales, and
-  projected Web Subject Profile prose stay scanned; adjacent collector fields do not become authored prose.
-- Join scanned segments with **newlines**, never `JSON.stringify`. Sentence-initial matching requires `^`
-  or `.!?;:\n` before the verb; JSON quotes and escaped newlines defeat that rule.
-- The following exempt list is **closed**; adding any exempt surface requires amending this ADR:
-  - Attributed `sources[].title`, `.summary`, and `.snippet`, including rendered source titles and
-    source-labelled search entries.
-  - Collector-derived `extendedEvidence[].title` and `.summary` containing filing/news text.
-  - Deterministic `researchQualityDriver`, and `coverageLabel`, a deterministic constant
-    ([ADR 0006](./0006-non-sec-issuer-coverage.md)).
-  - Code-built `extras.historicalContext` and `extras.catalystCalendar`. Historical summaries are sanitized
-    external ingress, not trusted because an older run passed an older matcher; calendar catalyst labels
-    duplicate scanned catalysts.
-  - Code-generated `extras.*.gaps`. This exemption does not extend to `report.dataGaps`.
-  - `extras.metricSections`: labels, values, basis, and reasons are deterministic templates tested against
-    the matcher. Assembly unconditionally strips draft-authored copies, including when none were collected.
-  - `predictions[]`: public claims render from parsed observable expressions; `measurableAs` is parsed DSL.
-  - `figureQuotes[].quote` and `figureQuotes[].unitQuote` (amended 2026-11-09) on report claims and Web Subject
-    Profile rows: verbatim source spans and unit header cells that code checks against stored source text
-    ([ADR 0006](./0006-non-sec-issuer-coverage.md)). They persist for
-    re-verification and never render as report prose in Markdown or the Console.
-- Lead Theses in the opt-in `lead-export.json` sidecar follow [ADR 0007](./0007-lead-thesis-export.md)
-  (amended 2026-12-09); no other surface carries them.
-- Model-authored Web Subject Profile text is screened where it is produced, not by narrowing the matcher: wording
-  alone cannot separate a declared absence from an authored assertion, and three absence exemptions each let an
-  assertion through. Tripping text is withheld and its absence declared, never reworded. Origin decides how:
-  - `subjectSummary` and `questions.<key>` have a fixed shape, so a tripping answer becomes a code-generated
-    withheld notice. It keeps its source IDs, which gate framework reconciliation and reuse; readers that
-    treat an answer as substantive must skip the notice.
-  - `recentMaterialEvents`, `factLedger`, and `openGaps` drop tripping entries and append one notice with the
-    count. A fact notice keeps the withheld source IDs, because the extras reader drops facts without any and
-    an emptied `factLedger` fails reuse.
-  - Entries read back from disk have no knowable origin and are treated as model-authored.
-  - Each withholding also emits a Source Gap; the original wording survives only in `stages.json`.
-  - Code-generated summaries are asserted, not dropped: a match there is a generator bug.
-  - Provider failure detail is replaced whole: it is neither ours to assert on nor safe to publish.
-- A final-synthesis rejection inside a code-assembled digest (today the Web Subject Profile) is unrepairable: no
-  draft can change that text, so stop at the first one and record its origin. Prose that a draft can overwrite
-  (spotlight rationales, Business Framework text, Earnings Setup bullets) keeps the full repair budget even when
-  the current draft is clean, and so does a match that no single scanned field accounts for.
-- `report.dataGaps` remains an existing unscanned mixed-authorship surface, not an added exemption.
-  Relocation of uncited findings/Business Framework text into it can bypass the screen; closing that gap is
-  separate work, not a change authorized by consolidation.
-- Metric references ([ADR 0004](./0004-evidence-and-model-stage-pipeline.md)) are screened with tokens intact,
-  then resolved prose is screened again inside the bounded report repair loop: substitution can construct
-  blocked phrases such as a percentage followed by “gap”. No surrounding prose becomes exempt.
-- Exemption from the research-language screen never exempts source text from prompt-injection sanitization.
-  Source wording copied or synthesized into an authored field is scanned there. Source-text research-language
-  audits are warning-only and remain separate from report enforcement.
+These surfaces are exempt, and the list is closed; adding one means changing this record:
 
-## Consequences
+- source titles, summaries and snippets, and Extended Evidence titles and summaries;
+- text and values built by code: `researchQualityDriver`, `coverageLabel`, `extras.historicalContext`, `extras.catalystCalendar`, `extras.*.gaps`, `extras.metricSections`;
+- `predictions[]`, whose claims render from the parsed expression;
+- `figureQuotes[].quote` and `.unitQuote`, which code matches against the source ([ADR 0006](./0006-non-sec-issuer-coverage.md)).
 
-- Repair prompts address model-authored assertions rather than asking the model to rewrite quoted filings.
-- Every new report surface needs an explicit per-field authored/collected classification.
-- Run Chat needs a separate threat model; ephemerality does not imply the persisted research-only policy.
+Exempt text is still sanitized against prompt injection. `report.dataGaps` is not scanned either. That is a known hole, not an exemption: uncited findings are moved there and can carry their wording along.
+
+Web Subject Profile text that trips the rules is withheld with a notice, never reworded or excused. Three attempts to exempt phrases such as "no price target was found" each let a real assertion through, because wording alone cannot tell the two apart.

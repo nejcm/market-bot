@@ -1,4 +1,4 @@
-// Why: summaries written before this invariant hold zeros, so every disk read normalizes too (ADR 0003).
+// Why: summaries written before this invariant hold zeros, so every disk read normalizes too.
 
 /** Rendered wherever an unmeasured headline metric would otherwise print. */
 export const NO_RESOLVED_METRIC_TEXT = "not yet measured (no resolved Predictions)";

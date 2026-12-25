@@ -269,6 +269,7 @@ assets/        Logo and favicons
 - [CONTEXT.md](./CONTEXT.md) — domain glossary
 - [docs/architecture.md](./docs/architecture.md) — subsystems and data flow
 - [docs/financial-data.md](./docs/financial-data.md) — metric definitions and basis, period, currency, and scope rules
+- [docs/filing-figures.md](./docs/filing-figures.md) — which SEC tag, web quote or report cell a figure may come from, and the filings that forced each rule
 - [`.env.example`](./.env.example) — environment variable template
 - [docs/configuration.md](./docs/configuration.md) — configuration reference and provider notes
 - [docs/testing.md](./docs/testing.md) — test commands and fixture replay workflows

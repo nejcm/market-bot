@@ -458,7 +458,7 @@ function originAnchorQuarantine(
   };
 }
 
-// Forecast Event origin (ADR 0003) from the window actually used, not the report clock.
+// Forecast Event origin from the window actually used, not the report clock.
 function baseForecastOrigin(
   strategy: ObservationStrategy,
   report: ResearchReport,

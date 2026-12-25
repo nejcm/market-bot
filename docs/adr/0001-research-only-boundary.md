@@ -1,9 +1,11 @@
 # Saved output is research only
 
-market-bot collects evidence and makes forecasts that public data can prove right or wrong. Saved reports, exports, history and other artifacts never tell anyone what to do: no buy, sell or hold call, sizing, execution or allocation. They also carry no verdict, even though comparable products do: no composite score, grade, quality rank, fair value, price target, or under/overvalued label. Show the checks one by one, never a number that sums them up. Providers never call account, order or portfolio endpoints.
+market-bot collects evidence and makes forecasts that public data can prove right or wrong. Saved reports, exports, history and other artifacts never tell anyone what to do: no buy, sell or hold call, sizing, execution or allocation. They also carry no verdict, even though comparable products do: no composite score, grade, quality rank, fair value, DCF target, or under/overvalued label. Show the checks one by one, never a number that sums them up. Providers never call account, order or portfolio endpoints.
 
 ## What is allowed close to the line
 
+- **Analyst price targets** from Finnhub may be saved as attributed outside context. They are never our valuation and never count toward completeness.
+- **Ordering by an observed quantity**, such as move size, is allowed.
 - **Run Chat** may discuss positioning and trades. It is the only place that may: it is not validated and not stored on the server. Extending this beyond chat needs a new ADR.
 - **Peer-implied price range** may say the quote is below, within or above a disclosed range, never by what percentage.
 - **Reverse DCF** shows only which FCF growth the price implies across a grid of assumptions. It never compares that with an observed value.
@@ -18,7 +20,7 @@ These surfaces are exempt, and the list is closed; adding one means changing thi
 - source titles, summaries and snippets, and Extended Evidence titles and summaries;
 - text and values built by code: `researchQualityDriver`, `coverageLabel`, `extras.historicalContext`, `extras.catalystCalendar`, `extras.*.gaps`, `extras.metricSections`;
 - `predictions[]`, whose claims render from the parsed expression;
-- `figureQuotes[].quote` and `.unitQuote`, which code matches against the source ([ADR 0006](./0006-non-sec-issuer-coverage.md)).
+- `figureQuotes[].quote` and `.unitQuote`, which code matches against the source and which never render as report prose ([ADR 0006](./0006-non-sec-issuer-coverage.md)).
 
 Exempt text is still sanitized against prompt injection. `report.dataGaps` is not scanned either. That is a known hole, not an exemption: uncited findings are moved there and can carry their wording along.
 
